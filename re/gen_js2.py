@@ -66,6 +66,23 @@ for nm, s in d['levels'].items():
     }
     v = vis.get(nm, {})
     m = meshes.get(nm, {})
+    # attach real mesh references (mirrored instance matrix + mesh-lib path id) to
+    # MeshCollider walls / floor sources, so the physics engine can build true trimesh
+    # colliders from the original meshes (captures curved slides/chutes that AABBs can't)
+    inst_by_gopid, inst_by_name = {}, {}
+    for inst in m.get('instances', []) + m.get('dozers', []):
+        if inst.get('mesh') and inst.get('mat'):
+            if inst.get('goPid') is not None:
+                inst_by_gopid.setdefault(str(inst['goPid']), inst)
+            if inst.get('name'):
+                inst_by_name.setdefault(inst['name'], inst)
+    def mesh_ref(w):
+        if w.get('col') != 'MeshCollider':
+            return None
+        inst = inst_by_gopid.get(str(w.get('goPid'))) or inst_by_name.get(w.get('go'))
+        if not inst:
+            return None
+        return {'mesh': inst['mesh'], 'mat': mirror_inst(inst)['mat']}
     # mesh camera (handedness-converted pos+quat)
     if m.get('camera'):
         lvl['cameraGL'] = m['camera']
@@ -93,13 +110,30 @@ for nm, s in d['levels'].items():
             'name': t['name'],
             'pos': negx(t['pos']),
             'yaw': -t['yaw'],
-            'floor': {**negx_box(t['floor']), 'sources': t['floor'].get('sources')},
-            'walls': [{**w, **negx_box({'min': w['min'], 'max': w['max']})} for w in t.get('walls', [])],
+            'floor': {**negx_box(t['floor']), 'sources': [{**src, 'meshRef': mesh_ref(src)} for src in t['floor'].get('sources', [])]},
+            'walls': [{**w, **negx_box({'min': w['min'], 'max': w['max']}), 'meshRef': mesh_ref(w)} for w in t.get('walls', [])],
             'visual': negx_box(tv),
             'pusher': pusher,
         })
     if s.get('walls'):
-        lvl['walls'] = [{**w, **negx_box({'min': w['min'], 'max': w['max']})} for w in s['walls']]
+        lvl['walls'] = [{**w, **negx_box({'min': w['min'], 'max': w['max']}), 'meshRef': mesh_ref(w)} for w in s['walls']]
+    if s.get('spinners'):
+        # spinning kinematic platforms (kinematic RB + RotateObject + solid collider).
+        # Mirrored to the game world: origin/colCenter negated in x, quat conjugated by the
+        # x-reflection, and the local spin axis/rate conjugated too (S*Rot(u,t)*S = Rot(Su,-t)),
+        # so the engine/renderer just spin about 'axisSpin' at 'degPerSec' in game space.
+        def mirror_quat(q): return [q[0], -q[1], -q[2], q[3]]
+        lvl['spinners'] = [{
+            'go': sp['go'], 'goPid': sp.get('goPid'), 'active': sp.get('active', True),
+            'origin': negx(sp['origin']),
+            'quat': mirror_quat(sp['quat']),
+            'goScale': sp.get('goScale', [1, 1, 1]),
+            'axisSpin': negx(sp['axisLocal']),
+            'degPerSec': -sp['degPerSec'],
+            'colCenter': negx(sp['colCenter']),
+            'colSize': sp['colSize'],
+            'box': negx_box(sp['box']) if sp.get('box') else None,
+        } for sp in s['spinners']]
     if v.get('bg'):
         bg = dict(v['bg'])
         bg['pos'] = negx(bg['pos'])

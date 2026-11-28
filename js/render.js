@@ -199,12 +199,13 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
 
   function coinMesh(def) {
     const g = new THREE.Group();
-    const rim = cyl(W.coinR + 0.045, W.coinR + 0.045, W.coinH, std(def.rim, { metalness: 0.3, roughness: 0.4, emissive: def.rim, emissiveIntensity: 0.25 }));
+    // rendered coin == physical cannon-es Cylinder(coinR, coinR, coinH): same R and H
+    const rim = cyl(W.coinR, W.coinR, W.coinH, std(def.rim, { metalness: 0.3, roughness: 0.4, emissive: def.rim, emissiveIntensity: 0.25 }));
     g.add(rim);
     const faceMat = std(def.color, { metalness: 0.25, roughness: 0.35, emissive: def.color, emissiveIntensity: 0.3 });
     const tex = coinTexture(def.symbol, def.color);
     if (tex) faceMat.map = tex;
-    const face = cyl(W.coinR, W.coinR, W.coinH + 0.02, faceMat);
+    const face = cyl(W.coinR, W.coinR, W.coinH, faceMat);
     g.add(face);
     return g;
   }
@@ -270,10 +271,19 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
       }
     }
 
+    // spinning kinematic platforms (kinematic RB + RotateObject + collider, e.g. the
+    // Level 12 dispenser turntable): rotate the instance about its own local spin axis,
+    // right-multiplied onto the exported (mirrored) world matrix - exactly the physics
+    const spinnerAnims = [];
+    for (const sp of world.level.spinners || []) {
+      const grp = instanceGroups.find((g) => g.userData.inst && g.userData.inst.name === sp.go);
+      if (grp) spinnerAnims.push({ grp, name: sp.go, axis: new THREE.Vector3(sp.axisSpin[0], sp.axisSpin[1], sp.axisSpin[2]), omega: (sp.degPerSec * Math.PI) / 180 });
+    }
+
     const coinGroup = new THREE.Group();
     scene.add(coinGroup);
 
-    return { scene, instanceGroups, dozerAnims, coinGroup };
+    return { scene, instanceGroups, dozerAnims, spinnerAnims, coinGroup };
   }
 
   function applyCamera(camera, level, aspect, world) {
@@ -365,6 +375,14 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
       const e = da.grp.matrix.elements;
       if (p.axis === 'x') e[12] += delta; else e[14] += delta;
     }
+    // spinning platforms: local-axis rotation right-multiplied onto the base matrix,
+    // driven by the same spinner clock the physics engine steps (world.spinners[].t)
+    for (const sa of built.spinnerAnims || []) {
+      const sp = (world.spinners || []).find((s) => s.go === sa.name);
+      if (!sp) continue;
+      const th = sa.omega * sp.t;
+      sa.grp.matrix.copy(sa.grp.userData.baseMat).multiply(new THREE.Matrix4().makeRotationAxis(sa.axis, th));
+    }
     // machine part animations on the real meshes (fans spin, portals pulse, ...)
     const t = world.time;
     for (const m of world.machines) {
@@ -451,10 +469,11 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
           built.coinGroup.add(mesh);
         }
         mesh.position.set(c.x, c.y, c.z);
-        mesh.rotation.x = c.rx;
-        mesh.rotation.z = c.rz;
-        const s = 1 + (c.mult - 1) * 0.15;
-        mesh.scale.set(s, 1, s);
+        // physical orientation from the physics body quaternion; the rendered cylinder
+        // is exactly the physical collider (same R/H), no multiplier-dependent scaling
+        if (c.q) mesh.quaternion.set(c.q[0], c.q[1], c.q[2], c.q[3]);
+        else { mesh.rotation.x = c.rx; mesh.rotation.z = c.rz; }
+        mesh.scale.set(1, 1, 1);
       }
       for (const [id, mesh] of coinMeshes) {
         if (!seen.has(id)) { built.coinGroup.remove(mesh); coinMeshes.delete(id); }

@@ -188,11 +188,77 @@ for root in roots:
         if re.match(r'^Pusher( \(\d+\))?$', L['names'][L['tf'][ch]['go']]):
             tier_node_set |= set(descendants(ch))
     all_root_nodes = descendants(root)
-    lvl_walls = []
+
+    # spinning kinematic platforms: GameObjects with a KINEMATIC Rigidbody, a RotateObject
+    # script and an enabled solid collider (e.g. Level 12's dispenser "Platform" turntable).
+    # They are MOVING assemblies - never static walls.
+    def mat2quat(m):
+        # rotation part of row-major 4x4 (columns hold scale); normalize then convert
+        cols = []
+        for j in range(3):
+            v = [m[i][j] for i in range(3)]
+            n = math.sqrt(sum(x*x for x in v)) or 1.0
+            cols.append([x/n for x in v])
+        r = [[cols[j][i] for j in range(3)] for i in range(3)]  # rows
+        tr = r[0][0] + r[1][1] + r[2][2]
+        if tr > 0:
+            s = math.sqrt(tr + 1.0) * 2
+            w = 0.25 * s
+            x = (r[2][1] - r[1][2]) / s
+            y = (r[0][2] - r[2][0]) / s
+            z = (r[1][0] - r[0][1]) / s
+        elif r[0][0] > r[1][1] and r[0][0] > r[2][2]:
+            s = math.sqrt(1.0 + r[0][0] - r[1][1] - r[2][2]) * 2
+            w = (r[2][1] - r[1][2]) / s; x = 0.25 * s
+            y = (r[0][1] + r[1][0]) / s; z = (r[0][2] + r[2][0]) / s
+        elif r[1][1] > r[2][2]:
+            s = math.sqrt(1.0 + r[1][1] - r[0][0] - r[2][2]) * 2
+            w = (r[0][2] - r[2][0]) / s; x = (r[0][1] + r[1][0]) / s
+            y = 0.25 * s; z = (r[1][2] + r[2][1]) / s
+        else:
+            s = math.sqrt(1.0 + r[2][2] - r[0][0] - r[1][1]) * 2
+            w = (r[1][0] - r[0][1]) / s; x = (r[0][2] + r[2][0]) / s
+            y = (r[1][2] + r[2][1]) / s; z = 0.25 * s
+        n = math.sqrt(x*x+y*y+z*z+w*w) or 1.0
+        return (x/n, y/n, z/n, w/n)
+
+    spinners = []
+    spinner_gos = set()
     for t in all_root_nodes:
         if t in tier_node_set: continue
         go = L['tf'][t]['go']; gonm = L['names'].get(go, '?')
         if gonm == 'BG_New': continue
+        comps = W.comps(go)
+        if any(c['kind'] == 'MB' and any(c['class'].endswith(x) for x in INTERACTIONS) for c in comps): continue
+        rb = next((c for c in comps if c['kind'] == 'RB'), None)
+        rot = next((c for c in comps if c['kind'] == 'MB' and 'RotateObject' in c.get('class', '')), None)
+        col = next((c for c in comps if c['kind'] == 'COL' and c['type'] == 'BoxCollider'
+                    and c['fields'].get('m_Enabled', 1) and not c['fields'].get('m_IsTrigger')), None)
+        if not (rb and rot and col and rb.get('kinematic')): continue
+        rs = rot['fields'].get('rotationSpeed', {})
+        ax = (rs.get('x', 0) or 0, rs.get('y', 0) or 0, rs.get('z', 0) or 0)
+        omega = math.sqrt(ax[0]**2 + ax[1]**2 + ax[2]**2)
+        if omega <= 0: continue
+        cf = col['fields']
+        c = cf.get('m_Center', {}); sz = cf.get('m_Size', {})
+        a = col_world_aabb(go, col)
+        m = wmat(t)
+        go_scale = [math.sqrt(sum(m[i][j]**2 for i in range(3))) for j in range(3)]
+        spinners.append({'go': gonm, 'goPid': go[1], 'active': bool(L['go_active'].get(go, 1)),
+                         'origin': r3(wpos(t)), 'quat': [round(v, 6) for v in mat2quat(m)],
+                         'goScale': [round(v, 5) for v in go_scale],
+                         'axisLocal': [ax[0]/omega, ax[1]/omega, ax[2]/omega], 'degPerSec': round(omega, 4),
+                         'colCenter': r3((c.get('x', 0), c.get('y', 0), c.get('z', 0))),
+                         'colSize': r3((sz.get('x', 1), sz.get('y', 1), sz.get('z', 1))),
+                         'box': {'min': [round(v*S, 4) for v in a['min']], 'max': [round(v*S, 4) for v in a['max']]} if a else None})
+        spinner_gos.add(go)
+    spec['spinners'] = spinners
+
+    lvl_walls = []
+    for t in all_root_nodes:
+        if t in tier_node_set: continue
+        go = L['tf'][t]['go']; gonm = L['names'].get(go, '?')
+        if gonm == 'BG_New' or go in spinner_gos: continue
         has_mb_interaction = any(c['kind'] == 'MB' and any(c['class'].endswith(x) for x in INTERACTIONS) for c in W.comps(go))
         if has_mb_interaction: continue
         for c in W.comps(go):

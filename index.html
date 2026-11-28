@@ -29,6 +29,9 @@
 <div id="footer">tap the machine to drop a coin &mdash; no ads, no tracking, no purchases</div>
 <script src="js/meshlib.js"></script>
 <script src="js/level_layouts.js"></script>
+<script>if (typeof window.module === "undefined") { window.module = { exports: {} }; window.exports = window.module.exports; } if (typeof window.require === "undefined") { window.require = function () { return {}; }; }</script>
+<script src="js/vendor/cannon-es.cjs.js"></script>
+<script>window.CANNON = window.module.exports; delete window.module; delete window.exports;</script>
 <script src="js/config.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/game.js"></script>

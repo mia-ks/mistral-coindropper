@@ -21,7 +21,7 @@ const CONFIG = {
     gravity: 98.1,                       // -9.81 * S
     maxSpeed: 50,                        // maxSpeed 5 * S
     maxCoins: 220,
-    substeps: 2,
+    substeps: 4, // h=1/240 at 60fps: maxSpeed 50 -> 0.21/step < thinnest collider 0.35 (no tunneling)
     pairPasses: 4,
     wallRestitution: 0.25,
     floorDamping: 0.995,
@@ -100,6 +100,7 @@ function buildLevels() {
       bg: raw.bg || null, // {pos, meshSize:[w,h,d]}
       tiers,
       walls: raw.walls || [], // level-level solid colliders (chute walls, base columns)
+      spinners: raw.spinners || [], // spinning kinematic platforms (kinematic RB + RotateObject + collider)
       machines,
     });
   }
