@@ -266,6 +266,237 @@ test('retaining walls: coins on level 1 are blocked by every walled side, exit o
   assert.ok(Object.keys(w3.stats.exits).every((e) => e === p.openEdge), 'exit recorded via the open edge only: ' + JSON.stringify(w3.stats.exits));
 });
 
+// ---- round 14: perpendicular alignment of retaining walls with the playable surface ----
+// The playable surface of a tier is its STATIONARY FLOOR collider footprint (t.baseMinX..,
+// t.floorTop) - NOT the union with the pusher plate at rest (normalizeTier widens minX..maxZ
+// for rendering/classification only). The back edge (opposite the pusher's open edge) has no
+// static wall in the prefab: it is closed by the moving DozerWall, checked here at its rest
+// pose. For every other edge we sample the boundary every 0.25 along its ENTIRE length and
+// measure the SIGNED distance from the wall's INNER face to the playable edge:
+//   gap > 0  -> wall inner face is OUTSIDE the playable edge (exposed strip = unintended opening)
+//   gap <= 0 -> wall meets or overlaps the edge (wall planted on the platform edge, as in the APK)
+// For curved (mesh) walls the inner face is measured per station from the rendered mesh
+// vertices at playable height, not from the AABB. A corner sample is enclosed if it lies
+// inside some wall's footprint (perpendicular corner wall). Threshold 0.05: below the
+// smallest visible displacement; the mutation test displaces walls by 0.8 and must fail.
+function wallInnerAt(w, isX, pt, edge, top) {
+  // box wall (or unresolvable mesh): constant inner face from the collider AABB
+  if (!w.meshRef || !w.meshRef.mat || !MESH_LIB[w.meshRef.mesh]) {
+    return edge === 'minX' ? w.maxX : edge === 'maxX' ? w.minX : edge === 'minZ' ? w.maxZ : w.minZ;
+  }
+  // mesh wall: bin rendered-mesh vertices (world space) near playable height by station,
+  // inner face = extreme vertex toward the playable area
+  const m = w.meshRef.mat;
+  let best = null;
+  for (const sub of MESH_LIB[w.meshRef.mesh].subs) {
+    for (let i = 0; i < sub.pos.length; i += 3) {
+      const x = sub.pos[i] / 1000, y = sub.pos[i + 1] / 1000, z = sub.pos[i + 2] / 1000;
+      const wx = m[0] * x + m[4] * y + m[8] * z + m[12];
+      const wy = m[1] * x + m[5] * y + m[9] * z + m[13];
+      const wz = m[2] * x + m[6] * y + m[10] * z + m[14];
+      if (wy < top - 1 || wy > top + 3) continue;
+      const par = isX ? wz : wx, n = isX ? wx : wz;
+      if (!Number.isFinite(n) || !Number.isFinite(par)) continue;
+      if (Math.abs(par - pt) > 0.15) continue;
+      if (!best) best = { min: 1e9, max: -1e9 };
+      if (n < best.min) best.min = n;
+      if (n > best.max) best.max = n;
+    }
+  }
+  if (!best) return null;
+  return (edge === 'minX' || edge === 'minZ') ? best.max : best.min;
+}
+
+function checkPerimeter(world) {
+  const viols = [];
+  const stats = { maxOutwardGap: -1e9 };
+  for (const t of world.tiers) {
+    const base = { minX: t.baseMinX, maxX: t.baseMaxX, minZ: t.baseMinZ, maxZ: t.baseMaxZ, top: t.floorTop };
+    const open = t.pusher ? t.pusher.openEdge : null;
+    const walls = [...world.walls];
+    if (t.pusher && t.pusher.wall) walls.push({ ...t.pusher.wall, go: (t.pusher.wall.go || 'DozerWall') + ' (rest)' });
+    const edgeDefs = [
+      { edge: 'minX', axis: 'x', coord: base.minX, parLo: base.minZ, parHi: base.maxZ },
+      { edge: 'maxX', axis: 'x', coord: base.maxX, parLo: base.minZ, parHi: base.maxZ },
+      { edge: 'minZ', axis: 'z', coord: base.minZ, parLo: base.minX, parHi: base.maxX },
+      { edge: 'maxZ', axis: 'z', coord: base.maxZ, parLo: base.minX, parHi: base.maxX },
+    ];
+    for (const ed of edgeDefs) {
+      if (ed.edge === open) continue; // designed coin-descent opening
+      const isX = ed.axis === 'x';
+      for (let s = ed.parLo; s <= ed.parHi + 1e-9; s += 0.25) {
+        const pt = Math.min(s, ed.parHi);
+        const px = isX ? ed.coord : pt, pz = isX ? pt : ed.coord;
+        const covering = [];
+        for (const w of walls) {
+          const thick = isX ? w.maxX - w.minX : w.maxZ - w.minZ;
+          if (thick >= 1.6) continue; // not a perimeter wall
+          const center = isX ? (w.minX + w.maxX) / 2 : (w.minZ + w.maxZ) / 2;
+          if (Math.abs(center - ed.coord) > 1.2) continue; // not on this edge line
+          const plo = isX ? w.minZ : w.minX, phi = isX ? w.maxZ : w.maxX;
+          if (!(pt >= plo - 0.05 && pt <= phi + 0.05)) continue; // must span this sample
+          if (w.minY > base.top + 0.1) continue; // bottom must meet/extend into the platform
+          if (w.maxY < base.top + 0.3) continue; // must rise above the playable surface
+          const inner = wallInnerAt(w, isX, pt, ed.edge, base.top);
+          if (inner == null) continue;
+          const gap = (ed.edge === 'minX' || ed.edge === 'minZ') ? ed.coord - inner : inner - ed.coord;
+          covering.push({ w, gap });
+        }
+        const inFootprint = walls.some((w) =>
+          px >= w.minX - 0.05 && px <= w.maxX + 0.05 && pz >= w.minZ - 0.05 && pz <= w.maxZ + 0.05 &&
+          w.minY <= base.top + 0.1 && w.maxY > base.top + 0.3);
+        if (!covering.length && !inFootprint) {
+          viols.push(`${t.name} ${ed.edge} @${pt.toFixed(2)}: NO WALL covers this edge point (unintended opening)`);
+          continue;
+        }
+        if (covering.length) {
+          const minGap = Math.min(...covering.map((c) => c.gap));
+          stats.maxOutwardGap = Math.max(stats.maxOutwardGap, minGap);
+          if (minGap > 0.05) {
+            const c = covering.find((x) => x.gap === minGap);
+            viols.push(`${t.name} ${ed.edge} @${pt.toFixed(2)} ${c.w.go}: OUTWARD gap ${minGap.toFixed(3)} (closest inner face outside the playable edge)`);
+          }
+        }
+      }
+    }
+  }
+  return { viols, stats };
+}
+
+test('perimeter: every walled edge is covered along its ENTIRE length and the closest wall inner face meets the playable edge (signed distance, all 19 stages)', () => {
+  let total = 0, worst = -1e9;
+  const allViols = [];
+  for (const lv of LEVELS) {
+    const world = engine.createWorld(lv);
+    const { viols, stats } = checkPerimeter(world);
+    total += viols.length;
+    worst = Math.max(worst, stats.maxOutwardGap);
+    if (viols.length) allViols.push(`L${lv.index}: ` + viols.slice(0, 6).join('; '));
+  }
+  assert.strictEqual(total, 0, `perimeter violations (worst signed gap ${worst.toFixed(4)}): ` + allViols.join(' | '));
+});
+
+test('perimeter mutation check: displacing walls outward MUST fail the signed-distance check', () => {
+  // (a) single-wall edge: L1 upper tier maxX has exactly one covering wall
+  {
+    const world = engine.createWorld(LEVELS[0]);
+    assert.strictEqual(checkPerimeter(world).viols.length, 0, 'baseline L1 clean');
+    const t0 = world.tiers[0];
+    const cx = (t0.baseMinX + t0.baseMaxX) / 2;
+    const w = t0.walls.find((x) => (x.maxX - x.minX) < 1.6 && (x.maxX - x.minX) <= (x.maxZ - x.minZ) && (x.minX + x.maxX) / 2 > cx);
+    assert.ok(w, 'found the maxX wall on L1 upper tier');
+    w.minX += 0.8; w.maxX += 0.8; // displaced outward, away from the playable area
+    const v = checkPerimeter(world).viols;
+    assert.ok(v.some((x) => /OUTWARD gap/.test(x)), 'outward-displaced single wall detected: ' + v.slice(0, 3).join('; '));
+  }
+  // (b) displace ALL walls of the minX edge outward: the closest inner face moves outside the edge
+  {
+    const world = engine.createWorld(LEVELS[0]);
+    const t0 = world.tiers[0];
+    const cx = (t0.baseMinX + t0.baseMaxX) / 2;
+    let n = 0;
+    for (const w of t0.walls) {
+      const tx = w.maxX - w.minX, tz = w.maxZ - w.minZ;
+      if (tx < 1.6 && tx <= tz && (w.minX + w.maxX) / 2 < cx) { w.minX -= 0.8; w.maxX -= 0.8; n++; }
+    }
+    assert.ok(n >= 1, 'found minX walls on L1 upper tier');
+    const v = checkPerimeter(world).viols;
+    assert.ok(v.some((x) => /OUTWARD gap/.test(x)), 'edge-wide outward displacement detected: ' + v.slice(0, 3).join('; '));
+  }
+});
+
+test('pusher assembly fits inside the enclosure over its whole motion range (all stages)', () => {
+  const viols = [];
+  for (const lv of LEVELS) {
+    const world = engine.createWorld(lv);
+    for (const t of world.tiers) {
+      const p = t.pusher;
+      if (!p) continue;
+      const open = p.openEdge;
+      const back = { minX: 'maxX', maxX: 'minX', minZ: 'maxZ', maxZ: 'minZ' }[open];
+      const base = { minX: t.baseMinX, maxX: t.baseMaxX, minZ: t.baseMinZ, maxZ: t.baseMaxZ };
+      // enclosure outer limits from the OUTER faces of the static side walls (the plate/DozerWall
+      // are planted into the side-wall thickness in the prefab - overlap with the INNER face is
+      // expected; crossing the OUTER face would mean visibly outside the machine)
+      const lim = { minX: base.minX - 0.6, maxX: base.maxX + 0.6, minZ: base.minZ - 0.6, maxZ: base.maxZ + 0.6 };
+      for (const w of t.walls) {
+        const tx = w.maxX - w.minX, tz = w.maxZ - w.minZ;
+        if (tx < 1.6 && tx <= tz + 1e-9) {
+          const side = (w.minX + w.maxX) / 2 < (base.minX + base.maxX) / 2 ? 'minX' : 'maxX';
+          if (side === 'minX') lim.minX = Math.max(lim.minX, w.minX); else lim.maxX = Math.min(lim.maxX, w.maxX);
+        } else if (tz < 1.6) {
+          const side = (w.minZ + w.maxZ) / 2 < (base.minZ + base.maxZ) / 2 ? 'minZ' : 'maxZ';
+          if (side === 'minZ') lim.minZ = Math.max(lim.minZ, w.minZ); else lim.maxZ = Math.min(lim.maxZ, w.maxZ);
+        }
+      }
+      const parts = { plate: p.boxRest };
+      if (p.wall) parts.dozerwall = { minX: p.wall.minX, maxX: p.wall.maxX, minZ: p.wall.minZ, maxZ: p.wall.maxZ };
+      for (const [nm, b] of Object.entries(parts)) {
+        let restPro = 0, maxPro = -1e9;
+        for (let s = 0; s <= 20; s++) {
+          const dd = p.sign > 0 ? (p.travel * s) / 20 : -(p.travel * s) / 20;
+          const bx0 = b.minX + (p.axis === 'x' ? dd : 0), bx1 = b.maxX + (p.axis === 'x' ? dd : 0);
+          const bz0 = b.minZ + (p.axis === 'z' ? dd : 0), bz1 = b.maxZ + (p.axis === 'z' ? dd : 0);
+          let pro = 0;
+          for (const ed of ['minX', 'maxX', 'minZ', 'maxZ']) {
+            if (ed === open || ed === back) continue; // open edge: checked below; back: overhang by design (DozerWall side)
+            if (ed === 'minX') pro = Math.max(pro, lim.minX - bx0);
+            if (ed === 'maxX') pro = Math.max(pro, bx1 - lim.maxX);
+            if (ed === 'minZ') pro = Math.max(pro, lim.minZ - bz0);
+            if (ed === 'maxZ') pro = Math.max(pro, bz1 - lim.maxZ);
+          }
+          if (s === 0) restPro = pro;
+          maxPro = Math.max(maxPro, pro);
+        }
+        // plate must never visibly cross the outer face of a side wall; the DozerWall's planted
+        // overlap is prefab-inherent (constant), so for it we require motion-invariance only
+        const absLim = nm === 'plate' ? 0.1 : 0.5;
+        if (maxPro > absLim) viols.push(`L${lv.index} ${t.name} ${nm}: protrudes ${maxPro.toFixed(3)} past side-wall outer face (limit ${absLim})`);
+        if (maxPro > restPro + 0.05) viols.push(`L${lv.index} ${t.name} ${nm}: sweep INCREASES protrusion rest=${restPro.toFixed(3)} max=${maxPro.toFixed(3)}`);
+      }
+      // along the sweep axis the leading edge reaches the open edge but must not overshoot >0.95
+      let over = 0;
+      for (let s = 0; s <= 20; s++) {
+        const dd = p.sign > 0 ? (p.travel * s) / 20 : -(p.travel * s) / 20;
+        const b = p.boxRest;
+        const bx0 = b.minX + (p.axis === 'x' ? dd : 0), bx1 = b.maxX + (p.axis === 'x' ? dd : 0);
+        const bz0 = b.minZ + (p.axis === 'z' ? dd : 0), bz1 = b.maxZ + (p.axis === 'z' ? dd : 0);
+        if (open === 'minX') over = Math.max(over, base.minX - bx0);
+        if (open === 'maxX') over = Math.max(over, bx1 - base.maxX);
+        if (open === 'minZ') over = Math.max(over, base.minZ - bz0);
+        if (open === 'maxZ') over = Math.max(over, bz1 - base.maxZ);
+      }
+      if (over > 0.95) viols.push(`L${lv.index} ${t.name}: plate overshoots open edge ${open} by ${over.toFixed(3)}`);
+    }
+  }
+  assert.strictEqual(viols.length, 0, 'pusher enclosure violations: ' + viols.slice(0, 8).join('; '));
+});
+
+test('wall colliders correspond to rendered meshes by unique goPid (all stages): rendered footprint within collider, collider within rendered+margin', () => {
+  const bad = [];
+  for (const lv of LEVELS) {
+    const byPid = new Map();
+    for (const inst of lv.meshData.instances) if (inst.goPid != null) byPid.set(String(inst.goPid), inst);
+    const world = engine.createWorld(lv);
+    for (const t of world.tiers) {
+      for (const w of t.walls) {
+        if (w.goPid == null) continue;
+        const inst = byPid.get(String(w.goPid));
+        if (!inst) { bad.push(`L${lv.index + 1} ${t.name} ${w.go}: no rendered instance`); continue; }
+        const a = inst.aabb;
+        // rendered mesh footprint must lie inside the collider footprint (+0.05), and the
+        // collider must not extend more than 6 units beyond the rendered mesh
+        const meshInCol = a.min[0] >= w.minX - 0.05 && a.max[0] <= w.maxX + 0.05 && a.min[2] >= w.minZ - 0.05 && a.max[2] <= w.maxZ + 0.05;
+        const colBounded = (w.minX >= a.min[0] - 6) && (w.maxX <= a.max[0] + 6) && (w.minZ >= a.min[2] - 6) && (w.maxZ <= a.max[2] + 6);
+        if (!meshInCol || !colBounded) {
+          bad.push(`L${lv.index + 1} ${t.name} ${w.go}: mesh x[${a.min[0].toFixed(2)},${a.max[0].toFixed(2)}] z[${a.min[2].toFixed(2)},${a.max[2].toFixed(2)}] vs collider x[${w.minX.toFixed(2)},${w.maxX.toFixed(2)}] z[${w.minZ.toFixed(2)},${w.maxZ.toFixed(2)}]`);
+        }
+      }
+    }
+  }
+  assert.strictEqual(bad.length, 0, 'collider/mesh mismatches: ' + bad.slice(0, 8).join('; '));
+});
+
 test('enclosure under cannon-es (level 1, 30s, every coin incl. in-flight): zero wall breaches, no fall-through, bounded pair overlap', () => {
   const world = engine.createWorld(LEVELS[0]);
   let maxPair = 0, fallThrough = 0; // maxPair = max 3D cylinder interpenetration depth min(2R-dh, H-|dy|)
