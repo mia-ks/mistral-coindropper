@@ -448,7 +448,7 @@ test('level 12 (3 tiers): coins land on tiers and can fall between tiers', () =>
   assert.ok(visited.size >= 1, 'dropped coin landed on a tier: ' + [...visited].join(','));
 });
 
-test('level 12 (60s): dispenser -> spinning platform -> tiers; curved chute trimeshes deliver coins down', () => {
+test('level 12 (90s): dispenser -> spinning platform -> tiers; curved chute trimeshes deliver coins down AND to the collector', () => {
   const world = engine.createWorld(LEVELS[11]);
   assert.ok(world.spinners.length > 0, 'level 12 has the extracted spinning dispenser platform (kinematic RB + RotateObject)');
   // the spinner is a kinematic body that actually rotates
@@ -461,9 +461,9 @@ test('level 12 (60s): dispenser -> spinning platform -> tiers; curved chute trim
   const trans = {};
   const prev = new Map();
   const lowerChuteCoins = new Set(); // coins that reached the lower curved chute (y < -5, off-tier)
-  let tier0Landings = 0, maxTier = -1;
-  for (let i = 0; i < 60 * 60; i++) {
-    if (i % 20 === 0 && drops < 120) { engine.dropCoin(world, CONFIG.coins[0]); drops++; }
+  let tier0Landings = 0, maxTier = -1, chuteContact = 0; // chuteContact = frames where a slow off-tier coin is in REAL contact (0 < pen <= 0.02) with a trimesh collider
+  for (let i = 0; i < 90 * 60; i++) {
+    if (i % 20 === 0 && drops < 180) { engine.dropCoin(world, CONFIG.coins[0]); drops++; }
     engine.step(world, 1 / 60);
     if (sp.body.quaternion.toArray().join(',') !== q0) sp._rotated = true;
     for (const c of world.coins) {
@@ -471,6 +471,10 @@ test('level 12 (60s): dispenser -> spinning platform -> tiers; curved chute trim
       if (pt != null && pt !== c.tier) trans[pt + '->' + c.tier] = (trans[pt + '->' + c.tier] || 0) + 1;
       if (c.tier >= 0) { maxTier = Math.max(maxTier, c.tier); if (c.tier === 0 && pt !== 0) tier0Landings++; }
       if (c.tier === -1 && c.y < -5.0) lowerChuteCoins.add(c.id); // on the lower SingleCurve.002 chute (top -5.93)
+      if (c.tier === -1 && c.y < -2.0 && c.y > -11 && Math.hypot(c.vx, c.vy, c.vz) < 1.5) {
+        const mp = engine.coinMeshPen(world, c);
+        if (mp > 0 && mp <= 0.02) chuteContact++; // resting against / sliding on the chute mesh itself
+      }
       prev.set(c.id, c.tier);
     }
   }
@@ -478,12 +482,14 @@ test('level 12 (60s): dispenser -> spinning platform -> tiers; curved chute trim
   const lowerFlow = (trans['0->1'] || 0) + (trans['0->2'] || 0) + (trans['1->2'] || 0) + (trans['2->1'] || 0) + (trans['-1->1'] || 0) + (trans['-1->2'] || 0);
   console.log('    L12: drops=' + drops + ' collected=' + s.collected + ' lost=' + s.lost + ' onBoard=' + world.coins.length +
     ' breaches=' + s.breaches + ' tier0Landings=' + tier0Landings + ' lowerFlow=' + lowerFlow + ' lowerChuteCoins=' + lowerChuteCoins.size +
-    ' spinnerRotated=' + !!sp._rotated + ' trans=' + JSON.stringify(trans));
+    ' chuteContact=' + chuteContact + ' spinnerRotated=' + !!sp._rotated + ' trans=' + JSON.stringify(trans));
   assert.ok(!!sp._rotated, 'the spinning platform actually rotates (kinematic assembly driven per substep)');
   assert.ok(s.breaches === 0, 'zero wall breaches in L12: ' + JSON.stringify(s.breachLog.slice(0, 5)));
   assert.ok(tier0Landings > 10, 'coins from the dispenser reached the top tier via the platform/chute: tier0Landings=' + tier0Landings);
-  assert.ok(s.collected > 0 || lowerFlow > 0 || lowerChuteCoins.size > 0,
-    'curved inter-tier delivery functioned (collected=' + s.collected + ', lowerFlow=' + lowerFlow + ', lowerChuteCoins=' + lowerChuteCoins.size + ')');
+  assert.ok(chuteContact > 20, 'coins made real contact with the curved chute trimeshes (not just passed near them): chuteContact=' + chuteContact);
+  assert.ok(lowerChuteCoins.size > 0, 'coins reached the lower curved chute: ' + lowerChuteCoins.size);
+  assert.ok(lowerFlow > 0, 'coins flowed between tiers (off-tier -> tier transitions): lowerFlow=' + lowerFlow + ' trans=' + JSON.stringify(trans));
+  assert.ok(s.collected > 0, 'coins actually reached the collector (collection is not zero): collected=' + s.collected);
 });
 
 test('coins are collected inside the collector volume, not by a bare y threshold', () => {

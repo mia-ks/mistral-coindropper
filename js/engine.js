@@ -121,8 +121,16 @@ class DiscNarrowphase extends CANNON.Narrowphase {
     // instead - the side the coin entered from.
     let nix = _cn0.x, niy = _cn0.y, niz = _cn0.z;
     if (sdC < 0) {
-      const v = b.velocity;
-      if (nix * v.x + niy * v.y + niz * v.z > 0) { nix = -nix; niy = -niy; niz = -niz; }
+      // center inside the box: ni must push the coin out the face it entered / the side the
+      // (possibly kinematic) box's trailing face is sweeping toward = along sign(v_box . n).
+      // Static box (v_box=0): oppose the coin's own velocity instead.
+      const bv = bi.velocity;
+      const vdotB = nix * bv.x + niy * bv.y + niz * bv.z;
+      if (Math.abs(vdotB) > 1e-6) { if (vdotB < 0) { nix = -nix; niy = -niy; niz = -niz; } }
+      else {
+        const v = b.velocity;
+        if (nix * v.x + niy * v.y + niz * v.z > 0) { nix = -nix; niy = -niy; niz = -niz; }
+      }
     }
     eq.ni.set(nix, niy, niz); // box -> coin
     eq.ri.set(bsx - bi.position.x, bsy - bi.position.y, bsz - bi.position.z);
@@ -376,14 +384,23 @@ function signedDistToBoxQ(qw, cw, shape, p, nrmOut) {
 // how coins tunneled through walls between substeps. When the center/spine is INSIDE the box
 // the escape normal is oriented AGAINST the velocity (the entry side), not toward the
 // nearest face - otherwise a squeezed coin is ejected through the exit face and tunnels.
-function cylPenVsBoxQ(b, R, H, qw, cw, shape, rim) {
+function cylPenVsBoxQ(b, R, H, qw, cw, shape, rim, bvel) {
   const RENCL = Math.hypot(R, H / 2);
   const sdC = signedDistToBoxQ(qw, cw, shape, _pv.set(b.position.x, b.position.y, b.position.z), _cn0);
   if (sdC > RENCL) return 0;
   if (sdC < 0) {
+    // center inside the solid: eject through the face the coin entered / the side the
+    // (possibly kinematic) box is pushing toward. For a moving box (DozerWall) that is the
+    // side its trailing face sweeps: eject along sign(v_box . n_esc). For a static box fall
+    // back to opposing the coin's own velocity.
     let nx = _cn0.x, ny = _cn0.y, nz = _cn0.z;
-    const v = b.velocity;
-    if (nx * v.x + ny * v.y + nz * v.z > 0) { nx = -nx; ny = -ny; nz = -nz; }
+    const vbx = bvel ? bvel.x : 0, vby = bvel ? bvel.y : 0, vbz = bvel ? bvel.z : 0;
+    const vdotB = nx * vbx + ny * vby + nz * vbz;
+    if (Math.abs(vdotB) > 1e-6) { if (vdotB < 0) { nx = -nx; ny = -ny; nz = -nz; } }
+    else {
+      const v = b.velocity;
+      if (nx * v.x + ny * v.y + nz * v.z > 0) { nx = -nx; ny = -ny; nz = -nz; }
+    }
     _pn.set(nx, ny, nz);
     return -sdC;
   }
@@ -400,8 +417,13 @@ function cylPenVsBoxQ(b, R, H, qw, cw, shape, rim) {
     const sd = signedDistToBoxQ(qw, cw, shape, _sp, _cn);
     if (sd < 0) {
       let nx = _cn.x, ny = _cn.y, nz = _cn.z;
-      const v = b.velocity;
-      if (nx * v.x + ny * v.y + nz * v.z > 0) { nx = -nx; ny = -ny; nz = -nz; }
+      const vbx = bvel ? bvel.x : 0, vby = bvel ? bvel.y : 0, vbz = bvel ? bvel.z : 0;
+      const vdotB = nx * vbx + ny * vby + nz * vbz;
+      if (Math.abs(vdotB) > 1e-6) { if (vdotB < 0) { nx = -nx; ny = -ny; nz = -nz; } }
+      else {
+        const v = b.velocity;
+        if (nx * v.x + ny * v.y + nz * v.z > 0) { nx = -nx; ny = -ny; nz = -nz; }
+      }
       if (-sd > pen) { pen = -sd; _pn.set(nx, ny, nz); }
     } else if (sd < R - 0.004 && R - sd > pen) { pen = R - sd; _pn.set(_cn.x, _cn.y, _cn.z); }
   }
@@ -412,7 +434,7 @@ function cylPenVsBox(b, R, H, body, shape, offset, rim) {
   _bc.copy(offset);
   body.quaternion.vmult(_bc, _bc);
   _bc.vadd(body.position, _bc); // shape world center
-  return cylPenVsBoxQ(b, R, H, body.quaternion, _bc, shape, rim);
+  return cylPenVsBoxQ(b, R, H, body.quaternion, _bc, shape, rim, body.velocity);
 }
 
 // Trimesh surface penetration of the coin cylinder, sheet semantics (no winding assumption):
@@ -1321,6 +1343,26 @@ function makeEngine(CONFIG) {
     return { pen: maxPen, info };
   }
 
+  // penetration against TRIMESH colliders only (curved chutes, rods, housings) - lets tests
+  // require genuine mesh contact, not just proximity to a bounding box
+  function coinMeshPen(world, c) {
+    let maxPen = 0;
+    const b = c.body;
+    const R = W.coinR, H = W.coinH;
+    const RENCL = Math.hypot(R, H / 2);
+    const px = b.position.x, py = b.position.y, pz = b.position.z;
+    for (const g of world._posGeoms) {
+      if (!g.grids.some((gg) => gg.grid)) continue; // only mesh geoms
+      const ab = g.aabb;
+      if (px + RENCL < ab.lowerBound.x || px - RENCL > ab.upperBound.x ||
+          py + RENCL < ab.lowerBound.y || py - RENCL > ab.upperBound.y ||
+          pz + RENCL < ab.lowerBound.z || pz - RENCL > ab.upperBound.z) continue;
+      const pen = cylPenVsGeom(b, R, H, g, 16);
+      if (pen > maxPen) maxPen = pen;
+    }
+    return maxPen;
+  }
+
   // ---- main step ----
 
   function syncCoin(c) {
@@ -1480,7 +1522,7 @@ function makeEngine(CONFIG) {
 
   return {
     createWorld, dropCoin, addCoinRaw, step, serialize, restore, setCoin, setPusher,
-    pusherPlateRect, supportTierAt, supportTopAt, supportSurfaceAt, wallTopAt, yawDir, coinWallPen,
+    pusherPlateRect, supportTierAt, supportTopAt, supportSurfaceAt, wallTopAt, yawDir, coinWallPen, coinMeshPen,
   };
 }
 
