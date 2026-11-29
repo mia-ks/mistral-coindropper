@@ -123,13 +123,17 @@ class DiscNarrowphase extends CANNON.Narrowphase {
     if (sdC < 0) {
       // center inside the box: ni must push the coin out the face it entered / the side the
       // (possibly kinematic) box's trailing face is sweeping toward = along sign(v_box . n).
-      // Static box (v_box=0): oppose the coin's own velocity instead.
+      // Static box (v_box=0): oppose the coin's own velocity instead. Boxes flagged
+      // ejectInward (reconstructed back walls) always eject toward the playable side.
+      if (bi.ejectInward) { nix = bi.ejectInward.x; niy = bi.ejectInward.y; niz = bi.ejectInward.z; }
+      else {
       const bv = bi.velocity;
       const vdotB = nix * bv.x + niy * bv.y + niz * bv.z;
       if (Math.abs(vdotB) > 1e-6) { if (vdotB < 0) { nix = -nix; niy = -niy; niz = -niz; } }
       else {
         const v = b.velocity;
         if (nix * v.x + niy * v.y + niz * v.z > 0) { nix = -nix; niy = -niy; niz = -niz; }
+      }
       }
     }
     eq.ni.set(nix, niy, niz); // box -> coin
@@ -384,7 +388,7 @@ function signedDistToBoxQ(qw, cw, shape, p, nrmOut) {
 // how coins tunneled through walls between substeps. When the center/spine is INSIDE the box
 // the escape normal is oriented AGAINST the velocity (the entry side), not toward the
 // nearest face - otherwise a squeezed coin is ejected through the exit face and tunnels.
-function cylPenVsBoxQ(b, R, H, qw, cw, shape, rim, bvel) {
+function cylPenVsBoxQ(b, R, H, qw, cw, shape, rim, bvel, eject) {
   const RENCL = Math.hypot(R, H / 2);
   const sdC = signedDistToBoxQ(qw, cw, shape, _pv.set(b.position.x, b.position.y, b.position.z), _cn0);
   if (sdC > RENCL) return 0;
@@ -392,7 +396,10 @@ function cylPenVsBoxQ(b, R, H, qw, cw, shape, rim, bvel) {
     // center inside the solid: eject through the face the coin entered / the side the
     // (possibly kinematic) box is pushing toward. For a moving box (DozerWall) that is the
     // side its trailing face sweeps: eject along sign(v_box . n_esc). For a static box fall
-    // back to opposing the coin's own velocity.
+    // back to opposing the coin's own velocity. A box flagged ejectInward (reconstructed
+    // back walls) always ejects toward the playable side so a coin squeezed by the moving
+    // DozerWall can never be ejected through the wall to the outside.
+    if (eject) { _pn.set(eject.x, eject.y, eject.z); return -sdC; }
     let nx = _cn0.x, ny = _cn0.y, nz = _cn0.z;
     const vbx = bvel ? bvel.x : 0, vby = bvel ? bvel.y : 0, vbz = bvel ? bvel.z : 0;
     const vdotB = nx * vbx + ny * vby + nz * vbz;
@@ -434,7 +441,7 @@ function cylPenVsBox(b, R, H, body, shape, offset, rim) {
   _bc.copy(offset);
   body.quaternion.vmult(_bc, _bc);
   _bc.vadd(body.position, _bc); // shape world center
-  return cylPenVsBoxQ(b, R, H, body.quaternion, _bc, shape, rim, body.velocity);
+  return cylPenVsBoxQ(b, R, H, body.quaternion, _bc, shape, rim, body.velocity, body.ejectInward);
 }
 
 // Trimesh surface penetration of the coin cylinder, sheet semantics (no winding assumption):
@@ -634,6 +641,7 @@ function makeEngine(CONFIG) {
     return {
       minX: w.min[0], maxX: w.max[0], minY: w.min[1], maxY: w.max[1], minZ: w.min[2], maxZ: w.max[2],
       go: w.go || null, col: w.col || null, meshRef: w.meshRef || null,
+      inward: w.inward || null,
     };
   }
 
@@ -686,8 +694,13 @@ function makeEngine(CONFIG) {
   // crossed the wall's whole thickness) while below the wall top (went over -> not a
   // breach). This geometric test is robust to overlapping extracted colliders: a coin
   // wedged between two overlapping walls never gets its center past either outer face.
-  function edgeWallBreach(t, edge, c) {
-    const bot = c.y - c.h / 2, top = c.y + c.h / 2;
+  function edgeWallBreach(t, edge, c, crossY) {
+    // crossY = height at which the coin actually crossed the base edge (tracked while the
+    // coin was still supported, possibly on the plate overhang). A coin that went OVER a
+    // wall's top while airborne and fell behind it is a loss (exit), not a through-breach:
+    // classify with the crossing height, not the height when support was finally lost.
+    const cy = crossY != null ? crossY : c.y;
+    const bot = cy - c.h / 2, top = cy + c.h / 2;
     const bminX = t.baseMinX, bmaxX = t.baseMaxX, bminZ = t.baseMinZ, bmaxZ = t.baseMaxZ;
     const edgeDist = (v0, v1, e) => Math.max(0, e - v1, v0 - e);
     let best = null;
@@ -711,7 +724,7 @@ function makeEngine(CONFIG) {
         }
         if (topY === -Infinity) topY = w.maxY;
       }
-      if (c.y >= topY - 0.05) continue; // coin center at/above the local wall top: went over, not through
+      if (cy >= topY - 0.05) continue; // coin center at/above the local wall top at crossing: went over, not through
       if (top <= w.minY + 0.01) continue; // coin is below the wall bottom: the wall never covered it
       let past = false;
       if (edge === 'minX') past = c.x < outer - 0.02;
@@ -837,6 +850,7 @@ function makeEngine(CONFIG) {
     if (!w.meshRef) {
       b.position.set((w.minX + w.maxX) / 2, (w.minY + w.maxY) / 2, (w.minZ + w.maxZ) / 2);
     }
+    if (w.inward) b.ejectInward = new CANNON.Vec3(w.inward[0], w.inward[1], w.inward[2]);
     phys.addBody(b);
     return b;
   }
@@ -1432,7 +1446,25 @@ function makeEngine(CONFIG) {
       // exits through. Open edge = designed flow; crossing a side whose static wall
       // covers the crossing point below its top = breach; otherwise a fall -> lost.
       for (const c of world.coins) {
-        if (c.tier >= 0) { c._ptier = c.tier; c._exitRecorded = false; }
+        if (c.tier >= 0) {
+          c._ptier = c.tier; c._exitRecorded = false;
+          // record the edge + height at which the coin crosses the tier's BASE footprint
+          // boundary from INSIDE to outside while supported (plate overhang keeps tier>=0).
+          // A coin that lands beyond the edge from above (never inside) has no crossing and
+          // cannot be a through-wall breach; an airborne coin crossing above the wall top
+          // is an over-the-top spill (loss), not a breach either - both use the crossing height
+          const t = world.tiers[c.tier];
+          const inBase = c.x >= t.baseMinX && c.x <= t.baseMaxX && c.z >= t.baseMinZ && c.z <= t.baseMaxZ;
+          if (inBase) { c._inBase = true; c._cross = null; }
+          else if (c._inBase && !c._cross) {
+            const over = [];
+            if (c.x < t.baseMinX) over.push(['minX', t.baseMinX - c.x]);
+            if (c.x > t.baseMaxX) over.push(['maxX', c.x - t.baseMaxX]);
+            if (c.z < t.baseMinZ) over.push(['minZ', t.baseMinZ - c.z]);
+            if (c.z > t.baseMaxZ) over.push(['maxZ', c.z - t.baseMaxZ]);
+            if (over.length) { over.sort((a, b) => b[1] - a[1]); c._cross = { edge: over[0][0], y: c.y }; }
+          }
+        }
         else if (c._ptier != null && !c._exitRecorded) {
           const t = world.tiers[c._ptier];
           // dominant-overshoot edge selection: at a corner (beyond two edges at once)
@@ -1444,13 +1476,14 @@ function makeEngine(CONFIG) {
           if (c.z < t.baseMinZ) over.push(['minZ', t.baseMinZ - c.z]);
           if (c.z > t.baseMaxZ) over.push(['maxZ', c.z - t.baseMaxZ]);
           over.sort((a, b) => b[1] - a[1]);
-          const edge = over.length ? over[0][0] : null;
+          const edge = c._cross ? c._cross.edge : (over.length ? over[0][0] : null);
+          const crossY = c._cross ? c._cross.y : null;
           if (edge) {
             c._exitRecorded = true;
             world.stats.exits[edge] = (world.stats.exits[edge] || 0) + 1;
             const open = t.pusher ? t.pusher.openEdge : null;
-            if (edge !== open) {
-              const wallTop = edgeWallBreach(t, edge, c);
+            if (edge !== open && c._cross) {
+              const wallTop = edgeWallBreach(t, edge, c, crossY);
               if (wallTop != null) {
                 world.stats.breaches++;
                 if (world.stats.breachLog.length < 20) world.stats.breachLog.push({ coin: c.id, tier: t.name, edge, x: +c.x.toFixed(2), y: +c.y.toFixed(2), z: +c.z.toFixed(2), wallTop: +wallTop.toFixed(2) });

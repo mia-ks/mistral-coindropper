@@ -10,6 +10,11 @@ const { MESH_LIB, MESH_MATS } = require('../js/meshlib.js');
 const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixture-levels.json'), 'utf8'));
 const engine = makeEngine(CONFIG);
 
+// deterministic runs: dropCoin jitters the spawn with Math.random(); seed it so the suite
+// is reproducible (physics itself is deterministic given the spawn sequence)
+let _seed = 0x2f6e2b1;
+Math.random = () => { _seed = (_seed * 1103515245 + 12345) & 0x7fffffff; return _seed / 0x80000000; };
+
 let passed = 0;
 function test(name, fn) {
   try { fn(); passed++; console.log('ok -', name); }
@@ -313,6 +318,8 @@ function checkPerimeter(world) {
   for (const t of world.tiers) {
     const base = { minX: t.baseMinX, maxX: t.baseMaxX, minZ: t.baseMinZ, maxZ: t.baseMaxZ, top: t.floorTop };
     const open = t.pusher ? t.pusher.openEdge : null;
+    // round 15: the back edge is closed by the reconstructed STATIC back wall plus the
+    // moving DozerWall at rest; both are in the covering set below
     const walls = [...world.walls];
     if (t.pusher && t.pusher.wall) walls.push({ ...t.pusher.wall, go: (t.pusher.wall.go || 'DozerWall') + ' (rest)' });
     const edgeDefs = [
@@ -323,12 +330,13 @@ function checkPerimeter(world) {
     ];
     for (const ed of edgeDefs) {
       if (ed.edge === open) continue; // designed coin-descent opening
+      const useWalls = walls;
       const isX = ed.axis === 'x';
       for (let s = ed.parLo; s <= ed.parHi + 1e-9; s += 0.25) {
         const pt = Math.min(s, ed.parHi);
         const px = isX ? ed.coord : pt, pz = isX ? pt : ed.coord;
         const covering = [];
-        for (const w of walls) {
+        for (const w of useWalls) {
           const thick = isX ? w.maxX - w.minX : w.maxZ - w.minZ;
           if (thick >= 1.6) continue; // not a perimeter wall
           const center = isX ? (w.minX + w.maxX) / 2 : (w.minZ + w.maxZ) / 2;
@@ -342,14 +350,18 @@ function checkPerimeter(world) {
           const gap = (ed.edge === 'minX' || ed.edge === 'minZ') ? ed.coord - inner : inner - ed.coord;
           covering.push({ w, gap });
         }
-        const inFootprint = walls.some((w) =>
+        const inFootprint = useWalls.some((w) =>
           px >= w.minX - 0.05 && px <= w.maxX + 0.05 && pz >= w.minZ - 0.05 && pz <= w.maxZ + 0.05 &&
           w.minY <= base.top + 0.1 && w.maxY > base.top + 0.3);
         if (!covering.length && !inFootprint) {
           viols.push(`${t.name} ${ed.edge} @${pt.toFixed(2)}: NO WALL covers this edge point (unintended opening)`);
           continue;
         }
-        if (covering.length) {
+        // signed-distance check: skip samples lying inside a wall's solid footprint (corners,
+        // enclosed by the perpendicular wall); elsewhere the closest covering inner face must
+        // meet the playable edge. On the back edge the DozerWall at rest meets the edge along
+        // its span and the reconstructed static back wall spans the full edge behind it.
+        if (covering.length && !inFootprint) {
           const minGap = Math.min(...covering.map((c) => c.gap));
           stats.maxOutwardGap = Math.max(stats.maxOutwardGap, minGap);
           if (minGap > 0.05) {
@@ -403,6 +415,65 @@ test('perimeter mutation check: displacing walls outward MUST fail the signed-di
     const v = checkPerimeter(world).viols;
     assert.ok(v.some((x) => /OUTWARD gap/.test(x)), 'edge-wide outward displacement detected: ' + v.slice(0, 3).join('; '));
   }
+});
+
+test('round 15: every tier back edge has a reconstructed STATIC retaining wall + rendered mesh (all stages)', () => {
+  const bad = [];
+  for (const lv of LEVELS) {
+    const instNames = new Set((lv.meshData.instances || []).map((i) => i.name));
+    for (const t of lv.tiers) {
+      const p = t.pusher;
+      if (!p || !p.box) continue;
+      const open = p.sign > 0 ? (p.axis === 'x' ? 'maxX' : 'maxZ') : (p.axis === 'x' ? 'minX' : 'minZ');
+      const back = { minX: 'maxX', maxX: 'minX', minZ: 'maxZ', maxZ: 'minZ' }[open];
+      const go = t.name + '/Base/BackWall';
+      const w = (t.walls || []).find((x) => x.go === go);
+      if (!w) { bad.push(`L${lv.index} ${t.name}: no static back wall on ${back}`); continue; }
+      if (!w.reconstructed) bad.push(`L${lv.index} ${t.name}: back wall not marked reconstructed`);
+      const f = t.floor;
+      const top = f.min[1];
+      // planted on the edge like the side walls, spans the full edge, bottom into platform, tall
+      if (w.max[1] < top + 2) bad.push(`L${lv.index} ${t.name}: back wall top ${w.max[1].toFixed(2)} < floorTop+2 (${(top + 2).toFixed(2)})`);
+      if (w.min[1] > top + 0.1) bad.push(`L${lv.index} ${t.name}: back wall bottom ${w.min[1].toFixed(2)} above floorTop ${top.toFixed(2)}`);
+      if (back === 'maxZ' || back === 'minZ') {
+        if (w.min[0] > f.min[0] + 0.05 || w.max[0] < f.max[0] - 0.05) bad.push(`L${lv.index} ${t.name}: back wall does not span full edge x[${w.min[0].toFixed(2)},${w.max[0].toFixed(2)}] vs floor x[${f.min[0].toFixed(2)},${f.max[0].toFixed(2)}]`);
+        // inner face must sit within one wall thickness outside the playable edge (the
+        // DozerWall at rest meets the edge itself; the static wall is the outer retainer)
+        const inner = back === 'maxZ' ? w.min[2] : w.max[2];
+        const edge = back === 'maxZ' ? f.max[2] : f.min[2];
+        const gap = back === 'maxZ' ? inner - edge : edge - inner;
+        if (gap > 0.05) bad.push(`L${lv.index} ${t.name}: back wall inner face ${gap.toFixed(3)} outside the playable edge (limit 0.05)`);
+      } else {
+        if (w.min[2] > f.min[2] + 0.05 || w.max[2] < f.max[2] - 0.05) bad.push(`L${lv.index} ${t.name}: back wall does not span full edge z[${w.min[2].toFixed(2)},${w.max[2].toFixed(2)}] vs floor z[${f.min[2].toFixed(2)},${f.max[2].toFixed(2)}]`);
+        const inner = back === 'maxX' ? w.min[0] : w.max[0];
+        const edge = back === 'maxX' ? f.max[0] : f.min[0];
+        const gap = back === 'maxX' ? inner - edge : edge - inner;
+        if (gap > 0.05) bad.push(`L${lv.index} ${t.name}: back wall inner face ${gap.toFixed(3)} outside the playable edge (limit 0.05)`);
+      }
+      if (!instNames.has(go)) bad.push(`L${lv.index} ${t.name}: no rendered mesh instance for back wall`);
+      // the housing block must cover the plate's rest overhang so nothing can leave behind it
+      const pb = p.box;
+      if (back === 'maxZ' && w.max[2] < pb.max[2] + 0.05) bad.push(`L${lv.index} ${t.name}: back wall outer ${w.max[2].toFixed(2)} does not cover plate overhang ${pb.max[2].toFixed(2)}`);
+      if (back === 'minZ' && w.min[2] > pb.min[2] - 0.05) bad.push(`L${lv.index} ${t.name}: back wall outer ${w.min[2].toFixed(2)} does not cover plate overhang ${pb.min[2].toFixed(2)}`);
+      if (back === 'maxX' && w.max[0] < pb.max[0] + 0.05) bad.push(`L${lv.index} ${t.name}: back wall outer ${w.max[0].toFixed(2)} does not cover plate overhang ${pb.max[0].toFixed(2)}`);
+      if (back === 'minX' && w.min[0] > pb.min[0] - 0.05) bad.push(`L${lv.index} ${t.name}: back wall outer ${w.min[0].toFixed(2)} does not cover plate overhang ${pb.min[0].toFixed(2)}`);
+    }
+  }
+  assert.strictEqual(bad.length, 0, 'missing reconstructed back walls: ' + bad.slice(0, 8).join('; '));
+});
+
+test('round 15: with back walls, level 1 coins cannot tunnel the back edges (breach=0; over-the-top spills are exits, not breaches)', () => {
+  const world = engine.createWorld(LEVELS[0]);
+  for (let i = 0; i < 30 * 60; i++) {
+    if (i % 5 === 0 && world.coins.length < 150) engine.dropCoin(world, CONFIG.coins[0]);
+    engine.step(world, 1 / 60);
+  }
+  assert.strictEqual(world.stats.breaches, 0, 'breach log: ' + JSON.stringify(world.stats.breachLog.slice(0, 5)));
+  // back edges of both L1 tiers are statically walled now: exits via maxZ (upper back) / maxX (lower back)
+  // may only be over-the-top airborne spills; the designed route (upper minZ -> lower minX) must dominate
+  const ex = world.stats.exits;
+  assert.ok((ex.minZ || 0) > 0 && (ex.minX || 0) > 0, 'designed open-edge flow present: ' + JSON.stringify(ex));
+  console.log('    L1 30s with back walls: exits=' + JSON.stringify(ex) + ' collected=' + world.stats.collected + ' lost=' + world.stats.lost + ' breaches=' + world.stats.breaches);
 });
 
 test('pusher assembly fits inside the enclosure over its whole motion range (all stages)', () => {
