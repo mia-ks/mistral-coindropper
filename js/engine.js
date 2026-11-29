@@ -160,6 +160,12 @@ class DiscNarrowphase extends CANNON.Narrowphase {
     let ux, uy, uz;
     if (d > 1e-9) { ux = (b.position.x - _triOut2[0]) / d; uy = (b.position.y - _triOut2[1]) / d; uz = (b.position.z - _triOut2[2]) / d; }
     else { ux = 0; uy = 1; uz = 0; }
+    // retaining housing sheet (BG_New): only collide while the coin center is on the machine
+    // side of the plane; a coin already beyond it (pusher overhang) is left alone there
+    if (grid.retainN) {
+      const n = grid.retainN[grid.lastTri] || grid.retainN[0];
+      if (ux * n[0] + uy * n[1] + uz * n[2] < 0) return;
+    }
     const cx = _triOut2[0], cy = _triOut2[1], cz = _triOut2[2];
     let pen = 0, bsx = 0, bsy = 0, bsz = 0;
     forEachCylSample(b, R, H, (x, y, z) => {
@@ -232,7 +238,7 @@ function closestPointOnTri(px, py, pz, a, b, c, out) {
 }
 
 // uniform grid over a list of triangles [[a,b,c],...] for fast closest-point queries
-function gridFromTris(tris) {
+function gridFromTris(tris, retainPoint) {
   let minx = 1e18, miny = 1e18, minz = 1e18, maxx = -1e18, maxy = -1e18, maxz = -1e18;
   for (const [a, b, c] of tris) {
     for (const p of [a, b, c]) {
@@ -243,8 +249,6 @@ function gridFromTris(tris) {
   }
   const extent = Math.max(maxx - minx, maxy - miny, maxz - minz, 0.001);
   const cell = Math.max(0.9, extent / 48);
-  // closed = every AABB face has a triangle lying on it (i.e. the mesh is a closed box
-  // like the tier floor slabs) - only then is the AABB a valid solid for inside-ejection
   const eps = Math.max(extent * 1e-3, 1e-3);
   const faceCovered = [false, false, false, false, false, false]; // -x,+x,-y,+y,-z,+z
   for (const [a, b, c] of tris) {
@@ -257,7 +261,11 @@ function gridFromTris(tris) {
       if (Math.abs(p[2] - maxz) < eps) faceCovered[5] = true;
     }
   }
-  const closed = faceCovered.every(Boolean);
+  // closed = every AABB face has a triangle lying on it (i.e. the mesh is a closed box
+  // like the tier floor slabs) - only then is the AABB a valid solid for inside-ejection.
+  // A retaining sheet (retainPoint set, e.g. the BG_New housing L-shell) is NEVER closed:
+  // its AABB spans the whole machine, so treating it as a solid box would eject every coin.
+  const closed = retainPoint ? false : faceCovered.every(Boolean);
   const map = new Map();
   for (let ti = 0; ti < tris.length; ti++) {
     const [a, b, c] = tris[ti];
@@ -274,13 +282,34 @@ function gridFromTris(tris) {
       arr.push(ti);
     }
   }
-  return { min: [minx, miny, minz], max: [maxx, maxy, maxz], cell, map, tris, closed };
+  // retainN: per-triangle normal oriented toward `retainPoint` (the machine side). When set,
+  // the sheet acts as a one-sided retaining wall: contacts are only generated while the coin
+  // center is on the machine side; a coin already beyond the sheet (e.g. on the pusher
+  // plate's rear overhang, which passes through the housing like the original's kinematic
+  // plate) is NOT pushed back out through it - it simply falls behind and is lost there,
+  // exactly as behind the original's backdrop.
+  let retainN = null;
+  if (retainPoint) {
+    retainN = [];
+    for (const [a, b, c] of tris) {
+      const abx = b[0]-a[0], aby = b[1]-a[1], abz = b[2]-a[2];
+      const acx = c[0]-a[0], acy = c[1]-a[1], acz = c[2]-a[2];
+      let nx = aby*acz - abz*acy, ny = abz*acx - abx*acz, nz = abx*acy - aby*acx;
+      const L = Math.hypot(nx, ny, nz) || 1;
+      nx /= L; ny /= L; nz /= L;
+      const cx = (a[0]+b[0]+c[0])/3, cy = (a[1]+b[1]+c[1])/3, cz = (a[2]+b[2]+c[2])/3;
+      if (nx*(retainPoint[0]-cx) + ny*(retainPoint[1]-cy) + nz*(retainPoint[2]-cz) < 0) { nx = -nx; ny = -ny; nz = -nz; }
+      retainN.push([nx, ny, nz]);
+    }
+  }
+  return { min: [minx, miny, minz], max: [maxx, maxy, maxz], cell, map, tris, closed, retainN, lastTri: 0 };
 }
 
 // uniform grid over a trimesh SHAPE's triangles for fast closest-point queries
 function buildTrimeshGrid(shape) {
   const v = shape.vertices, idx = shape.indices;
   const tris = [];
+  // (retainPoint handled below via gridFromTris)
   for (let t = 0; t + 2 < idx.length + 1 && t + 2 <= idx.length; t += 3) {
     tris.push([
       [v[idx[t] * 3], v[idx[t] * 3 + 1], v[idx[t] * 3 + 2]],
@@ -288,7 +317,7 @@ function buildTrimeshGrid(shape) {
       [v[idx[t + 2] * 3], v[idx[t + 2] * 3 + 1], v[idx[t + 2] * 3 + 2]],
     ]);
   }
-  return gridFromTris(tris);
+  return gridFromTris(tris, shape._retainPoint || null);
 }
 
 const _triOut = [0, 0, 0];
@@ -300,7 +329,7 @@ function closestPointOnTrimesh(grid, p, out) {
   const i0 = Math.floor((p.x - r - min[0]) / cell), i1 = Math.floor((p.x + r - min[0]) / cell);
   const j0 = Math.floor((p.y - r - min[1]) / cell), j1 = Math.floor((p.y + r - min[1]) / cell);
   const k0 = Math.floor((p.z - r - min[2]) / cell), k1 = Math.floor((p.z + r - min[2]) / cell);
-  let best = Infinity, bx = 0, by = 0, bz = 0;
+  let best = Infinity, bx = 0, by = 0, bz = 0, bti = 0;
   const seen = new Set();
   for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (let k = k0; k <= k1; k++) {
     const arr = map.get(i + ',' + j + ',' + k);
@@ -311,9 +340,10 @@ function closestPointOnTrimesh(grid, p, out) {
       const [a, b, c] = tris[ti];
       closestPointOnTri(p.x, p.y, p.z, a, b, c, _triOut);
       const d2 = (p.x - _triOut[0]) ** 2 + (p.y - _triOut[1]) ** 2 + (p.z - _triOut[2]) ** 2;
-      if (d2 < best) { best = d2; bx = _triOut[0]; by = _triOut[1]; bz = _triOut[2]; }
+      if (d2 < best) { best = d2; bx = _triOut[0]; by = _triOut[1]; bz = _triOut[2]; bti = ti; }
     }
   }
+  grid.lastTri = bti;
   out[0] = bx; out[1] = by; out[2] = bz;
   return Math.sqrt(best);
 }
@@ -456,6 +486,11 @@ function cylPenVsTrimesh(b, R, H, grid, rim = CYL_RIM) {
   let ux, uy, uz;
   if (d > 1e-9) { ux = (b.position.x - _triOut2[0]) / d; uy = (b.position.y - _triOut2[1]) / d; uz = (b.position.z - _triOut2[2]) / d; }
   else { ux = 0; uy = 1; uz = 0; }
+  // retaining housing sheet (BG_New): only collide while the coin center is on the machine side
+  if (grid.retainN) {
+    const n = grid.retainN[grid.lastTri] || grid.retainN[0];
+    if (ux * n[0] + uy * n[1] + uz * n[2] < 0) return 0;
+  }
   const cx = _triOut2[0], cy = _triOut2[1], cz = _triOut2[2];
   let pen = 0;
   forEachCylSample(b, R, H, (x, y, z) => {
@@ -897,6 +932,31 @@ function makeEngine(CONFIG) {
     for (let ti = 0; ti < tiers.length; ti++) {
       const srcs = (level.tiers[ti].floor && level.tiers[ti].floor.sources) || [];
       for (const src of srcs) staticBodies.push(staticBodyFor(wallRect(src), phys, staticMat));
+    }
+    // BG_New environmental housing: the REAL Background.001 mesh as a static trimesh
+    // (its enabled, non-convex MeshCollider in the APK). In Unity, coins (convex mesh
+    // colliders) collide with this non-convex mesh collider, while the kinematic pusher
+    // (box + kinematic Rigidbody vs static mesh) gets no response and passes through the
+    // housing plane - the plate's rear overhang pokes through and is concealed by the
+    // backdrop. Our engine reproduces exactly that: DiscNarrowphase only solves pairs
+    // with a coin (`if (!bj.isCoin) return`), so kinematic-vs-housing is never solved,
+    // and coin-vs-housing trimesh contacts are solved below.
+    if (level.bg && level.bg.meshRef) {
+      const bgw = wallRect({
+        go: 'BG_New', col: 'MeshCollider', meshRef: level.bg.meshRef,
+        min: level.bg.aabb.min, max: level.bg.aabb.max,
+      });
+      const bgBody = staticBodyFor(bgw, phys, staticMat);
+      bgBody.bgGoPid = level.bg.goPid || null;
+      // retaining side = toward the machine centroid (avg of tier base centers): the housing
+      // shell only pushes coins back toward the machine, never out through the backdrop
+      let rcx = 0, rcy = 0, rcz = 0;
+      for (const t of tiers) {
+        rcx += (t.baseMinX + t.baseMaxX) / 2; rcy += t.floorTop; rcz += (t.baseMinZ + t.baseMaxZ) / 2;
+      }
+      const rn = Math.max(1, tiers.length);
+      bgBody.shapes[0]._retainPoint = [rcx / rn, rcy / rn, rcz / rn];
+      staticBodies.push(bgBody);
     }
     // conveyor-belt walkable tops as static boxes
     for (const s of surfaces) {

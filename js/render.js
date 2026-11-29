@@ -147,6 +147,7 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
       const mesh = new THREE.Mesh(geos[s], instMat(inst, s));
       mesh.castShadow = true;
       mesh.receiveShadow = true;
+      if (inst.skipRaster) mesh.userData.skipRaster = true; // e.g. BG_New housing: the software rasterizer paints its own gradient backdrop
       grp.add(mesh);
     }
     scene.add(grp);
@@ -232,9 +233,11 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
     scene.add(dir);
     scene.add(dir.target);
 
-    // background plane from extracted BG_New
+    // background housing from extracted BG_New: when the real Background.001 mesh is
+    // present (bg.meshRef) it is drawn as a normal instance below (meshData.instances);
+    // only fall back to a procedural gradient plane when it is absent
     const bg = world.level.bg;
-    if (bg) {
+    if (bg && !bg.meshRef) {
       const tex = gradientTexture(bgCss(bgTop), bgCss(bgBottom));
       const mat = tex
         ? new THREE.MeshBasicMaterial({ map: tex })

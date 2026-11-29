@@ -318,8 +318,9 @@ function checkPerimeter(world) {
   for (const t of world.tiers) {
     const base = { minX: t.baseMinX, maxX: t.baseMaxX, minZ: t.baseMinZ, maxZ: t.baseMaxZ, top: t.floorTop };
     const open = t.pusher ? t.pusher.openEdge : null;
-    // round 15: the back edge is closed by the reconstructed STATIC back wall plus the
-    // moving DozerWall at rest; both are in the covering set below
+    // the back edge is closed by the moving DozerWall at rest (in the covering set below);
+    // behind it sits the real BG_New housing plane (not in world.walls, so not a perimeter
+    // wall here - it is verified by the round-16 housing tests instead)
     const walls = [...world.walls];
     if (t.pusher && t.pusher.wall) walls.push({ ...t.pusher.wall, go: (t.pusher.wall.go || 'DozerWall') + ' (rest)' });
     const edgeDefs = [
@@ -360,7 +361,7 @@ function checkPerimeter(world) {
         // signed-distance check: skip samples lying inside a wall's solid footprint (corners,
         // enclosed by the perpendicular wall); elsewhere the closest covering inner face must
         // meet the playable edge. On the back edge the DozerWall at rest meets the edge along
-        // its span and the reconstructed static back wall spans the full edge behind it.
+        // its span; the BG_New housing plane lies behind it (round-16 tests).
         if (covering.length && !inFootprint) {
           const minGap = Math.min(...covering.map((c) => c.gap));
           stats.maxOutwardGap = Math.max(stats.maxOutwardGap, minGap);
@@ -417,52 +418,138 @@ test('perimeter mutation check: displacing walls outward MUST fail the signed-di
   }
 });
 
-test('round 15: every tier back edge has a reconstructed STATIC retaining wall + rendered mesh (all stages)', () => {
+// ---------- round 16: BG_New / Background.001 environmental housing (real APK geometry) ----------
+// The APK (v1.0.11) has one top-level "BG_New" node per level: MeshFilter(Background.001,
+// mesh -5056976109917655465) + MeshRenderer(Background_Mat) + MeshCollider(enabled,
+// NON-convex). Background.001 is a 2-quad L-shell: a back plane and a side plane that
+// enclose the rear of the machine and conceal the pusher plates' overhangs. Coins carry
+// convex mesh colliders, so in Unity they collide with this housing; the kinematic Dozer
+// gets no response from a static mesh and passes through it. Our engine mirrors that:
+// the housing is a static trimesh that only coin pairs are solved against.
+function bgWorldTris(lv, matOverride) {
+  const mesh = MESH_LIB[lv.bg.meshRef.mesh];
+  const m = matOverride || lv.bg.meshRef.mat;
+  const tris = [];
+  for (const sub of mesh.subs) {
+    const base = sub.pos.map((p) => {
+      const x = p[0] / 1000, y = p[1] / 1000, z = p[2] / 1000;
+      return [m[0]*x+m[4]*y+m[8]*z+m[12], m[1]*x+m[5]*y+m[9]*z+m[13], m[2]*x+m[6]*y+m[10]*z+m[14]];
+    });
+    for (let k = 0; k + 2 < sub.idx.length + 1 && k + 2 <= sub.idx.length; k += 3)
+      tris.push([base[sub.idx[k]], base[sub.idx[k + 1]], base[sub.idx[k + 2]]]);
+  }
+  return tris;
+}
+function ptTriDist(p, tri) {
+  // point-triangle distance (Ericson, RTCD 5.1.5)
+  const [a, b, c] = tri;
+  const ab = [b[0]-a[0], b[1]-a[1], b[2]-a[2]];
+  const ac = [c[0]-a[0], c[1]-a[1], c[2]-a[2]];
+  const ap = [p[0]-a[0], p[1]-a[1], p[2]-a[2]];
+  const d1 = ab[0]*ap[0]+ab[1]*ap[1]+ab[2]*ap[2];
+  const d2 = ac[0]*ap[0]+ac[1]*ap[1]+ac[2]*ap[2];
+  if (d1 <= 0 && d2 <= 0) return Math.hypot(...ap);
+  const bp = [p[0]-b[0], p[1]-b[1], p[2]-b[2]];
+  const d3 = ab[0]*bp[0]+ab[1]*bp[1]+ab[2]*bp[2];
+  const d4 = ac[0]*bp[0]+ac[1]*bp[1]+ac[2]*bp[2];
+  if (d3 >= 0 && d4 <= d3) return Math.hypot(...bp);
+  const vc = d1*d4 - d3*d2;
+  if (vc <= 0 && d1 >= 0 && d3 <= 0) { const v = d1/(d1-d3); return Math.hypot(p[0]-(a[0]+v*ab[0]), p[1]-(a[1]+v*ab[1]), p[2]-(a[2]+v*ab[2])); }
+  const cp = [p[0]-c[0], p[1]-c[1], p[2]-c[2]];
+  const d5 = ab[0]*cp[0]+ab[1]*cp[1]+ab[2]*cp[2];
+  const d6 = ac[0]*cp[0]+ac[1]*cp[1]+ac[2]*cp[2];
+  if (d6 >= 0 && d5 <= d6) return Math.hypot(...cp);
+  const vb = d5*d2 - d1*d6;
+  if (vb <= 0 && d2 >= 0 && d6 <= 0) { const w = d2/(d2-d6); return Math.hypot(p[0]-(a[0]+w*ac[0]), p[1]-(a[1]+w*ac[1]), p[2]-(a[2]+w*ac[2])); }
+  const va = d3*d6 - d5*d4;
+  if (va <= 0 && (d4-d3) >= 0 && (d5-d6) >= 0) {
+    const w = (d4-d3)/((d4-d3)+(d5-d6));
+    return Math.hypot(p[0]-(b[0]+w*(c[0]-b[0])), p[1]-(b[1]+w*(c[1]-b[1])), p[2]-(b[2]+w*(c[2]-b[2])));
+  }
+  const denom = 1/(va+vb+vc);
+  const v = vb*denom, w = vc*denom;
+  return Math.hypot(p[0]-(a[0]+ab[0]*v+ac[0]*w), p[1]-(a[1]+ab[1]*v+ac[1]*w), p[2]-(a[2]+ab[2]*v+ac[2]*w));
+}
+
+test('round 16: every stage has the real BG_New housing (Background.001) as a rendered mesh instance AND a static trimesh collider built from the exact same triangles (all 19 stages)', () => {
   const bad = [];
   for (const lv of LEVELS) {
-    const instNames = new Set((lv.meshData.instances || []).map((i) => i.name));
-    for (const t of lv.tiers) {
-      const p = t.pusher;
-      if (!p || !p.box) continue;
-      const open = p.sign > 0 ? (p.axis === 'x' ? 'maxX' : 'maxZ') : (p.axis === 'x' ? 'minX' : 'minZ');
-      const back = { minX: 'maxX', maxX: 'minX', minZ: 'maxZ', maxZ: 'minZ' }[open];
-      const go = t.name + '/Base/BackWall';
-      const w = (t.walls || []).find((x) => x.go === go);
-      if (!w) { bad.push(`L${lv.index} ${t.name}: no static back wall on ${back}`); continue; }
-      if (!w.reconstructed) bad.push(`L${lv.index} ${t.name}: back wall not marked reconstructed`);
-      const f = t.floor;
-      const top = f.min[1];
-      // planted on the edge like the side walls, spans the full edge, bottom into platform, tall
-      if (w.max[1] < top + 2) bad.push(`L${lv.index} ${t.name}: back wall top ${w.max[1].toFixed(2)} < floorTop+2 (${(top + 2).toFixed(2)})`);
-      if (w.min[1] > top + 0.1) bad.push(`L${lv.index} ${t.name}: back wall bottom ${w.min[1].toFixed(2)} above floorTop ${top.toFixed(2)}`);
-      if (back === 'maxZ' || back === 'minZ') {
-        if (w.min[0] > f.min[0] + 0.05 || w.max[0] < f.max[0] - 0.05) bad.push(`L${lv.index} ${t.name}: back wall does not span full edge x[${w.min[0].toFixed(2)},${w.max[0].toFixed(2)}] vs floor x[${f.min[0].toFixed(2)},${f.max[0].toFixed(2)}]`);
-        // inner face must sit within one wall thickness outside the playable edge (the
-        // DozerWall at rest meets the edge itself; the static wall is the outer retainer)
-        const inner = back === 'maxZ' ? w.min[2] : w.max[2];
-        const edge = back === 'maxZ' ? f.max[2] : f.min[2];
-        const gap = back === 'maxZ' ? inner - edge : edge - inner;
-        if (gap > 0.05) bad.push(`L${lv.index} ${t.name}: back wall inner face ${gap.toFixed(3)} outside the playable edge (limit 0.05)`);
-      } else {
-        if (w.min[2] > f.min[2] + 0.05 || w.max[2] < f.max[2] - 0.05) bad.push(`L${lv.index} ${t.name}: back wall does not span full edge z[${w.min[2].toFixed(2)},${w.max[2].toFixed(2)}] vs floor z[${f.min[2].toFixed(2)},${f.max[2].toFixed(2)}]`);
-        const inner = back === 'maxX' ? w.min[0] : w.max[0];
-        const edge = back === 'maxX' ? f.max[0] : f.min[0];
-        const gap = back === 'maxX' ? inner - edge : edge - inner;
-        if (gap > 0.05) bad.push(`L${lv.index} ${t.name}: back wall inner face ${gap.toFixed(3)} outside the playable edge (limit 0.05)`);
+    const bg = lv.bg;
+    if (!bg || !bg.meshRef) { bad.push(`L${lv.index}: no bg.meshRef`); continue; }
+    const mesh = MESH_LIB[bg.meshRef.mesh];
+    if (!mesh || mesh.name !== 'Background.001') { bad.push(`L${lv.index}: mesh ${bg.meshRef.mesh} missing or not Background.001`); continue; }
+    const inst = (lv.meshData.instances || []).find((i) => i.goPid === bg.goPid && i.mesh === bg.meshRef.mesh);
+    if (!inst) { bad.push(`L${lv.index}: no rendered instance for BG_New (goPid ${bg.goPid})`); continue; }
+    if (inst.mat.join(',') !== bg.meshRef.mat.join(',')) bad.push(`L${lv.index}: instance mat != bg.meshRef.mat (render/collide divergence)`);
+    const world = engine.createWorld(lv);
+    const body = world.staticBodies.find((b) => b.bgGoPid === bg.goPid);
+    if (!body) { bad.push(`L${lv.index}: no static trimesh body for BG_New`); continue; }
+    if (body.type !== 2) bad.push(`L${lv.index}: BG body not STATIC`);
+    const sh = body.shapes[0];
+    const verts = Array.from(sh.vertices), idx = Array.from(sh.indices);
+    let nv = 0, ni = 0;
+    for (const s of mesh.subs) { nv += s.pos.length; ni += s.idx.length; }
+    if (verts.length !== nv * 3 || idx.length !== ni) { bad.push(`L${lv.index}: collider has ${idx.length / 3} tris, mesh has ${ni / 3}`); continue; }
+    // exact correspondence: collider vertices == rendered mesh vertices x instance matrix
+    const m = bg.meshRef.mat;
+    let vi = 0, ok = true;
+    for (const sub of mesh.subs) {
+      for (const p of sub.pos) {
+        const x = p[0] / 1000, y = p[1] / 1000, z = p[2] / 1000;
+        const ex = [m[0]*x+m[4]*y+m[8]*z+m[12], m[1]*x+m[5]*y+m[9]*z+m[13], m[2]*x+m[6]*y+m[10]*z+m[14]];
+        for (let k = 0; k < 3; k++) if (Math.abs(verts[vi * 3 + k] - ex[k]) > 1e-5) ok = false;
+        vi++;
       }
-      if (!instNames.has(go)) bad.push(`L${lv.index} ${t.name}: no rendered mesh instance for back wall`);
-      // the housing block must cover the plate's rest overhang so nothing can leave behind it
-      const pb = p.box;
-      if (back === 'maxZ' && w.max[2] < pb.max[2] + 0.05) bad.push(`L${lv.index} ${t.name}: back wall outer ${w.max[2].toFixed(2)} does not cover plate overhang ${pb.max[2].toFixed(2)}`);
-      if (back === 'minZ' && w.min[2] > pb.min[2] - 0.05) bad.push(`L${lv.index} ${t.name}: back wall outer ${w.min[2].toFixed(2)} does not cover plate overhang ${pb.min[2].toFixed(2)}`);
-      if (back === 'maxX' && w.max[0] < pb.max[0] + 0.05) bad.push(`L${lv.index} ${t.name}: back wall outer ${w.max[0].toFixed(2)} does not cover plate overhang ${pb.max[0].toFixed(2)}`);
-      if (back === 'minX' && w.min[0] > pb.min[0] - 0.05) bad.push(`L${lv.index} ${t.name}: back wall outer ${w.min[0].toFixed(2)} does not cover plate overhang ${pb.min[0].toFixed(2)}`);
     }
+    if (!ok) bad.push(`L${lv.index}: collider vertices differ from rendered mesh x mat`);
   }
-  assert.strictEqual(bad.length, 0, 'missing reconstructed back walls: ' + bad.slice(0, 8).join('; '));
+  assert.strictEqual(bad.length, 0, 'BG housing problems: ' + bad.slice(0, 8).join('; '));
 });
 
-test('round 15: with back walls, level 1 coins cannot tunnel the back edges (breach=0; over-the-top spills are exits, not breaches)', () => {
+test('round 16: the BG housing L-shell encloses the two exposed Stage-1 boundaries (upper maxZ + lower maxX); plates pass through it (kinematic vs static); mutation: outward displacement must fail', () => {
+  const lv = LEVELS[0];
+  const tU = lv.tiers[0], tL = lv.tiers[1];
+  const edgeMaxDist = (tris, axis, coord, parLo, parHi, y) => {
+    let worst = -1;
+    for (let s = parLo; s <= parHi + 1e-9; s += 0.25) {
+      const pt = Math.min(s, parHi);
+      const p = axis === 'x' ? [coord, y, pt] : [pt, y, coord];
+      let d = Infinity;
+      for (const tri of tris) d = Math.min(d, ptTriDist(p, tri));
+      worst = Math.max(worst, d);
+    }
+    return worst;
+  };
+  const tris = bgWorldTris(lv);
+  // upper tier back = maxZ (its open edge is minZ), lower tier back = maxX (open minX)
+  const dU = edgeMaxDist(tris, 'z', tU.floor.max[2], tU.floor.min[0], tU.floor.max[0], tU.floor.min[1] + 1);
+  const dL = edgeMaxDist(tris, 'x', tL.floor.max[0], tL.floor.min[2], tL.floor.max[2], tL.floor.min[1] + 1);
+  assert.ok(dU <= 0.6, `upper maxZ edge: housing surface up to ${dU.toFixed(3)} from the edge at playable height (> 0.6 means the back boundary is open)`);
+  assert.ok(dL <= 0.6, `lower maxX edge: housing surface up to ${dL.toFixed(3)} from the edge at playable height (> 0.6 means the right boundary is open)`);
+  // the pusher plates' rest overhangs poke THROUGH the housing planes (concealed from the
+  // front camera by the opaque backdrop), exactly like the original's kinematic-vs-static pass
+  assert.ok(tU.pusher.box.max[2] > tU.floor.max[2] + 0.5, 'upper plate overhang beyond base maxZ (expected: it passes through the housing plane)');
+  assert.ok(tL.pusher.box.max[0] > tL.floor.max[0] + 0.5, 'lower plate overhang beyond base maxX (expected: passes through the side plane)');
+  // engine semantics: housing STATIC, pushers KINEMATIC, and DiscNarrowphase only solves
+  // coin pairs -> the plate can never be blocked by the housing
+  const world = engine.createWorld(lv);
+  const bgBody = world.staticBodies.find((b) => b.bgGoPid === lv.bg.goPid);
+  assert.ok(bgBody && bgBody.type === 2, 'BG housing body is STATIC');
+  for (const t of world.tiers) {
+    if (t.pusher && t.pusher.plateBody) assert.strictEqual(t.pusher.plateBody.type, 4, 'pusher plate is KINEMATIC');
+  }
+  // mutation test: displace the housing outward (+0.8 on each plane's outward axis) -> the
+  // coverage check MUST fail
+  const mZ = lv.bg.meshRef.mat.slice(); mZ[14] += 0.8;
+  const mX = lv.bg.meshRef.mat.slice(); mX[12] += 0.8;
+  const dU2 = edgeMaxDist(bgWorldTris(lv, mZ), 'z', tU.floor.max[2], tU.floor.min[0], tU.floor.max[0], tU.floor.min[1] + 1);
+  const dL2 = edgeMaxDist(bgWorldTris(lv, mX), 'x', tL.floor.max[0], tL.floor.min[2], tL.floor.max[2], tL.floor.min[1] + 1);
+  assert.ok(dU2 > 0.6, `mutation: displaced back plane still covers (d=${dU2.toFixed(3)}) - test would not detect an outward-displaced housing`);
+  assert.ok(dL2 > 0.6, `mutation: displaced side plane still covers (d=${dL2.toFixed(3)}) - test would not detect an outward-displaced housing`);
+  console.log(`    L1 housing: upper maxZ probe max dist ${dU.toFixed(3)}, lower maxX probe max dist ${dL.toFixed(3)}; after +0.8 outward mutation: ${dU2.toFixed(3)} / ${dL2.toFixed(3)}`);
+});
+
+test('round 16: with the real BG housing, level 1 coins cannot pass through the back boundaries (breach=0; spills off the plate overhang hit the housing and are losses, not through-wall breaches)', () => {
   const world = engine.createWorld(LEVELS[0]);
   for (let i = 0; i < 30 * 60; i++) {
     if (i % 5 === 0 && world.coins.length < 150) engine.dropCoin(world, CONFIG.coins[0]);
@@ -473,7 +560,7 @@ test('round 15: with back walls, level 1 coins cannot tunnel the back edges (bre
   // may only be over-the-top airborne spills; the designed route (upper minZ -> lower minX) must dominate
   const ex = world.stats.exits;
   assert.ok((ex.minZ || 0) > 0 && (ex.minX || 0) > 0, 'designed open-edge flow present: ' + JSON.stringify(ex));
-  console.log('    L1 30s with back walls: exits=' + JSON.stringify(ex) + ' collected=' + world.stats.collected + ' lost=' + world.stats.lost + ' breaches=' + world.stats.breaches);
+  console.log('    L1 30s with BG housing: exits=' + JSON.stringify(ex) + ' collected=' + world.stats.collected + ' lost=' + world.stats.lost + ' breaches=' + world.stats.breaches);
 });
 
 test('pusher assembly fits inside the enclosure over its whole motion range (all stages)', () => {

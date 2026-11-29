@@ -150,7 +150,6 @@ for (const lv of LEVELS) {
     }
     // identity-based wall<->mesh correspondence (goPid + footprint overlap, not names)
     for (const w of t.walls) {
-      if (w.reconstructed) continue; // synthetic round-15 back walls: thin visual mesh + deep housing collider by design
       const inst = byPid.get(w.goPid);
       assert.ok(inst, 'level ' + lv.index + ' tier ' + t.name + ' wall goPid ' + w.goPid + ' (' + w.go + ') has a rendered instance of the same GameObject');
       const ox = Math.min(inst.aabb.max[0], w.max[0]) - Math.max(inst.aabb.min[0], w.min[0]);
@@ -181,7 +180,13 @@ console.log('ok - perimeter: continuous elevated coverage of the actual platform
     assert.ok(Math.abs(p.back - p.origin[ai]) < 1e-6, 'tier ' + t.name + ' engine back == controller origin on sweep axis');
   }
   const built = renderer.buildScene(world0);
-  const statics = lv.meshData.instances.map((i) => ({ aabb: i.aabb, name: i.name })).filter((s) => s.aabb);
+  // BG_New (Background.001 housing L-shell) is excluded from the dozer-overlap check: in the
+  // original the pusher plate's rear overhang passes THROUGH the housing plane (kinematic
+  // Rigidbody vs static non-convex MeshCollider => no response in Unity), so plate/housing
+  // overlap is by design; our engine likewise never solves that pair (coin pairs only).
+  const statics = lv.meshData.instances
+    .filter((i) => i.name !== 'BG_New')
+    .map((i) => ({ aabb: i.aabb, name: i.name })).filter((s) => s.aabb);
   const dozers = lv.meshData.dozers;
   assert.ok(dozers.length >= 2 && dozers.some((d) => /DozerWall/.test(d.name)), 'level 1 dozer assembly exported (plate + wall)');
   // motion period from the actual controller parameters: 2*travel/speed + backHold
