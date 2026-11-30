@@ -30,10 +30,11 @@ function makeRasterizer(THREE) {
       const geo = obj.geometry;
       const pos = geo.attributes.position;
       const idx = geo.index;
-      const mat = obj.material;
-      const col = mat.color ? [mat.color.r, mat.color.g, mat.color.b] : [0.7, 0.7, 0.7];
-      const emis = mat.emissive ? [mat.emissive.r, mat.emissive.g, mat.emissive.b] : [0, 0, 0];
-      const basic = mat.isMeshBasicMaterial;
+      const mats = Array.isArray(obj.material) ? obj.material : null;
+      const mat0 = mats ? mats[0] : obj.material;
+      const col0 = mat0.color ? [mat0.color.r, mat0.color.g, mat0.color.b] : [0.7, 0.7, 0.7];
+      const emis0 = mat0.emissive ? [mat0.emissive.r, mat0.emissive.g, mat0.emissive.b] : [0, 0, 0];
+      const basic0 = mat0.isMeshBasicMaterial;
       const verts = [];
       const v = new THREE.Vector3();
       for (let i = 0; i < pos.count; i++) {
@@ -41,7 +42,18 @@ function makeRasterizer(THREE) {
         verts.push(v.clone());
       }
       const n = idx ? idx.count / 3 : pos.count / 3;
+      // material array (e.g. coin cylinder [rim, face, face]): pick per-triangle via groups
+      const groupOf = (ti) => {
+        if (!mats || !geo.groups || !geo.groups.length) return 0;
+        for (const gr of geo.groups) if (ti * 3 >= gr.start && ti * 3 < gr.start + gr.count) return gr.materialIndex;
+        return 0;
+      };
       for (let t = 0; t < n; t++) {
+        const mi = groupOf(t);
+        const mat = mats ? (mats[mi] || mats[0]) : mat0;
+        const col = mat.color ? [mat.color.r, mat.color.g, mat.color.b] : col0;
+        const emis = mat.emissive ? [mat.emissive.r, mat.emissive.g, mat.emissive.b] : emis0;
+        const basic = mat.isMeshBasicMaterial != null ? mat.isMeshBasicMaterial : basic0;
         const ia = idx ? idx.getX(t * 3) : t * 3;
         const ib = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
         const ic = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;

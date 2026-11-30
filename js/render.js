@@ -82,6 +82,7 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
   }
 
   const matCache = new Map();
+  let CURRENT_BG = null; // per-level background top color (BG_TOP), set in buildScene
   function matByPid(pid) {
     const key = 'p' + pid;
     if (matCache.has(key)) return matCache.get(key);
@@ -89,11 +90,22 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
     let mat;
     if (def) {
       let [r, g, b, a] = def.color;
-      // Round 18 visual: the huge Collector_Base ground plane ships with a
-      // "DarkGreen_Base" material, but the original's environment ground is the
-      // continuous purple backdrop (store screenshots: purple floor). Recolor that
-      // one material to the same purple as the per-level Collector_Base elsewhere.
-      if (def.name === 'DarkGreen_Base') [r, g, b] = [0.25, 0.047, 0.3725];
+      // Round 18/20 visual: the huge Collector_Base ground plane and the
+      // Background_Mat housing shell ship with per-prefab placeholder materials
+      // (Base_Mat 1 / DarkGreen_Base / DarkBlue_base / DarkPinkPurple_Base /
+      // turquise_Base cycle across levels), but the original tints the whole
+      // environment per stage at runtime (store screenshots: purple on stage 1,
+      // dark reddish-purple on stage 10, blue/teal on stage 14, reddish on
+      // stage 5, greenish on stage 15). Recolor every environment-base material
+      // to the CURRENT level's background color (BG_TOP per stage in
+      // js/config.js), preserving the per-stage environment colors. Plain 'Base'
+      // (grey machine bases) and 'BasePortal' are NOT environment materials and
+      // keep their extracted colors. BG housing colliders are unaffected
+      // (physics).
+      if (/(_Base$|_base$|_Base |^Base_Mat)|^Background_Mat$/.test(def.name)) {
+        const t = (typeof CURRENT_BG !== 'undefined' && CURRENT_BG) || [138, 99, 240];
+        [r, g, b] = [t[0] / 255, t[1] / 255, t[2] / 255];
+      }
       const map = texFor(def);
       const blending = (def.mode != null && def.mode >= 2) || a < 0.995;
       mat = new THREE.MeshStandardMaterial({
@@ -186,37 +198,60 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
     const cv = document.createElement('canvas');
     cv.width = cv.height = 128;
     const g = cv.getContext('2d');
-    const gr = g.createRadialGradient(52, 52, 10, 64, 64, 62);
-    gr.addColorStop(0, '#ffe9b0');
-    gr.addColorStop(0.55, '#' + base.toString(16).padStart(6, '0'));
-    gr.addColorStop(1, '#' + (base & 0x777777).toString(16).padStart(6, '0'));
+    // golden-orange face like the original: bright hot center -> saturated gold edge
+    const hex = '#' + base.toString(16).padStart(6, '0');
+    const gr = g.createRadialGradient(58, 56, 6, 64, 64, 63);
+    gr.addColorStop(0, '#fff3c4');
+    gr.addColorStop(0.45, hex);
+    gr.addColorStop(1, '#' + (base & 0x9a6a00).toString(16).padStart(6, '0'));
     g.fillStyle = gr;
-    g.beginPath(); g.arc(64, 64, 62, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = 'rgba(120,60,0,0.55)'; g.lineWidth = 5;
-    g.beginPath(); g.arc(64, 64, 52, 0, Math.PI * 2); g.stroke();
-    g.fillStyle = 'rgba(90,45,0,0.9)';
-    g.font = 'bold 64px sans-serif';
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(symbol, 64, 68);
+    g.beginPath(); g.arc(64, 64, 63, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(122,63,0,0.65)'; g.lineWidth = 6;
+    g.beginPath(); g.arc(64, 64, 56, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(255,240,200,0.5)'; g.lineWidth = 2;
+    g.beginPath(); g.arc(64, 64, 59, 0, Math.PI * 2); g.stroke();
+    // the original's distinctive star (drawn as a real 5-point star, not a font glyph)
+    const star = (cx, cy, r) => {
+      g.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rr = i % 2 === 0 ? r : r * 0.45;
+        const a = (i * Math.PI) / 5;
+        const x = cx + rr * Math.sin(a), y = cy - rr * Math.cos(a);
+        i === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
+      }
+      g.closePath();
+    };
+    g.fillStyle = 'rgba(122,63,0,0.9)';
+    star(64, 66, 34); g.fill();
+    g.fillStyle = 'rgba(255,236,170,0.95)';
+    star(64, 64, 30); g.fill();
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
     return tex;
   }
 
   function coinMesh(def) {
     const g = new THREE.Group();
-    // rendered coin == physical Rapier ColliderDesc.cylinder(coinH/2, coinR): same R and H, axis Y
-    const rim = cyl(W.coinR, W.coinR, W.coinH, std(def.rim, { metalness: 0.3, roughness: 0.4, emissive: def.rim, emissiveIntensity: 0.25 }));
-    g.add(rim);
-    const faceMat = std(def.color, { metalness: 0.25, roughness: 0.35, emissive: def.color, emissiveIntensity: 0.3 });
+    // round 20: ONE cylinder (same R and H as the physical Rapier ColliderDesc.cylinder,
+    // axis Y) with a 3-material array on CylinderGeometry's groups [side, top, bottom] -
+    // no two coincident cylinders, so no depth-buffer conflicts. Rim gets the rim material,
+    // both faces get the golden face material with the star texture.
+    const rimMat = std(def.rim, { metalness: 0.35, roughness: 0.4, emissive: def.rim, emissiveIntensity: 0.2 });
+    const faceMat = std(def.color, { metalness: 0.3, roughness: 0.35, emissive: def.color, emissiveIntensity: 0.25 });
     const tex = coinTexture(def.symbol, def.color);
     if (tex) faceMat.map = tex;
-    const face = cyl(W.coinR, W.coinR, W.coinH, faceMat);
-    g.add(face);
+    const geo = new THREE.CylinderGeometry(W.coinR, W.coinR, W.coinH, 20);
+    const mesh = new THREE.Mesh(geo, [rimMat, faceMat, faceMat]); // groups: 0 side, 1 top, 2 bottom
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    g.add(mesh);
     return g;
   }
 
   function buildScene(world) {
+    CURRENT_BG = world.level.bgTop || [138, 99, 240];
+    matCache.clear(); // materials are tinted per level
     const scene = new THREE.Scene();
     const bgTop = world.level.bgTop || [138, 99, 240];
     const bgBottom = world.level.bgBottom || [58, 42, 101];

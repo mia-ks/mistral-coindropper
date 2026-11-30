@@ -109,7 +109,12 @@ function buildLevels() {
 
 // per-level background gradient top colors, sampled from the original's store
 // screenshots (re/refshots) where a stage is shown; default purple otherwise
-const BG_TOP = { 1: [101, 28, 143], 7: [74, 40, 106], 10: [85, 66, 72], 14: [66, 102, 100] };
+// store-shot mapping: store-2=St1, store-3=St5, store-4=St7, store-5=St9,
+// store-6=St10, store-7=St14, store-8=St15 (top-of-frame background samples)
+const BG_TOP = {
+  1: [99, 43, 160], 5: [111, 43, 78], 7: [74, 43, 119], 9: [64, 47, 89],
+  10: [86, 44, 86], 14: [50, 81, 101], 15: [64, 89, 69],
+};
 const LEVELS = buildLevels();
 for (const lv of LEVELS) {
   const t = BG_TOP[lv.index] || [138, 99, 240];

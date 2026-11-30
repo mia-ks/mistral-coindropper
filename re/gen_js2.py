@@ -66,6 +66,21 @@ for nm, s in d['levels'].items():
     }
     v = vis.get(nm, {})
     m = meshes.get(nm, {})
+    # Round 20: Stage 7 'SupportCubes>DoubleCurveCube.028' (goPid -9169500211614837364)
+    # is a raised guardrail beside the blue pusher that the original Stage 7 reference
+    # (store-4) does not show in that position (verified by hide-diff + screen-space
+    # bbox projection against the reference). Drop its wall collider AND its mesh
+    # instance on Level 7 only - targeted by goPid, no global rule change.
+    DROP_GOPIDS = {7: {-9169500211614837364}}
+    drop_pids = DROP_GOPIDS.get(s.get('level'), set())
+    if drop_pids:
+        s = {**s,
+             'walls': [w for w in s.get('walls', []) if w.get('goPid') not in drop_pids],
+             'tiers': [{**t, 'walls': [w for w in t.get('walls', []) if w.get('goPid') not in drop_pids]}
+                       for t in s.get('tiers', [])]}
+        m = {**m,
+             'instances': [i for i in m.get('instances', []) if i.get('goPid') not in drop_pids],
+             'dozers': [i for i in m.get('dozers', []) if i.get('goPid') not in drop_pids]}
     # attach real mesh references (mirrored instance matrix + mesh-lib path id) to
     # MeshCollider walls / floor sources, so the physics engine can build true trimesh
     # colliders from the original meshes (captures curved slides/chutes that AABBs can't)
