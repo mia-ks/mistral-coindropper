@@ -88,7 +88,12 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
     const def = MATS[String(pid)] || MATS[pid];
     let mat;
     if (def) {
-      const [r, g, b, a] = def.color;
+      let [r, g, b, a] = def.color;
+      // Round 18 visual: the huge Collector_Base ground plane ships with a
+      // "DarkGreen_Base" material, but the original's environment ground is the
+      // continuous purple backdrop (store screenshots: purple floor). Recolor that
+      // one material to the same purple as the per-level Collector_Base elsewhere.
+      if (def.name === 'DarkGreen_Base') [r, g, b] = [0.25, 0.047, 0.3725];
       const map = texFor(def);
       const blending = (def.mode != null && def.mode >= 2) || a < 0.995;
       mat = new THREE.MeshStandardMaterial({

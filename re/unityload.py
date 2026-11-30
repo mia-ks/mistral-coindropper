@@ -123,6 +123,39 @@ class World:
         for k, g in self.L['go_of_tf'].items():
             if g == go: return k
         return None
+    def eff_active(self, go):
+        # a GameObject is effectively active only if it AND every ancestor are active
+        # (m_IsActive is per-GO; children of an inactive parent are inactive in Unity)
+        t = self.tf_of_go(go)
+        while t is not None and t != ('aa', 0) and t != ('data', 0):
+            g = self.L['go_of_tf'].get(t)
+            if g is not None and not self.L['go_active'].get(g, 1):
+                return False
+            t = self.tf.get(t, {}).get('father')
+        return True
+
+    # machine interaction classes whose prefab-inactive variant children (Gate v2 rods,
+    # Option screens...) ARE activated at runtime by the interaction script
+    VARIANT_MACHINE_INTERACTIONS = ('ConveyorBeltInteraction', 'FanInteraction', 'MagnetInteraction',
+                                    'MovingMagnetInteraction', 'LaserInteraction', 'TeslaCoilInteraction',
+                                    'PortalInteraction', 'MultiplyingGateInteraction', 'DollarGateInteraction',
+                                    'SpikeInteraction', 'MovingPlatformInteraction')
+
+    def active_machine_ancestor(self, go):
+        # True if some ancestor GameObject carries an interaction MB and is itself active
+        # (its inactive variant children - gate rods etc. - are switched on at runtime)
+        t = self.tf_of_go(go)
+        while t is not None and t != ('aa', 0) and t != ('data', 0):
+            g = self.L['go_of_tf'].get(t)
+            if g is not None and self.L['go_active'].get(g, 1):
+                for c in self.comps(g):
+                    if c.get('kind') == 'MB' and any(str(c.get('class', '')).endswith(x) for x in self.VARIANT_MACHINE_INTERACTIONS):
+                        return True
+            t = self.tf.get(t, {}).get('father')
+        return False
+
+    def eff_active_or_machine_variant(self, go):
+        return self.eff_active(go) or self.active_machine_ancestor(go)
     def comps(self, go):
         out = []
         for ckey in self.L['go_comps'].get(go, []):

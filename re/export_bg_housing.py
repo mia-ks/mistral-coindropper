@@ -141,9 +141,10 @@ def main():
     entry, raw_pos = extract_mesh()
     append_meshlib(entry)
 
-    # clean layouts (pre-round-15, no invented back walls)
-    clean = subprocess.run(['git', '-C', REPO, 'show', '3d3d9b0:js/level_layouts.js'],
-                           capture_output=True, text=True, check=True).stdout
+    # current layouts (round 18 regenerates them via gen_layouts/gen_js2; the invented
+    # round-15 back walls were already removed in round 16). Patch the CURRENT file so
+    # the round-18 exporter changes are preserved.
+    clean = open(os.path.join(REPO, 'js', 'level_layouts.js')).read()
     m = re.search(r'const LEVEL_LAYOUTS = (\{.*\});\nif', clean, re.S)
     data = json.loads(m.group(1))
     trees = json.load(open(os.path.join(HERE, 'dump', 'level_trees.json')))

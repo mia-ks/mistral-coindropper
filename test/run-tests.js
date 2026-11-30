@@ -136,9 +136,13 @@ function placeOnMachine(world, m) {
     }
     [x, zz] = best || [x, zz];
   }
+  // place the coin INSIDE the machine's own collider band (machines act only within
+  // their trigger/collider box y-range - as the APK's OnTriggerStay interactions do),
+  // falling through it like a real spawned coin does
+  const y = m.box ? m.box.max[1] + 0.3 : tier.floorTop + CONFIG.world.coinH / 2 + 0.3;
   engine.setCoin(world, c, {
     x, z: zz,
-    y: tier.floorTop + CONFIG.world.coinH / 2 + 0.3, vx: 0, vy: 0, vz: 0,
+    y, vx: 0, vy: -1, vz: 0,
     falling: true, tier: m.tierIdx,
   });
   return c;
@@ -353,7 +357,30 @@ function checkPerimeter(world) {
           px >= w.minX - 0.05 && px <= w.maxX + 0.05 && pz >= w.minZ - 0.05 && pz <= w.maxZ + 0.05 &&
           w.minY <= base.top + 0.1 && w.maxY > base.top + 0.3);
         if (!covering.length && !inFootprint) {
-          viols.push(`${t.name} ${ed.edge} @${pt.toFixed(2)}: NO WALL covers this edge point (unintended opening)`);
+          // round 18: an edge with NO kept wall anywhere along it is open by prefab design
+          // (its only prefab variants were tall inactive ones, which are not active during
+          // play - see gen_layouts structural rule; the stage references show low guardrails
+          // only). That is logged as an open edge, not a violation. An edge that HAS a kept
+          // wall somewhere but leaves samples uncovered IS a violation (partial coverage).
+          // "this edge is walled" = the TIER's own walls (or its DozerWall at rest) lie on
+          // the edge line and overlap the edge range; a level-level chute ending at the
+          // corner does not make the tier edge walled
+          const tierWalls = [...(t.walls || [])];
+          if (t.pusher && t.pusher.wall) tierWalls.push({ ...t.pusher.wall, go: (t.pusher.wall.go || 'DozerWall') + ' (rest)' });
+          const anyWallOnEdge = tierWalls.some((w) => {
+            const thick = isX ? w.maxX - w.minX : w.maxZ - w.minZ;
+            if (thick >= 1.6) return false;
+            const center = isX ? (w.minX + w.maxX) / 2 : (w.minZ + w.maxZ) / 2;
+            if (Math.abs(center - ed.coord) > 1.2) return false;
+            if (!(w.minY <= base.top + 0.1 && w.maxY > base.top + 0.3)) return false;
+            const plo = isX ? w.minZ : w.minX, phi = isX ? w.maxZ : w.maxX;
+            return phi >= ed.parLo - 0.05 && plo <= ed.parHi + 0.05;
+          });
+          if (anyWallOnEdge) {
+            viols.push(`${t.name} ${ed.edge} @${pt.toFixed(2)}: NO WALL covers this edge point (unintended opening)`);
+          } else if (ed.edge !== open) {
+            (stats.openEdges = stats.openEdges || []).push(`${t.name} ${ed.edge}`);
+          }
           continue;
         }
         // signed-distance check: skip samples lying inside a wall's solid footprint (corners,
@@ -929,38 +956,49 @@ test('conveyor accelerates coins along its direction at extracted speed', () => 
   const lv = LEVELS.find((l) => l.machines.some((m) => m.type === 'ConveyorBelt'));
   const world = engine.createWorld(lv);
   const m = world.machines.find((x) => x.type === 'ConveyorBelt');
-  const tier = world.tiers[m.tierIdx];
-  engine.setPusher(world, world.tiers.indexOf(tier), false);
+  assert.ok(m.box, 'conveyor zone box exported (solid belt collider AABB)');
+  // place the coin resting ON the belt surface (the belt's solid convex MeshCollider is
+  // a real wall now), at the zone center
+  const z = m.zone;
   const c = engine.dropCoin(world, CONFIG.coins[0]);
-  engine.setCoin(world, c, { x: tier.cx, z: tier.cz, y: tier.top + CONFIG.world.coinH / 2, vx: 0, vy: 0, vz: 0, falling: false, tier: m.tierIdx });
-  const dir = engine.yawDir(m.yaw);
+  engine.setCoin(world, c, { x: (z.minX + z.maxX) / 2, z: (z.minZ + z.maxZ) / 2, y: m.box.max[1] + CONFIG.world.coinH / 2 + 0.05, vx: 0, vy: 0, vz: 0, falling: false, tier: -1 });
+  const dir = engine.yawDir(m.yaw + 180); // belt carries along the node's local -Z (round 18)
   let maxV = 0;
-  for (let i = 0; i < 90; i++) { engine.step(world, 1 / 60); maxV = Math.max(maxV, c.vx * dir[0] + c.vz * dir[1]); }
+  for (let i = 0; i < 90; i++) { engine.step(world, 1 / 60); if (world.coins.includes(c)) maxV = Math.max(maxV, c.vx * dir[0] + c.vz * dir[1]); }
   assert.ok(maxV > m.params.speed * 0.5, 'coin reached >= half belt speed, maxV=' + maxV.toFixed(2) + ' belt=' + m.params.speed);
 });
 
-test('fan lifts a coin upward in its zone (speed from prefab)', () => {
+test('fan blasts a coin horizontally along its blow axis in its zone, without levitating it', () => {
+  // Round 18: the fan is a horizontal air blast along the blower node's local -Z (the
+  // side the collector/portal sits on, verified per level). The old strong upward
+  // force (vy += speed*3*dt) levitated coins and pinned them at the trigger box's top
+  // edge against gravity - coins stuck mid-air forever (observed on stage 7). The
+  // corrected fan sweeps coins along chutes; it must NOT impart net upward velocity.
   const lv = LEVELS.find((l) => l.machines.some((m) => m.type === 'Fan'));
   const world = engine.createWorld(lv);
   const m = world.machines.find((x) => x.type === 'Fan');
   for (const o of world.machines) if (o !== m) o.zone = { minX: 1e9, maxX: 1e9, minZ: 1e9, maxZ: 1e9 }; // isolate fan
   for (const t of world.tiers) if (t.pusher) engine.setPusher(world, world.tiers.indexOf(t), false); // keep the coin in place
-  // place the coin in the OPEN strip of the fan's zone (low-z end, clear of the platform
-  // slab that covers the rest of the zone); the fan's horizontal push drifts the coin out
-  // of the narrow strip quickly, so assert on the imparted upward velocity AND the height
-  // gain (free fall would only make vy negative)
   const c = engine.dropCoin(world, CONFIG.coins[0]);
   const z = m.zone;
+  // place inside the fan trigger box's own y-band (machines act only inside their
+  // collider band - OnTriggerStay semantics), at the zone center
+  const yMid = m.box ? (m.box.min[1] + m.box.max[1]) / 2 : m.y + 0.6;
   engine.setCoin(world, c, {
     x: (z.minX + z.maxX) / 2,
-    z: z.minZ + 0.68,
-    y: m.y + 0.6, vx: 0, vy: 0, vz: 0, falling: true, tier: -1,
+    z: (z.minZ + z.maxZ) / 2,
+    y: yMid, vx: 0, vy: 0, vz: 0, falling: true, tier: -1,
   });
-  const y0 = c.y;
-  let maxY = c.y, maxVy = -1e9;
-  for (let i = 0; i < 240; i++) { engine.step(world, 1 / 60); maxY = Math.max(maxY, c.y); maxVy = Math.max(maxVy, c.vy); }
-  assert.ok(maxVy > 4.0, 'fan imparted strong upward velocity in its zone (free fall is negative): maxVy=' + maxVy.toFixed(1));
-  assert.ok(maxY > y0 + 0.3, 'coin lifted by the fan from y0=' + y0.toFixed(2) + ': maxY=' + maxY.toFixed(2));
+  // blow axis = local -Z of the blower node (same sense as conveyor direction==2)
+  const fd = engine.yawDir(m.yaw + 180);
+  let maxAlong = -1e9, maxVy = -1e9;
+  for (let i = 0; i < 240; i++) {
+    engine.step(world, 1 / 60);
+    maxAlong = Math.max(maxAlong, c.vx * fd[0] + c.vz * fd[1]);
+    maxVy = Math.max(maxVy, c.vy);
+  }
+  assert.ok(maxAlong > 4.0, 'fan imparted wind velocity along its blow axis (free drift would be ~0): maxAlong=' + maxAlong.toFixed(1) + ' fd=' + JSON.stringify(fd));
+  assert.ok(maxVy < 4.0, 'fan must not levitate coins (old bug pinned them at the zone top): maxVy=' + maxVy.toFixed(1));
 });
 
 test('tesla coil hops coins ~maxHopDistance (level 12: 10 units), on its interval', () => {

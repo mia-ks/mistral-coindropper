@@ -69,8 +69,19 @@ for nm, s in d['levels'].items():
     # attach real mesh references (mirrored instance matrix + mesh-lib path id) to
     # MeshCollider walls / floor sources, so the physics engine can build true trimesh
     # colliders from the original meshes (captures curved slides/chutes that AABBs can't)
+    # round 18: prefab-inactive instances are dropped unless their GO carries a kept
+    # structural wall collider (runtime-activated retaining walls) - compute the kept
+    # set once and use it for both meshRef attachment and meshData emission
+    runtime_wall_pids = set()
+    for t in s.get('tiers', []):
+        for w in t.get('walls', []):
+            if w.get('runtimeWall'): runtime_wall_pids.add(w.get('goPid'))
+    for w in s.get('walls', []):
+        if w.get('runtimeWall'): runtime_wall_pids.add(w.get('goPid'))
+    kept_insts = [i for i in m.get('instances', [])
+                  if i.get('active', True) or i.get('goPid') in runtime_wall_pids]
     inst_by_gopid, inst_by_name = {}, {}
-    for inst in m.get('instances', []) + m.get('dozers', []):
+    for inst in kept_insts + m.get('dozers', []):
         if inst.get('mesh') and inst.get('mat'):
             if inst.get('goPid') is not None:
                 inst_by_gopid.setdefault(str(inst['goPid']), inst)
@@ -159,7 +170,7 @@ for nm, s in d['levels'].items():
         lvl['collector']['pos'] = negx(s['collector']['pos'])
         if s['collector'].get('box'): lvl['collector']['box'] = negx_box(s['collector']['box'])
     if m:
-        lvl['meshData'] = {'instances': [mirror_inst(i) for i in m.get('instances', [])],
+        lvl['meshData'] = {'instances': [mirror_inst(i) for i in kept_insts],
                            'dozers': [mirror_inst(d) for d in m.get('dozers', [])]}
     out['levels'][nm] = lvl
 

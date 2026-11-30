@@ -197,19 +197,13 @@ for root in roots:
             out.append(L['names'][L['tf'][cur]['go']])
             cur = L['tf'][cur]['father']
         return out[::-1]
-    def has_solid_collider(go):
-        # enabled, non-trigger Box/Mesh collider = gameplay structure (retaining walls).
-        # Some wall GameObjects are inactive in the prefab but are enabled during play;
-        # they must still be rendered (dropping them was the source of perimeter gaps).
-        for c in W.comps(go):
-            if c['kind'] == 'COL' and c['type'] in ('BoxCollider', 'MeshCollider'):
-                f = c['fields']
-                if f.get('m_Enabled', 1) and not f.get('m_IsTrigger'):
-                    return True
-        return False
     def is_visible(t):
-        # enabled MeshRenderer on this GO, and either every ancestor GameObject is
-        # active OR the node itself carries a solid collider (prefab-inactive wall)
+        # Round 18: emit every node with an enabled MeshRenderer and tag its prefab
+        # active state; gen_js2 then drops prefab-inactive instances UNLESS their GO
+        # carries a kept structural wall collider (runtime-activated retaining walls,
+        # e.g. SideWallCurve side walls). Inactive variants that float or sit detached
+        # (stage 7's raised guardrail / U-wall), old collectors, option buttons etc.
+        # are filtered there and must neither render nor collide.
         go = L['tf'][t]['go']
         ren_ok = False
         for o in env.objects:
@@ -221,14 +215,7 @@ for root in roots:
                         break
                 except Exception:
                     pass
-        if not ren_ok: return False
-        cur = t
-        while cur and cur != ('aa', 0):
-            g = L['tf'][cur]['go']
-            if not go_active.get(g, 1):
-                return has_solid_collider(go)
-            cur = L['tf'][cur]['father']
-        return True
+        return ren_ok
     for t in descendants(root):
         go = L['tf'][t]['go']
         gonm = L['names'][go]
@@ -283,6 +270,7 @@ for root in roots:
             'chain': chain_of(t),
             'aabb': inst_aabb,
             'origin': origin,
+            'active': bool(W.eff_active_or_machine_variant(go)),
         }
         g = mesh_geom(mk)
         if not g.get('subs'):

@@ -95,8 +95,28 @@ for (const lv of LEVELS) {
     const openSide = ax === 'x' ? (sg > 0 ? 'maxX' : 'minX') : (sg > 0 ? 'maxZ' : 'minZ');
     const backSide = ax === 'x' ? (sg > 0 ? 'minX' : 'maxX') : (sg > 0 ? 'minZ' : 'maxZ');
     const edgeOf = { minX: ['z', f.min[0], f.min[2], f.max[2]], maxX: ['z', f.max[0], f.min[2], f.max[2]], minZ: ['x', f.min[2], f.min[0], f.max[0]], maxZ: ['x', f.max[2], f.min[0], f.max[0]] };
+    // delivery edges: a lateral edge that a conveyor belt / portal zone (extracted from
+    // the APK) crosses from outside within 0.6 of the edge plane, above the floor, with
+    // span overlap - coins are DELIVERED across it (e.g. L7 Pusher (3) maxX fed by belt
+    // B, L16 Pusher (1) maxX fed by the belt at x[-2.84,2.09]). Such edges are designed
+    // openings like the sweep side; the exporter drops tall inactive wall variants there
+    // so they do not block delivery. Coverage is still asserted on every other edge.
+    const deliverySides = new Set();
+    for (const m of lv.machines || []) {
+      if (m.type !== 'ConveyorBelt' && m.type !== 'Portal') continue;
+      if (!m.box) continue;
+      if (m.box.max[1] <= f.min[1] + 0.1) continue;
+      for (const side of ['minX', 'maxX', 'minZ', 'maxZ']) {
+        const [along, plane, lo, hi] = edgeOf[side];
+        let g, span;
+        if (side === 'minX' || side === 'maxX') { g = side === 'minX' ? Math.max(0, m.box.min[0] - plane) : Math.max(0, plane - m.box.max[0]); if (m.box.min[0] <= plane && m.box.max[0] >= plane) g = 0; span = Math.min(hi, m.box.max[2]) - Math.max(lo, m.box.min[2]); }
+        else { g = side === 'minZ' ? Math.max(0, m.box.min[2] - plane) : Math.max(0, plane - m.box.max[2]); if (m.box.min[2] <= plane && m.box.max[2] >= plane) g = 0; span = Math.min(hi, m.box.max[0]) - Math.max(lo, m.box.min[0]); }
+        if (g <= 0.6 && span > 0) deliverySides.add(side);
+      }
+    }
     for (const side of ['minX', 'maxX', 'minZ', 'maxZ']) {
       const [along, plane, lo, hi] = edgeOf[side];
+      if (deliverySides.has(side) && side !== openSide && side !== backSide) continue; // designed delivery opening
       const cover = [];
       for (const w of t.walls) {
         const onEdge = side === 'minX' ? Math.abs(w.max[0] - plane) < 0.8

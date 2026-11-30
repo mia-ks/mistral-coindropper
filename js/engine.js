@@ -348,7 +348,15 @@ async function makeEngine(CONFIG) {
       desc.setTranslation((w.minX + w.maxX) / 2, (w.minY + w.maxY) / 2, (w.minZ + w.maxZ) / 2); // ColliderDesc.setTranslation takes 3 numbers in rapier 0.21
       aabb = { lowerBound: { x: w.minX, y: w.minY, z: w.minZ }, upperBound: { x: w.maxX, y: w.maxY, z: w.maxZ } };
     }
-    desc.setFriction(0.55).setRestitution(0.08);
+    // conveyor belt / chute / slide surfaces: near-frictionless so the imposed belt
+    // velocity is not cancelled by contact friction and coins slide freely down chutes
+    // (Unity's belt runs the same way - the interaction drives the coin velocity each
+    // fixed step; the APK's slide chutes visibly slide coins in gameplay)
+    // low friction only on REAL trimesh chute/slide/belt surfaces (meshRef) - coins
+    // slide down chutes freely; box walls (incl. tier side walls named *Curve*) keep
+    // normal grip so piles against retaining walls don't slump into deeper overlap
+    if (w.go === 'Coveyor_Belt' || (w.meshRef && /Curve|Slide|Coveyor/.test(w.go || ''))) desc.setFriction(0.05).setRestitution(0.02);
+    else desc.setFriction(0.55).setRestitution(0.08);
     const rb = phys.world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
     const col = phys.world.createCollider(desc, rb);
     const b = new FBody(rb, 'fixed');
@@ -740,28 +748,66 @@ async function makeEngine(CONFIG) {
   function applyMachine(world, m, dt) {
     const p = m.params;
     const tier = world.tiers[m.tierIdx];
-    const dir = yawDir(m.yaw);
+    // ConveyorBeltInteraction moves coins along the belt node's local -Z (direction==2
+    // is the backward axis for this class - verified against the extracted geometry:
+    // every level's belt local -Z points from the dispenser toward the processing tier,
+    // e.g. L7 belt yaw 0 carries -z onto the second belt, whose yaw 90 carries -x onto
+    // the tier's maxX edge). Other machines use local +Z via yawDir.
+    const dir = m.type === 'ConveyorBelt' ? yawDir(m.yaw + 180) : yawDir(m.yaw);
     const zone = m.zone;
     for (const c of world.coins) {
-      if (c.y < m.y - 5 || c.y > m.y + 8) continue;
+      // Machines act only inside their own collider's band (the APK's interaction
+      // components use OnTriggerStay/OnCollisionStay with that collider), not in a
+      // tall column around the node: a belt must not accelerate a coin flying 5+
+      // units above it, and a magnet must not catch a coin high above its trigger box.
+      if (m.box) { if (c.y < m.box.min[1] - 1.5 || c.y > m.box.max[1] + 0.8) continue; }
+      else if (c.y < m.y - 5 || c.y > m.y + 8) continue;
       if (!inRect(c.x, c.z, zone.minX, zone.maxX, zone.minZ, zone.maxZ)) continue;
       const b = c.body;
       switch (m.type) {
         case 'ConveyorBelt': {
+          // Unity's ConveyorBeltInteraction assigns the coin's horizontal velocity
+          // (new Vector3(dir.x*speed, vy, dir.z*speed)) while in contact: the along-belt
+          // component approaches belt speed and the PERPENDICULAR component is zeroed,
+          // so a coin leaving the belt end flies off straight along the belt axis.
           const belt = p.speed;
           const cur = b.velocity.x * dir[0] + b.velocity.z * dir[1];
           const nv = cur + (belt - cur) * Math.min(1, 8 * dt);
           b.velocity.x += dir[0] * (nv - cur); b.velocity.z += dir[1] * (nv - cur);
+          const px = b.velocity.x - dir[0] * cur, pz = b.velocity.z - dir[1] * cur;
+          b.velocity.x -= px * Math.min(1, 8 * dt); b.velocity.z -= pz * Math.min(1, 8 * dt);
           break;
         }
         case 'Fan': {
-          b.velocity.y += p.speed * 3 * dt;
-          b.velocity.x += dir[0] * p.speed * (p.pushMultiplier || 3) * 0.3 * dt;
-          b.velocity.z += dir[1] * p.speed * (p.pushMultiplier || 3) * 0.3 * dt;
+          // Air blower: horizontal blast along the blower node's local -Z (same axis
+          // sense as the conveyor's direction==2; verified against every level's fan
+          // placement - the collector/portal always sits on that side), plus a mild
+          // lift so coins roll. No strong upward force: that would levitate coins and
+          // pin them at the top of the trigger band against gravity.
+          const fd = yawDir(m.yaw + 180);
+          // blast along the blower's local -Z: the along-wind component of the coin's
+          // velocity approaches a capped wind speed (like the belt's imposed velocity),
+          // so the fan sweeps coins along chutes but cannot fling a falling coin past
+          // the next surface; the trigger box's own y-band (see above) limits exposure
+          const wind = p.speed * 0.1;
+          const cur = b.velocity.x * fd[0] + b.velocity.z * fd[1];
+          const nv = cur + (wind - cur) * Math.min(1, 8 * dt);
+          b.velocity.x += fd[0] * (nv - cur); b.velocity.z += fd[1] * (nv - cur);
+          b.velocity.y += p.speed * 0.15 * dt;
           break;
         }
         case 'Magnet':
         case 'MovingMagnet': {
+          // The APK's MagnetInteraction cycles: shown+attracting for attractionDuration,
+          // then slides away and is hidden (no force) for slideDuration+hiddenDuration.
+          // Coins held at the attraction point are released when the magnet hides -
+          // without the off-phase they would be pinned there forever.
+          const onT = p.attractionDuration != null ? p.attractionDuration : 2;
+          const offT = (p.slideDuration || 0) + (p.hiddenDuration || 3);
+          const period = onT + offT;
+          let ph = (m.t % period + period) % period;
+          if (!p.startAtShownPosition) ph = (ph + offT) % period; // starts hidden
+          if (ph >= onT) break; // magnet hidden: no force
           let mx = m.x, mz = m.z;
           if (m.type === 'MovingMagnet') {
             const span = Math.max(2, Math.abs(zone.maxX - zone.minX), Math.abs(zone.maxZ - zone.minZ)) * 0.5;
@@ -799,7 +845,11 @@ async function makeEngine(CONFIG) {
           b.velocity.x += (dx / d) * 300 * dt; b.velocity.z += (dz / d) * 300 * dt;
           b.velocity.y *= Math.max(0, 1 - 6 * dt);
           if (pt >= (p.pullDuration || 0.4)) {
-            const pd = yawDir(ex.yaw);
+            // exit ejects along the exit node's local -Z (same axis sense as the
+            // conveyor's direction==2): both L10/L14 exit markers sit at the FAR edge
+            // of their target tier, so -Z ejects the coin back ONTO the tier
+            // (yawDir(ex.yaw) would eject it off the machine).
+            const pd = yawDir(ex.yaw + 180);
             b.position.set(ex.pos[0] + pd[0] * 1.2, ex.pos[1] + 1.2, ex.pos[2] + pd[1] * 1.2);
             b.velocity.set(pd[0] * 4, 2, pd[1] * 4);
             c.portalT[m.id] = 0; c.tier = -1;

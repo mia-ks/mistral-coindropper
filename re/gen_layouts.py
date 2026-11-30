@@ -56,7 +56,7 @@ def col_world_aabb(go, col):
     return {'min':[min(xs),min(ys),min(zs)], 'max':[max(xs),max(ys),max(zs)],
             'trigger': bool(f.get('m_IsTrigger')), 'enabled': bool(f.get('m_Enabled',1)),
             'go': L['names'].get(go, '?'), 'col': col['type'], 'goPid': go[1],
-            'active': bool(L['go_active'].get(go, 1))}
+            'active': bool(W.eff_active_or_machine_variant(go))}
 
 def descendants(tid):
     out = []
@@ -122,18 +122,52 @@ for root in roots:
         floor_top = min(b['max'][1] for b in big) if big else None
         floor_cols = [b for b in big if b['max'][1] <= floor_top + 0.02 * S] if floor_top is not None else []
         floor_sources = [{'go': b['go'], 'col': b['col'], 'goPid': b.get('goPid'), 'min': [round(v*S,4) for v in b['min']], 'max': [round(v*S,4) for v in b['max']]} for b in floor_cols]
-        # retaining walls = the remaining solid colliders under the tier (they may sit on
-        # GameObjects that are inactive in the prefab but carry enabled colliders and are
-        # activated during play - dropping them was the source of exposed perimeter gaps)
-        walls = [{'go': b['go'], 'col': b['col'], 'goPid': b.get('goPid'), 'active': b['active'],
-                  'min': [round(v*S,4) for v in b['min']], 'max': [round(v*S,4) for v in b['max']]}
-                 for b in boxes if b not in floor_cols]
         if floor_cols:
             floor = {'min': [min(b['min'][0] for b in floor_cols), floor_top, min(b['min'][2] for b in floor_cols)],
                      'max': [max(b['max'][0] for b in floor_cols), floor_top, max(b['max'][2] for b in floor_cols)],
                      'sources': floor_sources}
         else:
             floor = None
+        # retaining walls = the remaining solid colliders under the tier. Round 18:
+        # prefab-INACTIVE GameObjects are kept ONLY if they are structural retaining
+        # walls (rise above the playable surface AND extend down into the platform,
+        # overlapping its footprint) - those are activated during play and are required
+        # for enclosure (e.g. L1's SideWallCurve side walls). Inactive variants that
+        # float above the platform (stage 7's raised guardrail), sit detached below it
+        # (the U-wall), or bury machine parts (stage 14's bottom portal cube) are dropped.
+        def structural(b, floor):
+            if not floor: return False
+            ftop = floor['min'][1]
+            if b['max'][1] <= ftop + 0.03: return False          # does not rise above the surface (game units x0.1)
+            if b['min'][1] > ftop + 0.01: return False           # floats above the platform
+            if b['max'][0] < floor['min'][0]-0.15 or b['min'][0] > floor['max'][0]+0.15 or \
+               b['max'][2] < floor['min'][2]-0.15 or b['min'][2] > floor['max'][2]+0.15: return False
+            # the wall's center must sit on the platform footprint (a detached piece
+            # sticking out at a corner is not a retaining wall)
+            cx = (b['min'][0]+b['max'][0])/2; cz = (b['min'][2]+b['max'][2])/2
+            return floor["min"][0]-0.05 <= cx <= floor["max"][0]+0.05 and floor["min"][2]-0.05 <= cz <= floor["max"][2]+0.05
+        walls = []
+        cand = []
+        for b in boxes:
+            if b in floor_cols: continue
+            if b['active'] or structural(b, floor):
+                w = {'go': b['go'], 'col': b['col'], 'goPid': b.get('goPid'), 'active': b['active'],
+                     'min': [round(v*S,4) for v in b['min']], 'max': [round(v*S,4) for v in b['max']],
+                     '_u': b}
+                if not b['active']: w['runtimeWall'] = True
+                cand.append(w)
+        # Round 18 wall-variant resolution: active walls always kept. Prefab-inactive
+        # STRUCTURAL walls inside a TIER subtree are kept as runtimeWall at ANY height:
+        # tier lateral edges are not delivery paths (belts deliver across the OPEN edge or
+        # from above, and fall over low active guardrails), so a tall inactive retaining
+        # wall on e.g. L4 Pusher (2) maxX is the gameplay configuration and is required
+        # for enclosure. (The tall inactive variants that DO block delivery sit in
+        # belt/chute subtrees, not tier subtrees - those are handled by the lvl_walls
+        # rule below, which keeps the height cap.) Floating/detached inactive variants
+        # are already excluded by structural().
+        walls = []
+        for w in cand:
+            walls.append({k: v for k, v in w.items() if k != '_u'})
         # visual bounds: union of all descendant mesh AABBs
         vmin = [1e9, 1e9, 1e9]; vmax = [-1e9, -1e9, -1e9]
         for t in sub:
@@ -244,7 +278,7 @@ for root in roots:
         a = col_world_aabb(go, col)
         m = wmat(t)
         go_scale = [math.sqrt(sum(m[i][j]**2 for i in range(3))) for j in range(3)]
-        spinners.append({'go': gonm, 'goPid': go[1], 'active': bool(L['go_active'].get(go, 1)),
+        spinners.append({'go': gonm, 'goPid': go[1], 'active': bool(W.eff_active_or_machine_variant(go)),
                          'origin': r3(wpos(t)), 'quat': [round(v, 6) for v in mat2quat(m)],
                          'goScale': [round(v, 5) for v in go_scale],
                          'axisLocal': [ax[0]/omega, ax[1]/omega, ax[2]/omega], 'degPerSec': round(omega, 4),
@@ -259,14 +293,36 @@ for root in roots:
         if t in tier_node_set: continue
         go = L['tf'][t]['go']; gonm = L['names'].get(go, '?')
         if gonm == 'BG_New' or go in spinner_gos: continue
-        has_mb_interaction = any(c['kind'] == 'MB' and any(c['class'].endswith(x) for x in INTERACTIONS) for c in W.comps(go))
-        if has_mb_interaction: continue
+        # round 18: machine GameObjects' SOLID colliders DO participate (e.g. the
+        # conveyor belt's convex MeshCollider is the surface coins land on and are
+        # carried along - dropping it made dispenser delivery fall through the belt).
+        # Only trigger colliders (interaction zones) stay out of the walls. Prefab-
+        # inactive GameObjects are dropped unless they are structural retaining walls
+        # of some tier (same rule as tier walls above).
+        def structural_any(b):
+            # tiers[] floors are already scaled to game units (xS); b is in Unity units
+            for t in tiers:
+                f = t['floor']
+                if not f: continue
+                ftop = f['min'][1] / S
+                fmin = [f['min'][0] / S, f['min'][2] / S]
+                fmax = [f['max'][0] / S, f['max'][2] / S]
+                if b['max'][1] <= ftop + 0.03: continue
+                if b['min'][1] > ftop + 0.01: continue
+                if b['max'][1] - ftop > 0.6: continue  # tall variant: not the gameplay guardrail
+                if b['max'][0] < fmin[0]-0.15 or b['min'][0] > fmax[0]+0.15 or \
+                   b['max'][2] < fmin[1]-0.15 or b['min'][2] > fmax[1]+0.15: continue
+                cx = (b['min'][0]+b['max'][0])/2; cz = (b['min'][2]+b['max'][2])/2
+                if fmin[0]-0.05 <= cx <= fmax[0]+0.05 and fmin[1]-0.05 <= cz <= fmax[1]+0.05: return True
+            return False
         for c in W.comps(go):
             if c['kind'] == 'COL':
                 a = col_world_aabb(go, c)
-                if a and a['enabled'] and not a['trigger']:
-                    lvl_walls.append({'go': gonm, 'col': a['col'], 'goPid': go[1], 'active': a['active'],
-                                      'min': [round(v*S,4) for v in a['min']], 'max': [round(v*S,4) for v in a['max']]})
+                if a and a['enabled'] and not a['trigger'] and (a['active'] or structural_any(a)):
+                    w = {'go': gonm, 'col': a['col'], 'goPid': go[1], 'active': a['active'],
+                         'min': [round(v*S,4) for v in a['min']], 'max': [round(v*S,4) for v in a['max']]}
+                    if not a['active']: w['runtimeWall'] = True
+                    lvl_walls.append(w)
     spec['walls'] = lvl_walls
     spec['tiers'] = tiers
 
@@ -281,6 +337,18 @@ for root in roots:
                 f = {k: v for k, v in f.items() if not isinstance(v, (dict, list)) or k in ('rotationEuler',)}
                 box = next((c2 for c2 in W.comps(go) if c2['kind'] == 'COL' and c2['type'] == 'BoxCollider'), None)
                 bb = col_world_aabb(go, box) if box else None
+                # round 18: machines whose interaction zone is not a BoxCollider (e.g.
+                # ConveyorBelt, whose MB sits on the belt mesh GO with a solid convex
+                # MeshCollider) get their zone from that solid collider's world AABB
+                if not bb:
+                    for t2 in descendants(t):
+                        go2 = L['tf'][t2]['go']
+                        if not W.eff_active_or_machine_variant(go2): continue
+                        solid = next((c2 for c2 in W.comps(go2)
+                                      if c2['kind'] == 'COL' and c2['fields'].get('m_Enabled', 1) and not c2['fields'].get('m_IsTrigger')), None)
+                        if solid:
+                            bb = col_world_aabb(go2, solid)
+                            if bb: break
                 tier = None
                 exit_info = None
                 if c['class'].endswith('PortalInteraction'):
@@ -305,6 +373,49 @@ for root in roots:
                     best = t
         m['tier'] = best['name'] if best else None
     spec['machines'] = machines
+
+    # Round 18: drop tall inactive runtimeWall tier walls that sit on a DELIVERY edge -
+    # an edge crossed by a conveyor belt / portal zone above the tier floor (e.g. L7
+    # Pusher (3) maxX, where belt B feeds coins onto the tier from y 17.4). Those tall
+    # variants are not the gameplay configuration (they would block the belt). Tall
+    # inactive walls on non-delivery lateral edges are kept (L4 Pusher (2) maxX has no
+    # machine zone and needs its retaining wall).
+    deliver_zones = []
+    for m in machines:
+        if m['type'] in ('ConveyorBelt', 'Portal') and m.get('box'):
+            deliver_zones.append(m['box'])
+    for t in tiers:
+        if not t['floor']: continue
+        f = t['floor']
+        ftop = f['min'][1]
+        planes = {'minX': f['min'][0], 'maxX': f['max'][0], 'minZ': f['min'][2], 'maxZ': f['max'][2]}
+        keep = []
+        for w in t['walls']:
+            drop = False
+            if w.get('runtimeWall') and not w['active'] and (w['max'][1] - ftop) > 8:  # tall (>0.8 unity)
+                # which lateral edge (if any) does this wall sit on?
+                side = None
+                if abs(w['max'][0] - planes['minX']) < 0.8 and (w['max'][0]-w['min'][0]) < 1.6: side = 'minX'
+                elif abs(w['min'][0] - planes['maxX']) < 0.8 and (w['max'][0]-w['min'][0]) < 1.6: side = 'maxX'
+                elif abs(w['max'][2] - planes['minZ']) < 0.8 and (w['max'][2]-w['min'][2]) < 1.6: side = 'minZ'
+                elif abs(w['min'][2] - planes['maxZ']) < 0.8 and (w['max'][2]-w['min'][2]) < 1.6: side = 'maxZ'
+                if side:
+                    p = planes[side]
+                    along = 'z' if side in ('minX', 'maxX') else 'x'
+                    w0, w1 = (w['min'][2], w['max'][2]) if along == 'z' else (w['min'][0], w['max'][0])
+                    for b in deliver_zones:
+                        if b['max'][1] <= ftop + 0.1: continue  # machine at/below floor: not delivering across
+                        if side in ('minX', 'maxX'):
+                            gap = max(b['min'][0] - p, p - b['max'][0], 0) if (b['min'][0] > p or b['max'][0] < p) else 0
+                            span = min(w1, b['max'][2]) - max(w0, b['min'][2])
+                        else:
+                            gap = max(b['min'][2] - p, p - b['max'][2], 0) if (b['min'][2] > p or b['max'][2] < p) else 0
+                            span = min(w1, b['max'][0]) - max(w0, b['min'][0])
+                        if gap <= 0.6 and span > 0:
+                            drop = True
+                            break
+            if not drop: keep.append(w)
+        t['walls'] = keep
 
     # collector
     t, c = find_mb(nodes, 'CoinCollectorInteraction')
