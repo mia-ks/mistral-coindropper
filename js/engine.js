@@ -1,666 +1,108 @@
-// Multi-tier coin-machine physics on cannon-es (vendored). Stationary collision
-// surfaces are REAL extracted geometry: MeshColliders become CANNON.Trimesh built from
-// the original Unity mesh (transformed by the exported world matrix, x-mirrored like the
-// renderer), BoxColliders become CANNON.Box from their world AABB. Coins are true
-// cylinders (R=coinR, H=coinH, axis=Y - same dimensions the renderer draws). The pusher
-// assembly (plate + DozerWall) is a pair of KINEMATIC box bodies driven by the extracted
-// controller (origin, sweep axis/sign, travel, speed, hold). Rendered and physical
-// geometry are therefore the same geometry.
-//
-// The analytic tier/wall metadata (base bounds, edge walls, open edge, exit classifier)
-// is kept for game logic and tests; support/collision itself is done by cannon-es.
-const CANNON = (typeof module !== 'undefined' && module.exports)
-  ? require('./vendor/cannon-es.cjs.js')
-  : window.CANNON;
+// Multi-tier coin-machine physics on Rapier (vendored js/vendor/rapier.cjs, WASM).
+// Stationary collision surfaces are REAL extracted geometry: MeshColliders become Rapier
+// trimesh colliders built from the original Unity mesh (transformed by the exported world
+// matrix, x-mirrored like the renderer), BoxColliders become Rapier cuboids from their
+// world AABB. Coins are true Rapier CYLINDER colliders (R=coinR, halfHeight=coinH/2,
+// axis=Y - exactly the dimensions the renderer draws). The pusher assembly (plate +
+// DozerWall) is a pair of KINEMATIC POSITION-BASED bodies driven by the extracted
+// controller; their per-substep target translation is set exactly once
+// (setNextKinematicTranslation), so Rapier derives the push velocity from the motion
+// delta - no double-applied translations, no missed kinematic target updates.
+// All contact generation/solving is Rapier's own broad/narrow phase + PGS solver - the
+// custom cannon-es narrowphase, flat-disc rules and position-phase projection from the
+// previous engine are gone. The analytic tier/wall metadata (base bounds, edge walls,
+// open edge, exit/breach classifier) is kept for game logic and tests only.
+const RAPIER = (typeof module !== 'undefined' && module.exports)
+  ? require('./vendor/rapier.cjs')
+  : window.RAPIER;
 const _MESH_LIB = (typeof module !== 'undefined' && module.exports)
   ? require('./meshlib.js').MESH_LIB
   : MESH_LIB;
 
-// Coin bodies are true CANNON.Cylinder shapes (R=coinR, H=coinH, axis=local Y) - the same
-// dimensions the renderer draws. cannon-es 0.20 has no cylinder-vs-trimesh resolver
-// (convex-vs-trimesh is commented out upstream) and convex-convex costs 22-50 ms/tick at
-// 100-220 coins, so all three coin-contact resolvers are analytic here and all of them
-// measure the SAME sampled cylinder surface the position phase re-projects with:
-//   cylinderCylinder : flat-disc rule - overlap iff dh < 2R AND |dy| < H, contact normal
-//                      along the shallower-penetration axis (faces vs rims); coincident
-//                      pairs get a deterministic golden-angle direction
-//   boxCylinder      : the coin's rim/face sample points vs the oriented box (signed
-//                      distance); the deepest sample gives normal + penetration
-//   cylinderTrimesh  : the same samples vs the real mesh triangles via a uniform grid
-// Velocity contacts from these resolvers are still solved TOGETHER by cannon's GSSolver.
-class DiscNarrowphase extends CANNON.Narrowphase {
-  // dispatch-table overrides (the base maps CYLINDER pairs to convexConvex and has no
-  // CYLINDER|TRIMESH entry at all)
-  get [CANNON.Shape.types.CYLINDER]() { return this.cylinderCylinder; }
-  get [CANNON.Shape.types.BOX | CANNON.Shape.types.CYLINDER]() { return this.boxCylinder; }
-  get [CANNON.Shape.types.CYLINDER | CANNON.Shape.types.TRIMESH]() { return this.cylinderTrimesh; }
-
-  sphereSphere(si, sj, xi, xj, qi, qj, bi, bj, rsi, rsj, justTest) {
-    if (!(bi.isCoin && bj.isCoin)) return super.sphereSphere(si, sj, xi, xj, qi, qj, bi, bj, rsi, rsj, justTest);
-    return this.cylinderCylinder(si, sj, xi, xj, qi, qj, bi, bj, rsi, rsj, justTest);
-  }
-
-  // coin-coin: flat-disc contact from BODY centers (positions are the cylinder centers)
-  cylinderCylinder(si, sj, xi, xj, qi, qj, bi, bj, rsi, rsj, justTest) {
-    if (!(bi.isCoin && bj.isCoin)) return;
-    const dx = bj.position.x - bi.position.x, dy = bj.position.y - bi.position.y, dz = bj.position.z - bi.position.z;
-    const dh = Math.hypot(dx, dz);
-    const R = this.coinR != null ? this.coinR : si.radiusTop, H = this.coinH != null ? this.coinH : si.height;
-    const penH = 2 * R - dh, penV = H - Math.abs(dy);
-    const overlap = penH > -1e-4 && penV > -1e-4;
-    if (justTest) return overlap;
-    if (!overlap) return;
-    const eq = this.createContactEquation(bi, bj, si, sj, rsi, rsj);
-    let nx, nz;
-    if (dh > 1e-3) { nx = dx / dh; nz = dz / dh; }
-    else {
-      // exactly coincident in x/z: deterministic separation direction (golden angle of id)
-      const a = ((bi.coinId || 0) * 2.399963229728653) % (2 * Math.PI);
-      nx = Math.cos(a); nz = Math.sin(a);
-    }
-    const s = dy >= 0 ? 1 : -1;
-    if (penV <= penH) {
-      // face contact (stacked): vertical normal through the faces
-      eq.ni.set(0, s, 0);
-      qi.vmult(new CANNON.Vec3(0, (s * H) / 2, 0), eq.ri);
-      qj.vmult(new CANNON.Vec3(0, (-s * H) / 2, 0), eq.rj);
-    } else {
-      // rim contact: horizontal normal at the rims
-      eq.ni.set(nx, 0, nz);
-      eq.ri.set(nx * R, 0, nz * R);
-      eq.rj.set(-nx * R, 0, -nz * R);
-    }
-    this.result.push(eq);
-    this.createFrictionEquationsFromContact(eq, this.frictionResult);
-  }
-
-  // coin-vs-box. BOX(4) < CYLINDER(128), so si is always the box and bj the coin body.
-  // Velocity-phase contact: 3 queries (closest cylinder-surface point to the box center,
-  // plus both face centers) instead of full rim sampling - the position phase below re-
-  // projects with the dense rim sampling, so visible penetration stays bounded.
-  boxCylinder(si, sj, xi, xj, qi, qj, bi, bj, rsi, rsj, justTest) {
-    if (!bj.isCoin) return;
-    const R = this.coinR != null ? this.coinR : sj.radiusTop;
-    const H = this.coinH != null ? this.coinH : sj.height;
-    const RENCL = Math.hypot(R, H / 2);
-    const b = bj;
-    // cheap center reject: the cylinder lies within RENCL of its center
-    const sdC = signedDistToBoxQ(qi, xi, si, _pv.set(b.position.x, b.position.y, b.position.z), _cn0);
-    if (sdC > RENCL) return;
-    // deepest contact over rim/face samples (cylinder surface point inside the box) AND over
-    // spine points (coin axis segment within R of the box surface). The spine test matters:
-    // rim samples alone can jump over a box thinner than 2R (wall slabs are 0.3 thick), which
-    // is exactly how coins tunneled through walls between substeps.
-    let bestPen = 0, bsx = 0, bsy = 0, bsz = 0;
-    const consider = (x, y, z, nx, ny, nz, pen) => {
-      if (pen > bestPen) { bestPen = pen; bsx = x; bsy = y; bsz = z; _bn.set(nx, ny, nz); }
-    };
-    forEachCylSample(b, R, H, (x, y, z) => {
-      const sd = signedDistToBoxQ(qi, xi, si, _pv.set(x, y, z), _cn);
-      if (sd < 0) consider(x, y, z, _cn.x, _cn.y, _cn.z, -sd);
-    }, 4); // 4 per rim + 2 face centers = 10 samples
-    _ax.set(0, 1, 0);
-    b.quaternion.vmult(_ax, _ax);
-    for (let s = -1; s <= 1; s++) {
-      const t = s * H / 2;
-      const spx = b.position.x + _ax.x * t, spy = b.position.y + _ax.y * t, spz = b.position.z + _ax.z * t;
-      const sd = signedDistToBoxQ(qi, xi, si, _pv.set(spx, spy, spz), _cn);
-      if (sd < 0) consider(spx, spy, spz, _cn.x, _cn.y, _cn.z, -sd);
-      // slop on grazing contacts: a rim that only brushes a slab's edge corner (pen < slop)
-      // must not create a friction contact that eats legitimate tangential speed (tesla hop)
-      else if (sd < R - 0.004) consider(spx, spy, spz, _cn.x, _cn.y, _cn.z, R - sd);
-    }
-    if (sdC < 0 && -sdC > bestPen) { bestPen = -sdC; bsx = b.position.x; bsy = b.position.y; bsz = b.position.z; _bn.set(_cn0.x, _cn0.y, _cn0.z); }
-    if (justTest) return bestPen > 0;
-    if (bestPen <= 0) return;
-    const eq = this.createContactEquation(bi, bj, si, sj, rsi, rsj);
-    // ni must point box -> coin. Center outside the box: the outward normal at the center's
-    // closest box point (the center's side of the box - not the deepest sample's face, which
-    // can point sideways when only the rim is inside). Center INSIDE the box (thin wall):
-    // that normal can point through the exit face, so orient it against the coin's velocity
-    // instead - the side the coin entered from.
-    let nix = _cn0.x, niy = _cn0.y, niz = _cn0.z;
-    if (sdC < 0) {
-      // center inside the box: ni must push the coin out the face it entered / the side the
-      // (possibly kinematic) box's trailing face is sweeping toward = along sign(v_box . n).
-      // Static box (v_box=0): oppose the coin's own velocity instead. Boxes flagged
-      // ejectInward (reconstructed back walls) always eject toward the playable side.
-      if (bi.ejectInward) { nix = bi.ejectInward.x; niy = bi.ejectInward.y; niz = bi.ejectInward.z; }
-      else {
-      const bv = bi.velocity;
-      const vdotB = nix * bv.x + niy * bv.y + niz * bv.z;
-      if (Math.abs(vdotB) > 1e-6) { if (vdotB < 0) { nix = -nix; niy = -niy; niz = -niz; } }
-      else {
-        const v = b.velocity;
-        if (nix * v.x + niy * v.y + niz * v.z > 0) { nix = -nix; niy = -niy; niz = -niz; }
-      }
-      }
-    }
-    eq.ni.set(nix, niy, niz); // box -> coin
-    eq.ri.set(bsx - bi.position.x, bsy - bi.position.y, bsz - bi.position.z);
-    eq.rj.set(bsx - bj.position.x, bsy - bj.position.y, bsz - bj.position.z);
-    this.result.push(eq);
-    this.createFrictionEquationsFromContact(eq, this.frictionResult);
-  }
-
-  // coin-vs-trimesh (chutes, curved walls). The mesh is treated as a surface sheet: one
-  // closest-point query from the coin CENTER gives the side direction u (surface -> coin);
-  // a cylinder sample on the far side of that surface by `pen` is a contact. No winding
-  // assumption - works for open chute sheets and closed meshes alike (the center can never
-  // tunnel past the sheet within one substep: maxSpeed/substeps < R_envelope).
-  cylinderTrimesh(si, sj, xi, xj, qi, qj, bi, bj, rsi, rsj, justTest) {
-    if (!bi.isCoin) return;
-    const grid = sj._coinGrid || (sj._coinGrid = buildTrimeshGrid(sj));
-    const R = this.coinR != null ? this.coinR : si.radiusTop;
-    const H = this.coinH != null ? this.coinH : si.height;
-    const RENCL = Math.hypot(R, H / 2);
-    const b = bi;
-    const d = closestPointOnTrimesh(grid, _pv.set(b.position.x, b.position.y, b.position.z), _triOut2);
-    if (d > RENCL) return;
-    let ux, uy, uz;
-    if (d > 1e-9) { ux = (b.position.x - _triOut2[0]) / d; uy = (b.position.y - _triOut2[1]) / d; uz = (b.position.z - _triOut2[2]) / d; }
-    else { ux = 0; uy = 1; uz = 0; }
-    // retaining housing sheet (BG_New): only collide while the coin center is on the machine
-    // side of the plane; a coin already beyond it (pusher overhang) is left alone there
-    if (grid.retainN) {
-      const n = grid.retainN[grid.lastTri] || grid.retainN[0];
-      if (ux * n[0] + uy * n[1] + uz * n[2] < 0) return;
-    }
-    const cx = _triOut2[0], cy = _triOut2[1], cz = _triOut2[2];
-    let pen = 0, bsx = 0, bsy = 0, bsz = 0;
-    forEachCylSample(b, R, H, (x, y, z) => {
-      const s = (x - cx) * ux + (y - cy) * uy + (z - cz) * uz; // sample height above the surface along u
-      if (-s > pen) { pen = -s; bsx = x; bsy = y; bsz = z; }
-    }, 6); // velocity phase only - the position phase re-projects with CYL_RIM samples
-    if (justTest) return pen > 0;
-    if (pen <= 0) return;
-    const eq = this.createContactEquation(bi, bj, si, sj, rsi, rsj);
-    // ni points coin -> trimesh, i.e. -u (toward the surface) whenever the coin center is
-    // OUTSIDE the sheet: the constraint ni.(vj-vi)>=0 then forbids motion across the sheet
-    // to the far side, while motion AWAY from the sheet (v.u > 0, e.g. a tesla lift-off)
-    // stays unconstrained. The velocity-based orientation is used ONLY when the center is
-    // INSIDE a closed mesh (u points into the solid there): eject against the approach
-    // velocity, through the face the coin entered.
-    const mn = grid.min, mx = grid.max;
-    const insideClosed = grid.closed &&
-      b.position.x > mn[0] && b.position.x < mx[0] && b.position.y > mn[1] && b.position.y < mx[1] && b.position.z > mn[2] && b.position.z < mx[2];
-    let s = -1;
-    if (insideClosed) {
-      const vdot = b.velocity.x * ux + b.velocity.y * uy + b.velocity.z * uz;
-      s = vdot > 0.01 ? 1 : -1;
-    }
-    eq.ni.set(s * ux, s * uy, s * uz);
-    eq.ri.set(bsx - b.position.x, bsy - b.position.y, bsz - b.position.z);
-    eq.rj.set(cx - bj.position.x, cy - bj.position.y, cz - bj.position.z);
-    this.result.push(eq);
-    this.createFrictionEquationsFromContact(eq, this.frictionResult);
-  }
+let _rapierInit = null;
+async function ensureRapier() {
+  if (!_rapierInit) _rapierInit = RAPIER.init();
+  await _rapierInit;
 }
 
-// --- exact closest-point helpers (shared by the position phase and coinWallPen) ---
-const _pq = new CANNON.Quaternion(), _pv = new CANNON.Vec3(), _pc = new CANNON.Vec3(), _bc = new CANNON.Vec3(), _bl = new CANNON.Vec3();
-const _qid = new CANNON.Quaternion(0, 0, 0, 1);
-
-// closest point on triangle (Ericson 5.1.5), out = closest point
-function closestPointOnTri(px, py, pz, a, b, c, out) {
-  const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2];
-  const acx = c[0] - a[0], acy = c[1] - a[1], acz = c[2] - a[2];
-  const apx = px - a[0], apy = py - a[1], apz = pz - a[2];
-  const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
-  const d1 = dot([abx, aby, abz], [apx, apy, apz]), d2 = dot([acx, acy, acz], [apx, apy, apz]);
-  if (d1 <= 0 && d2 <= 0) { out[0] = a[0]; out[1] = a[1]; out[2] = a[2]; return out; }
-  const bpx = px - b[0], bpy = py - b[1], bpz = pz - b[2];
-  const d3 = dot([abx, aby, abz], [bpx, bpy, bpz]), d4 = dot([acx, acy, acz], [bpx, bpy, bpz]);
-  if (d3 >= 0 && d4 <= d3) { out[0] = b[0]; out[1] = b[1]; out[2] = b[2]; return out; }
-  const vc = d1 * d4 - d3 * d2;
-  if (vc <= 0 && d1 >= 0 && d3 <= 0) {
-    const t = d1 / (d1 - d3);
-    out[0] = a[0] + t * abx; out[1] = a[1] + t * aby; out[2] = a[2] + t * abz; return out;
-  }
-  const cpx = px - c[0], cpy = py - c[1], cpz = pz - c[2];
-  const d5 = dot([abx, aby, abz], [cpx, cpy, cpz]), d6 = dot([acx, acy, acz], [cpx, cpy, cpz]);
-  if (d6 >= 0 && d5 <= d6) { out[0] = c[0]; out[1] = c[1]; out[2] = c[2]; return out; }
-  const vb = d5 * d2 - d1 * d6;
-  if (vb <= 0 && d2 >= 0 && d6 <= 0) {
-    const t = d2 / (d2 - d6);
-    out[0] = a[0] + t * acx; out[1] = a[1] + t * acy; out[2] = a[2] + t * acz; return out;
-  }
-  const va = d3 * d6 - d5 * d4;
-  if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
-    const t = (d4 - d3) / ((d4 - d3) + (d5 - d6));
-    out[0] = b[0] + t * (c[0] - b[0]); out[1] = b[1] + t * (c[1] - b[1]); out[2] = b[2] + t * (c[2] - b[2]); return out;
-  }
-  const nx = aby * acz - abz * acy, ny = abz * acx - abx * acz, nz = abx * acy - aby * acx;
-  const nl = Math.hypot(nx, ny, nz) || 1e-9;
-  const dist = (apx * nx + apy * ny + apz * nz) / nl;
-  out[0] = px - dist * nx / nl; out[1] = py - dist * ny / nl; out[2] = pz - dist * nz / nl;
-  return out;
+// ---- minimal facade over Rapier rigid bodies ----
+// The game logic reads/writes body.position / body.velocity / body.quaternion /
+// body.angularVelocity with plain {x,y,z,w} fields and .set/.copy/.scale/.mult/.toArray -
+// exactly the cannon-es field API, here backed by Rapier's translation/linvel/rotation.
+function qmul(a, b) {
+  return {
+    x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
+    y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+    z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w,
+    w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z,
+  };
 }
-
-// uniform grid over a list of triangles [[a,b,c],...] for fast closest-point queries
-function gridFromTris(tris, retainPoint) {
-  let minx = 1e18, miny = 1e18, minz = 1e18, maxx = -1e18, maxy = -1e18, maxz = -1e18;
-  for (const [a, b, c] of tris) {
-    for (const p of [a, b, c]) {
-      minx = Math.min(minx, p[0]); maxx = Math.max(maxx, p[0]);
-      miny = Math.min(miny, p[1]); maxy = Math.max(maxy, p[1]);
-      minz = Math.min(minz, p[2]); maxz = Math.max(maxz, p[2]);
-    }
-  }
-  const extent = Math.max(maxx - minx, maxy - miny, maxz - minz, 0.001);
-  const cell = Math.max(0.9, extent / 48);
-  const eps = Math.max(extent * 1e-3, 1e-3);
-  const faceCovered = [false, false, false, false, false, false]; // -x,+x,-y,+y,-z,+z
-  for (const [a, b, c] of tris) {
-    for (const p of [a, b, c]) {
-      if (Math.abs(p[0] - minx) < eps) faceCovered[0] = true;
-      if (Math.abs(p[0] - maxx) < eps) faceCovered[1] = true;
-      if (Math.abs(p[1] - miny) < eps) faceCovered[2] = true;
-      if (Math.abs(p[1] - maxy) < eps) faceCovered[3] = true;
-      if (Math.abs(p[2] - minz) < eps) faceCovered[4] = true;
-      if (Math.abs(p[2] - maxz) < eps) faceCovered[5] = true;
-    }
-  }
-  // closed = every AABB face has a triangle lying on it (i.e. the mesh is a closed box
-  // like the tier floor slabs) - only then is the AABB a valid solid for inside-ejection.
-  // A retaining sheet (retainPoint set, e.g. the BG_New housing L-shell) is NEVER closed:
-  // its AABB spans the whole machine, so treating it as a solid box would eject every coin.
-  const closed = retainPoint ? false : faceCovered.every(Boolean);
-  const map = new Map();
-  for (let ti = 0; ti < tris.length; ti++) {
-    const [a, b, c] = tris[ti];
-    const tminx = Math.min(a[0], b[0], c[0]), tmaxx = Math.max(a[0], b[0], c[0]);
-    const tminy = Math.min(a[1], b[1], c[1]), tmaxy = Math.max(a[1], b[1], c[1]);
-    const tminz = Math.min(a[2], b[2], c[2]), tmaxz = Math.max(a[2], b[2], c[2]);
-    const i0 = Math.floor((tminx - minx) / cell), i1 = Math.floor((tmaxx - minx) / cell);
-    const j0 = Math.floor((tminy - miny) / cell), j1 = Math.floor((tmaxy - miny) / cell);
-    const k0 = Math.floor((tminz - minz) / cell), k1 = Math.floor((tmaxz - minz) / cell);
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (let k = k0; k <= k1; k++) {
-      const kk = i + ',' + j + ',' + k;
-      let arr = map.get(kk);
-      if (!arr) { arr = []; map.set(kk, arr); }
-      arr.push(ti);
-    }
-  }
-  // retainN: per-triangle normal oriented toward `retainPoint` (the machine side). When set,
-  // the sheet acts as a one-sided retaining wall: contacts are only generated while the coin
-  // center is on the machine side; a coin already beyond the sheet (e.g. on the pusher
-  // plate's rear overhang, which passes through the housing like the original's kinematic
-  // plate) is NOT pushed back out through it - it simply falls behind and is lost there,
-  // exactly as behind the original's backdrop.
-  let retainN = null;
-  if (retainPoint) {
-    retainN = [];
-    for (const [a, b, c] of tris) {
-      const abx = b[0]-a[0], aby = b[1]-a[1], abz = b[2]-a[2];
-      const acx = c[0]-a[0], acy = c[1]-a[1], acz = c[2]-a[2];
-      let nx = aby*acz - abz*acy, ny = abz*acx - abx*acz, nz = abx*acy - aby*acx;
-      const L = Math.hypot(nx, ny, nz) || 1;
-      nx /= L; ny /= L; nz /= L;
-      const cx = (a[0]+b[0]+c[0])/3, cy = (a[1]+b[1]+c[1])/3, cz = (a[2]+b[2]+c[2])/3;
-      if (nx*(retainPoint[0]-cx) + ny*(retainPoint[1]-cy) + nz*(retainPoint[2]-cz) < 0) { nx = -nx; ny = -ny; nz = -nz; }
-      retainN.push([nx, ny, nz]);
-    }
-  }
-  return { min: [minx, miny, minz], max: [maxx, maxy, maxz], cell, map, tris, closed, retainN, lastTri: 0 };
+function axisAngleQuat(axis, angle) {
+  const h = angle / 2, s = Math.sin(h);
+  return { x: axis.x * s, y: axis.y * s, z: axis.z * s, w: Math.cos(h) };
 }
-
-// uniform grid over a trimesh SHAPE's triangles for fast closest-point queries
-function buildTrimeshGrid(shape) {
-  const v = shape.vertices, idx = shape.indices;
-  const tris = [];
-  // (retainPoint handled below via gridFromTris)
-  for (let t = 0; t + 2 < idx.length + 1 && t + 2 <= idx.length; t += 3) {
-    tris.push([
-      [v[idx[t] * 3], v[idx[t] * 3 + 1], v[idx[t] * 3 + 2]],
-      [v[idx[t + 1] * 3], v[idx[t + 1] * 3 + 1], v[idx[t + 1] * 3 + 2]],
-      [v[idx[t + 2] * 3], v[idx[t + 2] * 3 + 1], v[idx[t + 2] * 3 + 2]],
-    ]);
+class FVec {
+  constructor(body, kind) { this._b = body; this._k = kind; } // kind: 'pos' | 'vel' | 'ang'
+  _get() {
+    const rb = this._b.rb;
+    return this._k === 'pos' ? rb.translation() : this._k === 'vel' ? rb.linvel() : rb.angvel();
   }
-  return gridFromTris(tris, shape._retainPoint || null);
-}
-
-const _triOut = [0, 0, 0];
-function closestPointOnTrimesh(grid, p, out) {
-  // query all cells overlapped by AABB(p, cell) - any triangle with a closest point within
-  // `cell` of p is registered in one of those cells
-  const { min, cell, map, tris } = grid;
-  const r = cell;
-  const i0 = Math.floor((p.x - r - min[0]) / cell), i1 = Math.floor((p.x + r - min[0]) / cell);
-  const j0 = Math.floor((p.y - r - min[1]) / cell), j1 = Math.floor((p.y + r - min[1]) / cell);
-  const k0 = Math.floor((p.z - r - min[2]) / cell), k1 = Math.floor((p.z + r - min[2]) / cell);
-  let best = Infinity, bx = 0, by = 0, bz = 0, bti = 0;
-  const seen = new Set();
-  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (let k = k0; k <= k1; k++) {
-    const arr = map.get(i + ',' + j + ',' + k);
-    if (!arr) continue;
-    for (const ti of arr) {
-      if (seen.has(ti)) continue;
-      seen.add(ti);
-      const [a, b, c] = tris[ti];
-      closestPointOnTri(p.x, p.y, p.z, a, b, c, _triOut);
-      const d2 = (p.x - _triOut[0]) ** 2 + (p.y - _triOut[1]) ** 2 + (p.z - _triOut[2]) ** 2;
-      if (d2 < best) { best = d2; bx = _triOut[0]; by = _triOut[1]; bz = _triOut[2]; bti = ti; }
-    }
+  _set(v) {
+    const rb = this._b.rb;
+    if (this._k === 'pos') rb.setTranslation(v, true);
+    else if (this._k === 'vel') rb.setLinvel(v, true);
+    else rb.setAngvel(v, true);
   }
-  grid.lastTri = bti;
-  out[0] = bx; out[1] = by; out[2] = bz;
-  return Math.sqrt(best);
-}
-
-// Position phase of the constraint solve (the velocity phase is cannon's unified GSSolver,
-// which solves coin-coin, coin-wall and coin-kinematic contacts TOGETHER). This pass then
-// projects any residual interpenetration out along the exact geometry (Box2D-style position
-// correction), measuring against the SAME shapes the narrowphase used: oriented boxes for
-// BoxColliders/pusher/spinner bodies, real triangles (uniform grid) for MeshColliders.
-// This bounds visible sink-in at any impact speed instead of relying on the soft velocity
-// constraints alone. Runs per substep.
-// --- cylinder surface sampling + signed distances (shared by the narrowphase resolvers,
-// the position phase, coinWallPen and the breach classifier - one geometry definition) ---
-const CYL_RIM = 12; // rim samples per circle for the position phase; chord error R*(1-cos(pi/12)) ~= 0.015
-const _sL = new CANNON.Vec3(), _sW = new CANNON.Vec3(), _cn = new CANNON.Vec3(), _pn = new CANNON.Vec3(), _ax = new CANNON.Vec3(), _d = new CANNON.Vec3();
-const _cn0 = new CANNON.Vec3(), _bn = new CANNON.Vec3(), _sp = new CANNON.Vec3();
-
-// call cb(x, y, z) for each world-space surface sample of the coin cylinder:
-// `rim` points on the top rim, `rim` on the bottom rim, plus both face centers
-function forEachCylSample(body, R, H, cb, rim = CYL_RIM) {
-  for (let k = 0; k < rim; k++) {
-    const a = (k / rim) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
-    for (let s = 0; s < 2; s++) {
-      const y = s === 0 ? -H / 2 : H / 2;
-      _sL.set(R * ca, y, R * sa);
-      body.quaternion.vmult(_sL, _sW);
-      _sW.vadd(body.position, _sW);
-      cb(_sW.x, _sW.y, _sW.z);
-    }
-  }
-  for (let s = 0; s < 2; s++) {
-    _sL.set(0, s === 0 ? -H / 2 : H / 2, 0);
-    body.quaternion.vmult(_sL, _sW);
-    _sW.vadd(body.position, _sW);
-    cb(_sW.x, _sW.y, _sW.z);
+  get x() { return this._get().x; } set x(v) { const p = this._get(); p.x = v; this._set(p); }
+  get y() { return this._get().y; } set y(v) { const p = this._get(); p.y = v; this._set(p); }
+  get z() { return this._get().z; } set z(v) { const p = this._get(); p.z = v; this._set(p); }
+  set(x, y, z) { this._set({ x, y, z }); }
+  copy(o) { this._set({ x: o.x, y: o.y, z: o.z }); }
+  scale(k, out) {
+    const p = this._get();
+    const r = { x: p.x * k, y: p.y * k, z: p.z * k };
+    this._set(r);
+    if (out && out !== this) out.set(r.x, r.y, r.z);
+    return out || this;
   }
 }
-
-// signed distance from point p to an oriented box given by world quat qw and world center
-// cw (negative = inside). nrmOut receives the world-space ESCAPE normal (out of the box).
-function signedDistToBoxQ(qw, cw, shape, p, nrmOut) {
-  _bl.copy(p);
-  _bl.vsub(cw, _bl); // p - center (world); vsub WITH target (no-target returns a new vec)
-  _pq.copy(qw).inverse(_pq);
-  _pq.vmult(_bl, _bl); // shape-local
-  const h = shape.halfExtents;
-  const lx = _bl.x, ly = _bl.y, lz = _bl.z;
-  const qx = Math.abs(lx) - h.x, qy = Math.abs(ly) - h.y, qz = Math.abs(lz) - h.z;
-  const sd = Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0);
-  let nx, ny, nz;
-  if (Math.max(qx, qy, qz) < 0) { // deep inside: escape along the least-penetration axis
-    if (qx >= qy && qx >= qz) { nx = Math.sign(lx) || 1; ny = 0; nz = 0; }
-    else if (qy >= qz) { nx = 0; ny = Math.sign(ly) || 1; nz = 0; }
-    else { nx = 0; ny = 0; nz = Math.sign(lz) || 1; }
-  } else {
-    const cx = Math.max(-h.x, Math.min(h.x, lx));
-    const cy = Math.max(-h.y, Math.min(h.y, ly));
-    const cz = Math.max(-h.z, Math.min(h.z, lz));
-    nx = lx - cx; ny = ly - cy; nz = lz - cz;
-    const nl = Math.hypot(nx, ny, nz);
-    if (nl > 1e-9) { nx /= nl; ny /= nl; nz /= nl; } else { nx = 0; ny = 1; nz = 0; }
-    if (sd < 0) { nx = -nx; ny = -ny; nz = -nz; } // inside: p-clamp points inward, escape is opposite
+class FQuat {
+  constructor(body) { this._b = body; }
+  _get() { return this._b.rb.rotation(); }
+  _set(q) { this._b.rb.setRotation(q, true); }
+  get x() { return this._get().x; } set x(v) { const q = this._get(); q.x = v; this._set(q); }
+  get y() { return this._get().y; } set y(v) { const q = this._get(); q.y = v; this._set(q); }
+  get z() { return this._get().z; } set z(v) { const q = this._get(); q.z = v; this._set(q); }
+  get w() { return this._get().w; } set w(v) { const q = this._get(); q.w = v; this._set(q); }
+  set(x, y, z, w) { this._set({ x, y, z, w }); }
+  copy(o) { this._set({ x: o.x, y: o.y, z: o.z, w: o.w }); }
+  mult(q, out) { // cannon semantics: out = this * q
+    const r = qmul(this._get(), (q && q._b) ? q._get() : q);
+    this._set(r);
+    if (out && out !== this) out.set(r.x, r.y, r.z, r.w);
+    return out || this;
   }
-  if (nrmOut) { nrmOut.set(nx, ny, nz); qw.vmult(nrmOut, nrmOut); }
-  return sd;
+  toArray() { const q = this._get(); return [q.x, q.y, q.z, q.w]; }
 }
-
-// max penetration (>= 0) of the coin cylinder vs ONE oriented box; _pn = world escape
-// normal. Thin-box robust: besides rim/face samples (cylinder surface inside the box) the
-// coin's spine (axis segment, 3 points) is distance-tested against the box - rim samples
-// alone can jump over a box thinner than 2R (extracted wall slabs are ~0.3 thick), which is
-// how coins tunneled through walls between substeps. When the center/spine is INSIDE the box
-// the escape normal is oriented AGAINST the velocity (the entry side), not toward the
-// nearest face - otherwise a squeezed coin is ejected through the exit face and tunnels.
-function cylPenVsBoxQ(b, R, H, qw, cw, shape, rim, bvel, eject) {
-  const RENCL = Math.hypot(R, H / 2);
-  const sdC = signedDistToBoxQ(qw, cw, shape, _pv.set(b.position.x, b.position.y, b.position.z), _cn0);
-  if (sdC > RENCL) return 0;
-  if (sdC < 0) {
-    // center inside the solid: eject through the face the coin entered / the side the
-    // (possibly kinematic) box is pushing toward. For a moving box (DozerWall) that is the
-    // side its trailing face sweeps: eject along sign(v_box . n_esc). For a static box fall
-    // back to opposing the coin's own velocity. A box flagged ejectInward (reconstructed
-    // back walls) always ejects toward the playable side so a coin squeezed by the moving
-    // DozerWall can never be ejected through the wall to the outside.
-    if (eject) { _pn.set(eject.x, eject.y, eject.z); return -sdC; }
-    let nx = _cn0.x, ny = _cn0.y, nz = _cn0.z;
-    const vbx = bvel ? bvel.x : 0, vby = bvel ? bvel.y : 0, vbz = bvel ? bvel.z : 0;
-    const vdotB = nx * vbx + ny * vby + nz * vbz;
-    if (Math.abs(vdotB) > 1e-6) { if (vdotB < 0) { nx = -nx; ny = -ny; nz = -nz; } }
-    else {
-      const v = b.velocity;
-      if (nx * v.x + ny * v.y + nz * v.z > 0) { nx = -nx; ny = -ny; nz = -nz; }
-    }
-    _pn.set(nx, ny, nz);
-    return -sdC;
-  }
-  let pen = 0;
-  forEachCylSample(b, R, H, (x, y, z) => {
-    const sd = signedDistToBoxQ(qw, cw, shape, _pv.set(x, y, z), _cn);
-    if (sd < 0 && -sd > pen) { pen = -sd; _pn.set(_cn.x, _cn.y, _cn.z); }
-  }, rim);
-  _ax.set(0, 1, 0);
-  b.quaternion.vmult(_ax, _ax);
-  for (let s = -1; s <= 1; s++) {
-    const t = s * H / 2;
-    _sp.set(b.position.x + _ax.x * t, b.position.y + _ax.y * t, b.position.z + _ax.z * t);
-    const sd = signedDistToBoxQ(qw, cw, shape, _sp, _cn);
-    if (sd < 0) {
-      let nx = _cn.x, ny = _cn.y, nz = _cn.z;
-      const vbx = bvel ? bvel.x : 0, vby = bvel ? bvel.y : 0, vbz = bvel ? bvel.z : 0;
-      const vdotB = nx * vbx + ny * vby + nz * vbz;
-      if (Math.abs(vdotB) > 1e-6) { if (vdotB < 0) { nx = -nx; ny = -ny; nz = -nz; } }
-      else {
-        const v = b.velocity;
-        if (nx * v.x + ny * v.y + nz * v.z > 0) { nx = -nx; ny = -ny; nz = -nz; }
-      }
-      if (-sd > pen) { pen = -sd; _pn.set(nx, ny, nz); }
-    } else if (sd < R - 0.004 && R - sd > pen) { pen = R - sd; _pn.set(_cn.x, _cn.y, _cn.z); }
-  }
-  return pen;
-}
-
-function cylPenVsBox(b, R, H, body, shape, offset, rim) {
-  _bc.copy(offset);
-  body.quaternion.vmult(_bc, _bc);
-  _bc.vadd(body.position, _bc); // shape world center
-  return cylPenVsBoxQ(b, R, H, body.quaternion, _bc, shape, rim, body.velocity, body.ejectInward);
-}
-
-// Trimesh surface penetration of the coin cylinder, sheet semantics (no winding assumption):
-// one closest-point query from the coin center gives the side direction u (surface -> coin);
-// a rim/face sample lying on the far side of the surface by `s` contributes penetration -s,
-// and the escape normal is u. (The center cannot tunnel past a sheet within one substep:
-// maxSpeed / substeps < R_envelope, so the center stays on the coin's side.)
-function cylPenVsTrimesh(b, R, H, grid, rim = CYL_RIM) {
-  const RENCL = Math.hypot(R, H / 2);
-  const d = closestPointOnTrimesh(grid, _pv.set(b.position.x, b.position.y, b.position.z), _triOut2);
-  if (d > RENCL) return 0;
-  let ux, uy, uz;
-  if (d > 1e-9) { ux = (b.position.x - _triOut2[0]) / d; uy = (b.position.y - _triOut2[1]) / d; uz = (b.position.z - _triOut2[2]) / d; }
-  else { ux = 0; uy = 1; uz = 0; }
-  // retaining housing sheet (BG_New): only collide while the coin center is on the machine side
-  if (grid.retainN) {
-    const n = grid.retainN[grid.lastTri] || grid.retainN[0];
-    if (ux * n[0] + uy * n[1] + uz * n[2] < 0) return 0;
-  }
-  const cx = _triOut2[0], cy = _triOut2[1], cz = _triOut2[2];
-  let pen = 0;
-  forEachCylSample(b, R, H, (x, y, z) => {
-    const s = (x - cx) * ux + (y - cy) * uy + (z - cz) * uz;
-    if (-s > pen) { pen = -s; _pn.set(ux, uy, uz); }
-  }, rim);
-  return pen;
-}
-// max penetration (>= 0) of the coin cylinder vs one geom's shapes; _pn = escape normal of
-// the deepest sample. Used by the position phase and coinWallPen.
-function cylPenVsGeom(b, R, H, g, rim = CYL_RIM) {
-  const RENCL = Math.hypot(R, H / 2);
-  let pen = 0;
-  for (const gg of g.grids) {
-    if (gg.grid) {
-      let p = cylPenVsTrimesh(b, R, H, gg.grid, rim);
-      // closed-mesh case: for meshes that are closed boxes (tier floor slabs), if the coin
-      // CENTER is inside the mesh AABB the sheet test sees the wrong side - fall back to
-      // treating the AABB as a solid box (exact for those slabs). Open meshes (chutes,
-      // collector funnels, curved walls) never take this branch.
-      const mn = gg.grid.min, mx = gg.grid.max;
-      if (gg.grid.closed && b.position.x > mn[0] && b.position.x < mx[0] && b.position.y > mn[1] && b.position.y < mx[1] && b.position.z > mn[2] && b.position.z < mx[2]) {
-        // center inside a closed mesh's AABB: treat the AABB as a solid box (exact for the
-        // closed floor slabs) - thin-box robust + entry-side escape via cylPenVsBoxQ
-        _bc.set((mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2);
-        const shape = { halfExtents: new CANNON.Vec3((mx[0] - mn[0]) / 2, (mx[1] - mn[1]) / 2, (mx[2] - mn[2]) / 2) };
-        p = cylPenVsBoxQ(b, R, H, _qid, _bc, shape, rim); // authoritative when inside
-      }
-      if (p > pen) pen = p;
-    } else {
-      // exact oriented box (thin-box robust, entry-side escape when inside - see cylPenVsBox)
-      const p = cylPenVsBox(b, R, H, g.body, gg.shape, gg.offset, rim);
-      if (p > pen) pen = p;
-    }
-  }
-  return pen;
-}
-
-const _triOut2 = [0, 0, 0];
-function positionSolveWorld(world, W, iterations = 2, beta = 0.8, slop = 0.004) {
-  const R = W.coinR, H = W.coinH;
-  const RENCL = Math.hypot(R, H / 2);
-  const geoms = world._posGeoms; // [{body, aabb, grids:[{shape, offset, grid}]}]
-  // kinematic bodies (pusher plates/walls, spinners) - aabb recomputed per pass
-  const kin = [];
-  for (const t of world.tiers) {
-    if (t.pusher) {
-      if (t.pusher.plateBody) kin.push(t.pusher.plateBody);
-      if (t.pusher.wallBody) kin.push(t.pusher.wallBody);
-    }
-  }
-  for (const sp of world.spinners) kin.push(sp.body);
-  for (let iter = 0; iter < iterations; iter++) {
-    let maxCorr = 0; // largest correction applied this iteration (convergence check)
-    for (const kbody of kin) kbody.updateAABB(); // hoisted out of the coin loop
-    for (const c of world.coins) {
-      const b = c.body;
-      const px = b.position.x, py = b.position.y, pz = b.position.z;
-      c._supported = false; // set below if a geom pushes this coin UP (resting on something)
-      // static geoms + kinematic bodies: exact cylinder-vs-shape penetration (oriented
-      // boxes / trimesh grids). Corrections are applied DEEPEST-FIRST: extracted colliders
-      // can overlap each other (rod post inside a gate frame, adjacent wall segments), and
-      // applying corrections in arbitrary order lets a coin oscillate through the overlap.
-      const hits = [];
-      for (const g of geoms) {
-        const ab = g.aabb;
-        if (px + RENCL < ab.lowerBound.x || px - RENCL > ab.upperBound.x ||
-            py + RENCL < ab.lowerBound.y || py - RENCL > ab.upperBound.y ||
-            pz + RENCL < ab.lowerBound.z || pz - RENCL > ab.upperBound.z) continue;
-        const pen = cylPenVsGeom(b, R, H, g);
-        if (pen > slop) hits.push({ pen, nx: _pn.x, ny: _pn.y, nz: _pn.z });
-      }
-      for (const kbody of kin) {
-        const ab = kbody.aabb;
-        if (px + RENCL < ab.lowerBound.x || px - RENCL > ab.upperBound.x ||
-            py + RENCL < ab.lowerBound.y || py - RENCL > ab.upperBound.y ||
-            pz + RENCL < ab.lowerBound.z || pz - RENCL > ab.upperBound.z) continue;
-        if (!kbody._posGrids) {
-          kbody._posGrids = [];
-          for (let k = 0; k < kbody.shapes.length; k++) {
-            const shape = kbody.shapes[k];
-            if (shape.type !== CANNON.Shape.types.BOX) continue;
-            kbody._posGrids.push({ shape, offset: kbody.shapeOffsets[k], grid: null });
-          }
-        }
-        const pen = cylPenVsGeom(b, R, H, { body: kbody, grids: kbody._posGrids });
-        if (pen > slop) hits.push({ pen, nx: _pn.x, ny: _pn.y, nz: _pn.z });
-      }
-      hits.sort((a, b2) => b2.pen - a.pen);
-      for (const h of hits) {
-        const corr = beta * (h.pen - slop);
-        if (corr > maxCorr) maxCorr = corr;
-        if (h.ny > 0.5) c._supported = true;
-        b.position.x += h.nx * corr; b.position.y += h.ny * corr; b.position.z += h.nz * corr;
-        // PBD-style velocity projection: the velocity phase can miss this contact entirely
-        // (broadphase AABB gap - the position pass erases the overlap before the next
-        // broadphase), which would leave the coin at max inward speed forever; also remove
-        // the inward velocity component so resting contacts settle (falling flag clears)
-        if (corr > 0) {
-          const v = b.velocity;
-          const vn = v.x * h.nx + v.y * h.ny + v.z * h.nz;
-          if (vn < 0) { v.x -= h.nx * vn; v.y -= h.ny * vn; v.z -= h.nz * vn; }
-        }
-      }
-    }
-    // coin-coin: spatial hash, shallower-penetration axis (same rule as DiscNarrowphase)
-    const cell = 2 * R + 0.05;
-    const hash = new Map();
-    const cs = world.coins;
-    for (let i = 0; i < cs.length; i++) {
-      const b = cs[i].body;
-      const k = Math.floor(b.position.x / cell) + ',' + Math.floor(b.position.y / cell) + ',' + Math.floor(b.position.z / cell);
-      let arr = hash.get(k); if (!arr) { arr = []; hash.set(k, arr); }
-      arr.push(i);
-    }
-    for (let i = 0; i < cs.length; i++) {
-      const bi = cs[i].body;
-      const ci = Math.floor(bi.position.x / cell), cj = Math.floor(bi.position.y / cell), ck = Math.floor(bi.position.z / cell);
-      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
-        const arr = hash.get((ci + dx) + ',' + (cj + dy) + ',' + (ck + dz));
-        if (!arr) continue;
-        for (const j of arr) {
-          if (j <= i) continue;
-          const bj = cs[j].body;
-          const ddx = bj.position.x - bi.position.x, ddy = bj.position.y - bi.position.y, ddz = bj.position.z - bi.position.z;
-          const dh = Math.hypot(ddx, ddz);
-          const penH = 2 * R - dh, penV = H - Math.abs(ddy);
-          if (penH <= 0 || penV <= 0) continue;
-          // Shallower-penetration axis (minimum translation): vertical face separation for
-          // stacked pairs, horizontal rim separation for side-by-side pairs - EXCEPT when
-          // the pair is same-layer (|ddy| < H/2) and the lower coin rests on a support:
-          // then vertical separation is blocked by the floor, so horizontal wins.
-          const lower = ddy >= 0 ? cs[i] : cs[j];
-          const sameLayer = Math.abs(ddy) < 0.5 * H;
-          const vertical = penV <= penH && !(sameLayer && lower._supported);
-          if (vertical) {
-            const corr = (beta * Math.max(0, penV - slop)) * 0.5;
-            if (corr > maxCorr) maxCorr = corr;
-            if (corr > 0) {
-              const s = ddy >= 0 ? 1 : -1;
-              bi.position.y -= s * corr; bj.position.y += s * corr;
-              // remove approaching relative velocity along the separation normal (split 50/50)
-              const vn = (bj.velocity.y - bi.velocity.y) * s;
-              if (vn < 0) { bi.velocity.y -= s * vn * 0.5; bj.velocity.y += s * vn * 0.5; }
-            }
-          } else {
-            const corr = (beta * Math.max(0, penH - slop)) * 0.5;
-            if (corr > maxCorr) maxCorr = corr;
-            if (corr > 0) {
-              let nx, nz;
-              if (dh > 1e-3) { nx = ddx / dh; nz = ddz / dh; }
-              else { const a = ((cs[i].id || 0) * 2.399963229728653) % (2 * Math.PI); nx = Math.cos(a); nz = Math.sin(a); }
-              bi.position.x -= nx * corr; bi.position.z -= nz * corr;
-              bj.position.x += nx * corr; bj.position.z += nz * corr;
-              const vn = (bj.velocity.x - bi.velocity.x) * nx + (bj.velocity.z - bi.velocity.z) * nz;
-              if (vn < 0) {
-                bi.velocity.x -= nx * vn * 0.5; bi.velocity.z -= nz * vn * 0.5;
-                bj.velocity.x += nx * vn * 0.5; bj.velocity.z += nz * vn * 0.5;
-              }
-            }
-          }
-        }
-      }
-    }
-    // convergence: skip remaining iterations once nothing moved significantly (perf)
-    if (iter + 1 < iterations && maxCorr <= 0.01) break;
+class FBody {
+  constructor(rb, kind) {
+    this.rb = rb;
+    this.kind = kind; // 'fixed' | 'kinematic' | 'dynamic'
+    this.position = new FVec(this, 'pos');
+    this.velocity = new FVec(this, 'vel');
+    this.angularVelocity = new FVec(this, 'ang');
+    this.quaternion = new FQuat(this);
   }
 }
+class PhysWorld {
+  constructor(world) { this.world = world; this.bodies = new Set(); }
+  addBody(b) { this.bodies.add(b); }
+  removeBody(b) { this.world.removeRigidBody(b.rb); this.bodies.delete(b); }
+  step(h) { this.world.timestep = h; this.world.step(); }
+}
 
-function makeEngine(CONFIG) {
+async function makeEngine(CONFIG) {
+  await ensureRapier();
   const W = CONFIG.world;
 
   function yawDir(yawDeg) {
@@ -771,6 +213,8 @@ function makeEngine(CONFIG) {
     return best;
   }
 
+
+
   function normalizeTier(t) {
     const f = t.floor;
     const tier = {
@@ -851,8 +295,12 @@ function makeEngine(CONFIG) {
     };
   }
 
-  // ---- cannon-es world construction ----
 
+
+
+  // ---- Rapier world construction ----
+  // World-space triangles of a MeshCollider instance (meshlib quantized x1000, x-mirrored
+  // verts, conjugated column-major instance matrix) - exactly what the renderer draws.
   function trimeshFromRef(meshRef) {
     const mesh = _MESH_LIB[meshRef.mesh];
     if (!mesh) return null;
@@ -861,7 +309,7 @@ function makeEngine(CONFIG) {
     for (const sub of mesh.subs) {
       const base = pos.length / 3;
       for (const p of sub.pos) {
-        const x = p[0] / 1000, y = p[1] / 1000, z = p[2] / 1000; // mesh lib is quantized x1000 (as in render.js)
+        const x = p[0] / 1000, y = p[1] / 1000, z = p[2] / 1000;
         pos.push(
           m[0] * x + m[4] * y + m[8] * z + m[12],
           m[1] * x + m[5] * y + m[9] * z + m[13],
@@ -870,22 +318,41 @@ function makeEngine(CONFIG) {
       for (const i of sub.idx) idx.push(base + i);
     }
     if (!pos.length) return null;
-    return new CANNON.Trimesh(pos, idx);
+    return { pos: new Float32Array(pos), idx: new Uint32Array(idx) };
   }
 
-  function staticBodyFor(w, phys, staticMat) {
-    let shape = null;
-    if (w.meshRef) shape = trimeshFromRef(w.meshRef);
-    if (!shape) {
-      // BoxCollider (or unresolvable mesh): box from the world AABB
-      shape = new CANNON.Box(new CANNON.Vec3(
-        (w.maxX - w.minX) / 2, (w.maxY - w.minY) / 2, (w.maxZ - w.minZ) / 2));
+  // One fixed Rapier body per exported collider. Cuboids: the body stays at the origin and
+  // the collider carries the single world-space translation (center) - the translation is
+  // applied exactly once. Trimeshes: vertices are already world-space, body at origin,
+  // no collider translation.
+  function staticBodyFor(w, phys) {
+    let desc = null, isMesh = false, aabb = null;
+    if (w.meshRef) {
+      const t = trimeshFromRef(w.meshRef);
+      if (t) {
+        desc = RAPIER.ColliderDesc.trimesh(t.pos, t.idx);
+        isMesh = true;
+        let mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+        for (let i = 0; i < t.pos.length; i += 3) {
+          for (let k = 0; k < 3; k++) {
+            mn[k] = Math.min(mn[k], t.pos[i + k]);
+            mx[k] = Math.max(mx[k], t.pos[i + k]);
+          }
+        }
+        aabb = { lowerBound: { x: mn[0], y: mn[1], z: mn[2] }, upperBound: { x: mx[0], y: mx[1], z: mx[2] } };
+      }
     }
-    const b = new CANNON.Body({ type: CANNON.Body.STATIC, material: staticMat, shape });
-    if (!w.meshRef) {
-      b.position.set((w.minX + w.maxX) / 2, (w.minY + w.maxY) / 2, (w.minZ + w.maxZ) / 2);
+    if (!desc) {
+      desc = RAPIER.ColliderDesc.cuboid(
+        (w.maxX - w.minX) / 2, (w.maxY - w.minY) / 2, (w.maxZ - w.minZ) / 2);
+      desc.setTranslation((w.minX + w.maxX) / 2, (w.minY + w.maxY) / 2, (w.minZ + w.maxZ) / 2); // ColliderDesc.setTranslation takes 3 numbers in rapier 0.21
+      aabb = { lowerBound: { x: w.minX, y: w.minY, z: w.minZ }, upperBound: { x: w.maxX, y: w.maxY, z: w.maxZ } };
     }
-    if (w.inward) b.ejectInward = new CANNON.Vec3(w.inward[0], w.inward[1], w.inward[2]);
+    desc.setFriction(0.55).setRestitution(0.08);
+    const rb = phys.world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
+    const col = phys.world.createCollider(desc, rb);
+    const b = new FBody(rb, 'fixed');
+    b.collider = col; b.isMesh = isMesh; b.aabb = aabb;
     phys.addBody(b);
     return b;
   }
@@ -910,122 +377,106 @@ function makeEngine(CONFIG) {
         top: m.visual.max[1],
       }));
 
-    // --- physics world ---
-    const phys = new CANNON.World({ gravity: new CANNON.Vec3(0, -W.gravity, 0) });
-    phys.broadphase = new CANNON.SAPBroadphase(phys);
-    phys.narrowphase = new DiscNarrowphase(phys);
-    phys.narrowphase.coinR = W.coinR;
-    phys.narrowphase.coinH = W.coinH;
-    phys.solver.iterations = 8;
-    phys.allowSleep = false;
-    const coinMat = new CANNON.Material('coin');
-    const staticMat = new CANNON.Material('static');
-    phys.addContactMaterial(new CANNON.ContactMaterial(coinMat, coinMat, { friction: 0.45, restitution: 0.05 }));
-    phys.addContactMaterial(new CANNON.ContactMaterial(coinMat, staticMat, { friction: 0.55, restitution: 0.08 }));
-    phys.defaultContactMaterial.friction = 0.4;
-    phys.defaultContactMaterial.restitution = 0.05;
+    // --- Rapier physics world ---
+    const rw = new RAPIER.World({ x: 0, y: -W.gravity, z: 0 });
+    rw.numSolverIterations = 8;
+    const phys = new PhysWorld(rw);
 
-    // stationary collision surfaces: every exported wall collider (level + tier) and
-    // every tier floor source, as trimesh (MeshCollider, real curved geometry) or box
+    // stationary collision surfaces: every exported wall collider (level + tier), every
+    // tier floor source, the BG_New housing - as Rapier trimesh (MeshCollider, real curved
+    // geometry) or cuboid (BoxCollider, world AABB)
     const staticBodies = [];
-    for (const w of allWalls) staticBodies.push(staticBodyFor(w, phys, staticMat));
+    for (const w of allWalls) staticBodies.push(staticBodyFor(w, phys));
     for (let ti = 0; ti < tiers.length; ti++) {
       const srcs = (level.tiers[ti].floor && level.tiers[ti].floor.sources) || [];
-      for (const src of srcs) staticBodies.push(staticBodyFor(wallRect(src), phys, staticMat));
+      for (const src of srcs) staticBodies.push(staticBodyFor(wallRect(src), phys));
     }
     // BG_New environmental housing: the REAL Background.001 mesh as a static trimesh
     // (its enabled, non-convex MeshCollider in the APK). In Unity, coins (convex mesh
     // colliders) collide with this non-convex mesh collider, while the kinematic pusher
     // (box + kinematic Rigidbody vs static mesh) gets no response and passes through the
     // housing plane - the plate's rear overhang pokes through and is concealed by the
-    // backdrop. Our engine reproduces exactly that: DiscNarrowphase only solves pairs
-    // with a coin (`if (!bj.isCoin) return`), so kinematic-vs-housing is never solved,
-    // and coin-vs-housing trimesh contacts are solved below.
+    // backdrop. Rapier reproduces exactly that: fixed trimesh collides with the dynamic
+    // cylinder coins; kinematic position-based pushers are not blocked by fixed bodies
+    // unless driven into them (they are, by design, driven through the plane).
     if (level.bg && level.bg.meshRef) {
       const bgw = wallRect({
         go: 'BG_New', col: 'MeshCollider', meshRef: level.bg.meshRef,
         min: level.bg.aabb.min, max: level.bg.aabb.max,
       });
-      const bgBody = staticBodyFor(bgw, phys, staticMat);
+      const bgBody = staticBodyFor(bgw, phys);
       bgBody.bgGoPid = level.bg.goPid || null;
-      // retaining side = toward the machine centroid (avg of tier base centers): the housing
-      // shell only pushes coins back toward the machine, never out through the backdrop
-      let rcx = 0, rcy = 0, rcz = 0;
-      for (const t of tiers) {
-        rcx += (t.baseMinX + t.baseMaxX) / 2; rcy += t.floorTop; rcz += (t.baseMinZ + t.baseMaxZ) / 2;
-      }
-      const rn = Math.max(1, tiers.length);
-      bgBody.shapes[0]._retainPoint = [rcx / rn, rcy / rn, rcz / rn];
       staticBodies.push(bgBody);
     }
-    // conveyor-belt walkable tops as static boxes
+    // conveyor-belt walkable tops as fixed cuboids
     for (const s of surfaces) {
-      const b = new CANNON.Body({
-        type: CANNON.Body.STATIC, material: staticMat,
-        shape: new CANNON.Box(new CANNON.Vec3((s.maxX - s.minX) / 2, 0.5, (s.maxZ - s.minZ) / 2)),
-        position: new CANNON.Vec3((s.minX + s.maxX) / 2, s.top - 0.5, (s.minZ + s.maxZ) / 2),
-      });
+      const desc = RAPIER.ColliderDesc.cuboid((s.maxX - s.minX) / 2, 0.5, (s.maxZ - s.minZ) / 2)
+        .setTranslation((s.minX + s.maxX) / 2, s.top - 0.5, (s.minZ + s.maxZ) / 2)
+        .setFriction(0.55).setRestitution(0.08);
+      const rb = phys.world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
+      const col = phys.world.createCollider(desc, rb);
+      const b = new FBody(rb, 'fixed');
+      b.collider = col; b.isMesh = false;
+      b.aabb = { lowerBound: { x: s.minX, y: s.top - 1, z: s.minZ }, upperBound: { x: s.maxX, y: s.top, z: s.maxZ } };
       phys.addBody(b);
       staticBodies.push(b);
     }
 
     // spinning kinematic platforms (extracted kinematic Rigidbody + RotateObject +
-    // solid BoxCollider, e.g. the Level 12 dispenser turntable): KINEMATIC box bodies
-    // whose quaternion is driven per substep about the extracted local spin axis
+    // solid BoxCollider, e.g. the Level 12 dispenser turntable): KINEMATIC POSITION-BASED
+    // bodies whose rotation target is set once per substep (q0 * Rot(axis, omega*t))
     const spinners = (level.spinners || []).map((s) => {
       const gs = s.goScale || [1, 1, 1];
-      const half = new CANNON.Vec3(
-        (s.colSize[0] * gs[0]) / 2, (s.colSize[1] * gs[1]) / 2, (s.colSize[2] * gs[2]) / 2);
-      const b = new CANNON.Body({ type: CANNON.Body.KINEMATIC, material: staticMat });
-      b.addShape(new CANNON.Box(half), new CANNON.Vec3(
-        s.colCenter[0] * gs[0], s.colCenter[1] * gs[1], s.colCenter[2] * gs[2]));
-      b.position.set(s.origin[0], s.origin[1], s.origin[2]);
-      const q0 = new CANNON.Quaternion(s.quat[0], s.quat[1], s.quat[2], s.quat[3]);
-      b.quaternion.copy(q0);
-      const axis = new CANNON.Vec3(s.axisSpin[0], s.axisSpin[1], s.axisSpin[2]);
-      const omega = (s.degPerSec * Math.PI) / 180;
-      // constant world-space angular velocity (spin about a body-local axis is invariant)
-      const wWorld = q0.vmult(axis).scale(omega);
+      const desc = RAPIER.ColliderDesc.cuboid(
+        (s.colSize[0] * gs[0]) / 2, (s.colSize[1] * gs[1]) / 2, (s.colSize[2] * gs[2]) / 2)
+        .setTranslation(s.colCenter[0] * gs[0], s.colCenter[1] * gs[1], s.colCenter[2] * gs[2])
+        .setFriction(0.55).setRestitution(0.08);
+      const rb = phys.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased()
+        .setTranslation(s.origin[0], s.origin[1], s.origin[2])
+        .setRotation({ x: s.quat[0], y: s.quat[1], z: s.quat[2], w: s.quat[3] }));
+      const col = phys.world.createCollider(desc, rb);
+      const b = new FBody(rb, 'fixed');
+      b.collider = col; b.isMesh = false;
       phys.addBody(b);
-      return { go: s.go, goPid: s.goPid, box: s.box || null, body: b, q0, axis, omega, wWorld, t: 0 };
+      const axis = { x: s.axisSpin[0], y: s.axisSpin[1], z: s.axisSpin[2] };
+      const omega = (s.degPerSec * Math.PI) / 180;
+      const q0 = { x: s.quat[0], y: s.quat[1], z: s.quat[2], w: s.quat[3] };
+      // constant world-space angular velocity (spin about a body-local axis is invariant)
+      const wWorld = qmul({ x: 0, y: 0, z: 0, w: 1 }, { x: 0, y: 0, z: 0, w: 1 }); // placeholder, set below
+      const av = axisAngleQuat(axis, omega); // per-second rotation; velocity = axis*omega
+      const wV = { x: axis.x * omega, y: axis.y * omega, z: axis.z * omega };
+      return { go: s.go, goPid: s.goPid, box: s.box || null, body: b, q0, axis, omega, wWorld: wV, t: 0 };
     });
 
-    // kinematic pusher assemblies (plate + DozerWall boxes, driven by the controller)
+    // kinematic pusher assemblies (plate + DozerWall cuboids, driven by the controller)
     for (const t of tiers) {
       const p = t.pusher;
       if (!p) continue;
       const b = p.boxRest;
-      p.plateBody = new CANNON.Body({
-        type: CANNON.Body.KINEMATIC, material: staticMat,
-        shape: new CANNON.Box(new CANNON.Vec3((b.maxX - b.minX) / 2, (b.maxY - b.minY) / 2, (b.maxZ - b.minZ) / 2)),
-        position: new CANNON.Vec3((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2, (b.minZ + b.maxZ) / 2),
-      });
+      const plateDesc = RAPIER.ColliderDesc.cuboid(
+        (b.maxX - b.minX) / 2, (b.maxY - b.minY) / 2, (b.maxZ - b.minZ) / 2)
+        .setFriction(0.55).setRestitution(0.08);
+      const plateRb = phys.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased()
+        .setTranslation((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2, (b.minZ + b.maxZ) / 2));
+      phys.world.createCollider(plateDesc, plateRb);
+      p.plateBody = new FBody(plateRb, 'kinematic');
       phys.addBody(p.plateBody);
       if (p.wall) {
         const w = p.wall;
-        p.wallBody = new CANNON.Body({
-          type: CANNON.Body.KINEMATIC, material: staticMat,
-          shape: new CANNON.Box(new CANNON.Vec3((w.maxX - w.minX) / 2, (w.maxY - w.minY) / 2, (w.maxZ - w.minZ) / 2)),
-          position: new CANNON.Vec3((w.minX + w.maxX) / 2, (w.minY + w.maxY) / 2, (w.minZ + w.maxZ) / 2),
-        });
+        const wallDesc = RAPIER.ColliderDesc.cuboid(
+          (w.maxX - w.minX) / 2, (w.maxY - w.minY) / 2, (w.maxZ - w.minZ) / 2)
+          .setFriction(0.55).setRestitution(0.08);
+        const wallRb = phys.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased()
+          .setTranslation((w.minX + w.maxX) / 2, (w.minY + w.maxY) / 2, (w.minZ + w.maxZ) / 2));
+        phys.world.createCollider(wallDesc, wallRb);
+        p.wallBody = new FBody(wallRb, 'kinematic');
         phys.addBody(p.wallBody);
       }
     }
 
-    // static-geometry index for the position phase + coinWallPen: AABB + per-shape data
-    // (oriented box or trimesh uniform grid), built once - these bodies never move
-    const _posGeoms = [];
-    for (const b of staticBodies) {
-      b.updateAABB();
-      const grids = [];
-      for (let k = 0; k < b.shapes.length; k++) {
-        const sh = b.shapes[k];
-        grids.push(sh.type === CANNON.Shape.types.TRIMESH
-          ? { shape: sh, offset: b.shapeOffsets[k], grid: buildTrimeshGrid(sh) }
-          : { shape: sh, offset: b.shapeOffsets[k], grid: null });
-      }
-      _posGeoms.push({ body: b, aabb: b.aabb, grids });
-    }
+    // static-geometry metadata for tests/classification (aabb + collider handles; NOT used
+    // by the solver - Rapier's broad/narrow phase owns collision)
+    const _posGeoms = staticBodies.map((b) => ({ body: b, aabb: b.aabb, collider: b.collider, isMesh: b.isMesh }));
 
     return {
       level, tiers, machines, portals, collector, surfaces, walls: allWalls, spinners,
@@ -1033,24 +484,22 @@ function makeEngine(CONFIG) {
       coins: [], events: [], time: 0, nextCoinId: 1,
       stats: { exits: {}, breaches: 0, breachLog: [], collected: 0, lost: 0 },
       killY: collector ? collector.minY - W.killMargin : -60,
-      phys, staticBodies, coinMat, _posGeoms,
+      phys, staticBodies, _posGeoms,
     };
   }
 
   function makeCoinBody(world) {
-    // true cylinder collider: axis = local Y, radius coinR, height coinH - exactly the
-    // geometry the renderer draws. Body position = coin center (resting on a surface the
-    // center sits at surface + H/2). Contacts are generated analytically in
-    // DiscNarrowphase (boxCylinder / cylinderTrimesh / cylinderCylinder).
-    const b = new CANNON.Body({
-      mass: 1,
-      material: world.coinMat,
-      linearDamping: 0.01,
-      angularDamping: 0.15,
-    });
-    b.addShape(new CANNON.Cylinder(W.coinR, W.coinR, W.coinH, 12));
-    b.allowSleep = false;
-    b.isCoin = true; // selects the analytic contacts in DiscNarrowphase
+    // true cylinder collider: axis = local Y, radius coinR, halfHeight coinH/2 - exactly
+    // the geometry the renderer draws. Body position = coin center. Rapier's native
+    // cylinder-cylinder / cylinder-cuboid / cylinder-trimesh contacts do the solving.
+    const rb = world.phys.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic()
+      .setLinearDamping(0.01).setAngularDamping(0.15).setCanSleep(false));
+    const col = RAPIER.ColliderDesc.cylinder(W.coinH / 2, W.coinR)
+      .setMass(1).setFriction(0.5).setRestitution(0.06);
+    world.phys.world.createCollider(col, rb);
+    const b = new FBody(rb, 'dynamic');
+    b.isCoin = true;
+    rb.isCoin = true; // expando on the raw Rapier body, readable from collider.parent()
     world.phys.addBody(b);
     return b;
   }
@@ -1089,7 +538,6 @@ function makeEngine(CONFIG) {
     };
     body.coinId = c.id;
     world.coins.push(c);
-    positionSolveWorld(world, W); // resolve any spawn overlap immediately
     return c;
   }
 
@@ -1142,6 +590,8 @@ function makeEngine(CONFIG) {
       t.pusher = null;
     }
   }
+
+
 
   // ---- analytic metadata helpers (game logic / classification / tests) ----
 
@@ -1221,27 +671,39 @@ function makeEngine(CONFIG) {
     p.pos = pos; p.vel = vel;
   }
 
+
+
+
+  // Kinematic targets: computed ONCE per substep from the controller state and set as the
+  // NEXT kinematic translation/rotation - Rapier moves the body there during world.step()
+  // and derives the push velocity from the delta (correct kinematic velocity transfer).
   function syncPusherBodies(tier) {
     const p = tier.pusher;
     if (!p || !p.plateBody) return;
     const d = p.pos - p.back;
     const b = p.boxRest;
-    p.plateBody.position.set(
-      (b.minX + b.maxX) / 2 + (p.axis === 'x' ? d : 0),
-      (b.minY + b.maxY) / 2,
-      (b.minZ + b.maxZ) / 2 + (p.axis === 'z' ? d : 0));
-    p.plateBody.velocity.set(p.axis === 'x' ? p.vel : 0, 0, p.axis === 'z' ? p.vel : 0);
+    p.plateBody.rb.setNextKinematicTranslation({
+      x: (b.minX + b.maxX) / 2 + (p.axis === 'x' ? d : 0),
+      y: (b.minY + b.maxY) / 2,
+      z: (b.minZ + b.maxZ) / 2 + (p.axis === 'z' ? d : 0),
+    });
     if (p.wallBody) {
       const w = p.wall;
-      p.wallBody.position.set(
-        (w.minX + w.maxX) / 2 + (p.axis === 'x' ? d : 0),
-        (w.minY + w.maxY) / 2,
-        (w.minZ + w.maxZ) / 2 + (p.axis === 'z' ? d : 0));
-      p.wallBody.velocity.set(p.axis === 'x' ? p.vel : 0, 0, p.axis === 'z' ? p.vel : 0);
+      p.wallBody.rb.setNextKinematicTranslation({
+        x: (w.minX + w.maxX) / 2 + (p.axis === 'x' ? d : 0),
+        y: (w.minY + w.maxY) / 2,
+        z: (w.minZ + w.maxZ) / 2 + (p.axis === 'z' ? d : 0),
+      });
     }
   }
 
-  // ---- machines (forces/teleports applied to the physics bodies) ----
+  function syncSpinner(sp) {
+    // q(t) = q0 * Rot(axis, omega*t) - the extracted local spin axis, game-world conjugated
+    const q = qmul(sp.q0, axisAngleQuat(sp.axis, sp.omega * sp.t));
+    sp.body.rb.setNextKinematicRotation(q);
+  }
+
+
 
   function updateMachineTimers(world, dt) {
     for (const m of world.machines) {
@@ -1399,45 +861,59 @@ function makeEngine(CONFIG) {
   // max penetration of a coin's CYLINDER into any STATIC collider, measured by sampling
   // the cylinder surface (rims + face centers) against the exact shape geometry (oriented
   // box / real trimesh triangles via the same grids the position phase uses) - the same
-  // measurement the position phase enforces. Exported for tests.
-  function coinWallPen(world, c) {
+
+
+
+  // Penetration of a coin into other colliders, measured from RAPIER'S OWN CONTACT
+  // MANIFOLDS (contactDist < 0 = penetration) - not from any re-implemented geometric
+  // sampling. coinWallPen: any collider; coinMeshPen: trimesh colliders only (curved
+  // chutes, rods, housing). Exported for tests.
+  function coinContactPen(world, c, meshOnly) {
     let maxPen = 0, info = null;
-    const b = c.body;
-    const R = W.coinR, H = W.coinH;
-    const RENCL = Math.hypot(R, H / 2);
-    const px = b.position.x, py = b.position.y, pz = b.position.z;
-    for (const g of world._posGeoms) {
-      const ab = g.aabb;
-      if (px + RENCL < ab.lowerBound.x || px - RENCL > ab.upperBound.x ||
-          py + RENCL < ab.lowerBound.y || py - RENCL > ab.upperBound.y ||
-          pz + RENCL < ab.lowerBound.z || pz - RENCL > ab.upperBound.z) continue;
-      const pen = cylPenVsGeom(b, R, H, g, 16); // test measurement: fine sampling
-      if (pen > maxPen) { maxPen = pen; info = { pen }; }
-    }
+    const col = c.body.rb.collider(0);
+    const rw = world.phys.world;
+    rw.contactPairsWith(col, (other) => {
+      if (other === col) return;
+      if (meshOnly && other.shape.type !== RAPIER.ShapeType.TriMesh) return;
+      rw.contactPair(col, other, (manifold, flipped) => {
+        const n = manifold.numContacts();
+        for (let i = 0; i < n; i++) {
+          const pen = -manifold.contactDist(i);
+          if (pen > maxPen) { maxPen = pen; info = { pen }; }
+        }
+      });
+    });
     return { pen: maxPen, info };
   }
-
-  // penetration against TRIMESH colliders only (curved chutes, rods, housings) - lets tests
-  // require genuine mesh contact, not just proximity to a bounding box
-  function coinMeshPen(world, c) {
+  function coinWallPen(world, c) { return coinContactPen(world, c, false); }
+  function coinMeshPen(world, c) { const r = coinContactPen(world, c, true); return r.pen; }
+  // coin-coin penetration from Rapier's own cylinder-cylinder contact manifolds
+  function coinPairPen(world, a, b) {
     let maxPen = 0;
-    const b = c.body;
-    const R = W.coinR, H = W.coinH;
-    const RENCL = Math.hypot(R, H / 2);
-    const px = b.position.x, py = b.position.y, pz = b.position.z;
-    for (const g of world._posGeoms) {
-      if (!g.grids.some((gg) => gg.grid)) continue; // only mesh geoms
-      const ab = g.aabb;
-      if (px + RENCL < ab.lowerBound.x || px - RENCL > ab.upperBound.x ||
-          py + RENCL < ab.lowerBound.y || py - RENCL > ab.upperBound.y ||
-          pz + RENCL < ab.lowerBound.z || pz - RENCL > ab.upperBound.z) continue;
-      const pen = cylPenVsGeom(b, R, H, g, 16);
-      if (pen > maxPen) maxPen = pen;
+    const ca = a.body.rb.collider(0), cb = b.body.rb.collider(0);
+    world.phys.world.contactPair(ca, cb, (manifold) => {
+      for (let i = 0; i < manifold.numContacts(); i++) maxPen = Math.max(maxPen, -manifold.contactDist(i));
+    });
+    return maxPen;
+  }
+  // max coin-coin penetration across all coin pairs currently in contact (Rapier manifolds)
+  function maxCoinPairPen(world) {
+    let maxPen = 0;
+    for (const c of world.coins) {
+      const col = c.body.rb.collider(0);
+      world.phys.world.contactPairsWith(col, (other) => {
+        if (other === col) return;
+        const ob = other.parent(); // raw RigidBody; coins carry the isCoin expando
+        if (!ob || !ob.isCoin) return;
+        world.phys.world.contactPair(col, other, (manifold) => {
+          for (let i = 0; i < manifold.numContacts(); i++) maxPen = Math.max(maxPen, -manifold.contactDist(i));
+        });
+      });
     }
     return maxPen;
   }
 
-  // ---- main step ----
+
 
   function syncCoin(c) {
     const b = c.body;
@@ -1450,6 +926,8 @@ function makeEngine(CONFIG) {
     c.rz = Math.asin(Math.max(-1, Math.min(1, 2 * (qw * qz - qx * qy)))) + 0; // +0 normalizes -0
   }
 
+
+
   function step(world, dt) {
     const sub = W.substeps;
     for (let s = 0; s < sub; s++) {
@@ -1458,14 +936,8 @@ function makeEngine(CONFIG) {
       for (const t of world.tiers) updatePusher(t, h);
       for (const t of world.tiers) syncPusherBodies(t);
       for (const sp of world.spinners) {
-        // kinematic spin about the extracted local axis (game-world conjugated):
-        // q(t) = q0 * Rot(axisSpin, omega*t); angular velocity is constant in world space
         sp.t += h;
-        const q = new CANNON.Quaternion();
-        q.setFromAxisAngle(sp.axis, sp.omega * sp.t);
-        sp.body.quaternion.copy(sp.q0);
-        sp.body.quaternion.mult(q, sp.body.quaternion); // mult without target returns a new quat - pass target explicitly
-        sp.body.angularVelocity.copy(sp.wWorld);
+        syncSpinner(sp); // kinematic rotation target q0 * Rot(axis, omega*t) for this substep
       }
       updateMachineTimers(world, h);
       for (const m of world.machines) {
@@ -1490,8 +962,7 @@ function makeEngine(CONFIG) {
         const sp = Math.hypot(v.x, v.y, v.z);
         if (sp > W.maxSpeed) { const k = W.maxSpeed / sp; v.scale(k, v); }
       }
-      world.phys.step(h, h, 1);
-      positionSolveWorld(world, W); // position phase: project residual penetration out along the exact geometry
+      world.phys.step(h); // Rapier: integrate + solve all contacts (no custom position phase)
       // sync wrappers + classify
       for (const c of world.coins) {
         syncCoin(c);
@@ -1571,6 +1042,8 @@ function makeEngine(CONFIG) {
     }
   }
 
+
+
   function serialize(world) {
     return {
       time: world.time,
@@ -1586,6 +1059,7 @@ function makeEngine(CONFIG) {
     };
   }
 
+
   function restore(world, data) {
     for (const c of world.coins) world.phys.removeBody(c.body);
     world.time = data.time || 0;
@@ -1600,11 +1074,9 @@ function makeEngine(CONFIG) {
       const sp = world.spinners[i];
       if (sp && sd) {
         sp.t = sd.t || 0;
-        const q = new CANNON.Quaternion();
-        q.setFromAxisAngle(sp.axis, sp.omega * sp.t);
-        sp.body.quaternion.copy(sp.q0);
-        sp.body.quaternion.mult(q, sp.body.quaternion);
-        sp.body.angularVelocity.copy(sp.wWorld);
+        const q = qmul(sp.q0, axisAngleQuat(sp.axis, sp.omega * sp.t));
+        sp.body.rb.setRotation(q, true);
+        sp.body.rb.setNextKinematicRotation(q);
       }
     });
     (data.machines || []).forEach((md) => {
@@ -1613,9 +1085,10 @@ function makeEngine(CONFIG) {
     });
   }
 
+
   return {
     createWorld, dropCoin, addCoinRaw, step, serialize, restore, setCoin, setPusher,
-    pusherPlateRect, supportTierAt, supportTopAt, supportSurfaceAt, wallTopAt, yawDir, coinWallPen, coinMeshPen,
+    pusherPlateRect, supportTierAt, supportTopAt, supportSurfaceAt, wallTopAt, yawDir, coinWallPen, coinMeshPen, coinPairPen, maxCoinPairPen,
   };
 }
 

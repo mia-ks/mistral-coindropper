@@ -200,7 +200,7 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
 
   function coinMesh(def) {
     const g = new THREE.Group();
-    // rendered coin == physical cannon-es Cylinder(coinR, coinR, coinH): same R and H
+    // rendered coin == physical Rapier ColliderDesc.cylinder(coinH/2, coinR): same R and H, axis Y
     const rim = cyl(W.coinR, W.coinR, W.coinH, std(def.rim, { metalness: 0.3, roughness: 0.4, emissive: def.rim, emissiveIntensity: 0.25 }));
     g.add(rim);
     const faceMat = std(def.color, { metalness: 0.25, roughness: 0.35, emissive: def.color, emissiveIntensity: 0.3 });

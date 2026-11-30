@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 // CONFIG / LEVELS are global lexical bindings from the classic scripts above
 /* global CONFIG, LEVELS, makeEngine, makeGame, makeRenderer */
-const engine = makeEngine(CONFIG);
+const engine = await makeEngine(CONFIG); // Rapier WASM init happens inside
 const game = makeGame(CONFIG, LEVELS, engine);
 const renderer = makeRenderer(CONFIG, LEVELS, THREE);
 
@@ -17,6 +17,7 @@ view.setLevel(LEVELS[game.state.levelIndex], game.world);
 // debug/screenshot hook: ?level=N&t=SECONDS&dropEvery=TICKS fast-forwards the sim
 window.__game = game;
 window.__view = view;
+window.__engine = engine; // debug/screenshot hook: lets tests read Rapier contact manifolds in-page
 window.__demo = {
   setLevel(n) { game.loadLevel(n - 1); view.setLevel(LEVELS[game.state.levelIndex], game.world); refreshHud(); refreshUpgrades(); },
   simulate(seconds, dropEvery) {

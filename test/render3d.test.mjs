@@ -41,7 +41,7 @@ for (const lv of LEVELS) {
 }
 console.log('ok - rendered world bboxes of all mesh instances match extracted Unity AABBs (x10 + mirror) for all 19 levels');
 
-const engine = makeEngine(CONFIG);
+const engine = await makeEngine(CONFIG);
 const renderer = makeRenderer(CONFIG, LEVELS, THREE);
 const raster = makeRasterizer(THREE);
 

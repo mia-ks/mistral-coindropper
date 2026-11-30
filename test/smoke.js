@@ -3,8 +3,10 @@ const { CONFIG, LEVELS } = require('../js/config.js');
 const { makeEngine } = require('../js/engine.js');
 const { makeGame } = require('../js/game.js');
 
-const engine = makeEngine(CONFIG);
-const game = makeGame(CONFIG, LEVELS, engine);
+let engine, game;
+(async () => {
+  engine = await makeEngine(CONFIG);
+  game = makeGame(CONFIG, LEVELS, engine);
 // level 1: two tiers where the upper tier's open edge directly overhangs the lower tier,
 // and the lower tier's open edge overhangs the collector chute - the flow is pure geometry
 game.loadLevel(0);
@@ -22,3 +24,5 @@ console.log(`smoke ok: 60s sim from level 1, drops: ${drops}, reached level ${ga
 console.log(`  final world: collected=${w.stats.collected} lost=${w.stats.lost} breaches=${w.stats.breaches} exits=${JSON.stringify(w.stats.exits)}; max breaches across levels: ${maxBreaches}`);
 if (drops < 50 || bank < 1) { console.error('FAIL: drops or collection broken'); process.exit(1); }
 if (maxBreaches > 0) { console.error('FAIL: wall breaches observed'); process.exit(1); }
+
+})();
