@@ -141,16 +141,34 @@ class World:
                                     'PortalInteraction', 'MultiplyingGateInteraction', 'DollarGateInteraction',
                                     'SpikeInteraction', 'MovingPlatformInteraction')
 
+    def _has_interaction(self, go):
+        for c in self.comps(go):
+            if c.get('kind') == 'MB' and any(str(c.get('class', '')).endswith(x) for x in self.VARIANT_MACHINE_INTERACTIONS):
+                return True
+        return False
+
     def active_machine_ancestor(self, go):
-        # True if some ancestor GameObject carries an interaction MB and is itself active
-        # (its inactive variant children - gate rods etc. - are switched on at runtime)
+        # Runtime activation of prefab-inactive machine parts, faithful to Unity semantics
+        # (an inactive GameObject neither renders nor collides until a script activates it):
+        #  (a) if the nearest interaction-carrying ancestor is itself prefab-INACTIVE
+        #      (e.g. L10's spike-trap platform carrying SpikeInteraction), the whole machine
+        #      toggles on at runtime -> its entire subtree counts as active.
+        #  (b) if the nearest interaction-carrying ancestor is prefab-ACTIVE and has >= 2
+        #      own-inactive direct children, those children form a variant swap set (the
+        #      multiplying gate's "Gate v2" / "MultiplyGate v1" / Option screens, switched
+        #      at runtime) -> their subtrees count as active.
+        #  Any other prefab-inactive descendant stays INACTIVE (no render, no collider):
+        #  e.g. AirBlower>Base>SingleCurve.002 (4) - an extra fan-base wall that is inactive
+        #  in the prefab and is NOT part of a swap set (stage 7's detached U-wall).
         t = self.tf_of_go(go)
         while t is not None and t != ('aa', 0) and t != ('data', 0):
             g = self.L['go_of_tf'].get(t)
-            if g is not None and self.L['go_active'].get(g, 1):
-                for c in self.comps(g):
-                    if c.get('kind') == 'MB' and any(str(c.get('class', '')).endswith(x) for x in self.VARIANT_MACHINE_INTERACTIONS):
-                        return True
+            if g is not None and self._has_interaction(g):
+                if not self.eff_active(g):
+                    return True  # (a) runtime-toggled machine (effectively inactive interaction GO)
+                inactive_kids = [ch for ch in self.children(t)
+                                 if not self.L['go_active'].get(self.L['go_of_tf'].get(ch), 1)]
+                return len(inactive_kids) >= 2  # (b) variant swap set
             t = self.tf.get(t, {}).get('father')
         return False
 

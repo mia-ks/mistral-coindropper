@@ -288,36 +288,43 @@ console.log('ok - perimeter: continuous elevated coverage of the actual platform
 }
 
 // camera rig must match the extracted (handedness-converted) LevelCameraBounds for every
-// level, going through the SAME runtime path as the app (applyCamera with world -> marker fit)
+// level, going through the SAME runtime path as the app (applyCamera with world -> zoomIn fit)
 for (const lv of LEVELS) {
   const cam = new THREE.PerspectiveCamera(1, 9 / 16, 3, 900);
   const w = engine.createWorld(lv);
-  renderer.applyCamera(cam, lv, 9 / 16, w); // runtime path: extracted pose + marker-quad fit
+  renderer.applyCamera(cam, lv, 9 / 16, w); // runtime path: extracted pose + zoomIn-limited fit
   const gl = lv.cameraGL;
   assert.ok(gl, 'level ' + lv.index + ' cameraGL');
   assert.ok(Math.abs(cam.fov - gl.fov) < 1e-6, 'level ' + lv.index + ' fov');
   const wantQ = new THREE.Quaternion(gl.quat[0], gl.quat[1], gl.quat[2], gl.quat[3]);
   assert.ok(Math.abs(cam.quaternion.dot(wantQ)) > 1 - 1e-6, 'level ' + lv.index + ' cam quat (fit must not change orientation)');
-  // the fit only slides along the extracted view ray: cam.pos = target - fwd * d
-  const b = gl.bounds;
-  const target = new THREE.Vector3(
-    (b.topMarker[0] + b.bottomMarker[0] + b.leftMarker[0] + b.rightMarker[0]) / 4,
-    (b.topMarker[1] + b.bottomMarker[1] + b.leftMarker[1] + b.rightMarker[1]) / 4,
-    (b.topMarker[2] + b.bottomMarker[2] + b.leftMarker[2] + b.rightMarker[2]) / 4);
+  // machine points (tiers/machines/collector/spawn) - the things that must fill the frame
+  const pts = [];
+  const addB = (b) => { pts.push(b.min, b.max); };
+  for (const t of lv.tiers || []) { if (t.visual) addB(t.visual); if (t.floor) addB(t.floor); }
+  for (const m of lv.machines || []) if (m.box) addB(m.box);
+  if (lv.collector && lv.collector.box) addB(lv.collector.box);
+  if (lv.spawn && lv.spawn.point) pts.push(lv.spawn.point);
+  const target = pts.reduce((a, p) => a.add(new THREE.Vector3(...p)), new THREE.Vector3()).multiplyScalar(1 / pts.length);
   const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(wantQ);
   const got = cam.getWorldDirection(new THREE.Vector3());
   assert.ok(got.distanceTo(fwd) < 1e-4, 'level ' + lv.index + ' forward');
   const v = cam.position.clone().sub(target);
   assert.ok(v.length() > 1, 'level ' + lv.index + ' camera moved off target');
   v.normalize();
-  assert.ok(Math.abs(v.dot(fwd) + 1) < 1e-3, 'level ' + lv.index + ' camera sits on the extracted view ray');
-  // the marker quad must fit inside the frame at the fitted distance
-  for (const mk of ['topMarker', 'bottomMarker', 'leftMarker', 'rightMarker']) {
-    const p = new THREE.Vector3(...b[mk]).project(cam);
-    assert.ok(p.z > -1 && p.z < 1 && Math.abs(p.x) <= 1.0 && Math.abs(p.y) <= 1.0, 'level ' + lv.index + ' marker ' + mk + ' in frame');
+  const onRay = Math.abs(v.dot(fwd) + 1) < 1e-3;
+  const atZoomInPose = cam.position.distanceTo(new THREE.Vector3(...gl.pos)) < 1e-6;
+  assert.ok(onRay || atZoomInPose, 'level ' + lv.index + ' camera on the extracted view ray (or exactly at the extracted zoomIn pose)');
+  // never closer than the extracted zoomIn pose (the original's closest gameplay framing)
+  const dIn = new THREE.Vector3(...gl.pos).distanceTo(target);
+  assert.ok(cam.position.distanceTo(target) >= dIn * 0.999 - 1e-6, 'level ' + lv.index + ' camera not closer than zoomIn pose');
+  // the machine's top and sides must be inside the frame (bottom may crop behind the HUD)
+  for (const p of pts) {
+    const q = new THREE.Vector3(...p).project(cam);
+    assert.ok(q.z > -1 && q.z < 1 && Math.abs(q.x) <= 1.0 && q.y <= 1.0, 'level ' + lv.index + ' machine point in frame (top/sides)');
   }
 }
-console.log('ok - runtime camera path (pose + marker fit) matches extracted LevelCameraBounds for all 19 levels');
+console.log('ok - runtime camera path (extracted pose + zoomIn-limited fit) matches LevelCameraBounds for all 19 levels');
 
 // scene graph is built from the real exported meshes
 const level = LEVELS[11]; // level 12: 3 tiers

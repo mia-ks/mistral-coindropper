@@ -321,16 +321,23 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
     if (world) fitCameraToWorld(camera, world);
   }
 
-  // keep the extracted view direction/fov; move along the view ray so the whole
-  // tower fits the (portrait) frame with a margin (the original rig does the same
-  // via its zoomIn/zoomOut markers)
+  // Gameplay framing = the extracted zoomIn pose (LevelCameraBounds.zoomInMarker):
+  // in the original the machine fills almost the entire viewport (the collector shaft
+  // at the very bottom sits behind the HUD). Keep the extracted view direction/fov and
+  // the zoomIn position; slide back along the view ray ONLY as far as needed to keep the
+  // machine's TOP and SIDES inside the frame (bottom may crop behind the HUD, as in the
+  // original). Falls back to fitting the whole tower when no cameraGL/bounds exist.
   function fitCameraToWorld(camera, world) {
-    // frame the extracted LevelCameraBounds marker quad (top/bottom/left/right markers
-    // sit at the original's screen edges); fall back to the tier/collector extents
     const gl = world.level.cameraGL;
+    const lv = world.level;
     let pts = null;
-    if (gl && gl.bounds) {
-      pts = [gl.bounds.topMarker, gl.bounds.bottomMarker, gl.bounds.leftMarker, gl.bounds.rightMarker];
+    if (gl && gl.bounds && gl.pos) {
+      pts = [];
+      const addB = (b) => { pts.push(b.min, b.max); };
+      for (const t of lv.tiers || []) { if (t.visual) addB(t.visual); if (t.floor) addB(t.floor); }
+      for (const m of lv.machines || []) if (m.box) addB(m.box);
+      if (lv.collector && lv.collector.box) addB(lv.collector.box);
+      if (lv.spawn && lv.spawn.point) pts.push(lv.spawn.point);
     } else {
       pts = [];
       for (const t of world.tiers) {
@@ -342,25 +349,41 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
       if (world.spawn && world.spawn.pos) pts.push(world.spawn.pos);
       for (const m of world.machines) pts.push([m.x, m.y + 2, m.z]);
     }
-    const margin = (gl && gl.bounds) ? 0.985 : 0.88;
+    const zoomInPose = (gl && gl.bounds && gl.pos) ? new THREE.Vector3(...gl.pos) : null;
+    const margin = zoomInPose ? 0.98 : 0.88;
     const target = new THREE.Vector3();
     for (const p of pts) target.add(new THREE.Vector3(...p));
     target.multiplyScalar(1 / pts.length);
     const fwd = camera.getWorldDirection(new THREE.Vector3());
-    const dist0 = camera.position.distanceTo(target);
-    const fits = (d) => {
+    const fits = (d, topAndSidesOnly) => {
       camera.position.copy(target).addScaledVector(fwd, -d);
       camera.updateMatrixWorld(true);
       for (const p of pts) {
         const v = new THREE.Vector3(...p).project(camera);
-        if (Math.abs(v.x) > margin || Math.abs(v.y) > margin) return false;
+        if (v.z < -1 || v.z > 1) return false;
+        if (Math.abs(v.x) > margin) return false;
+        if (topAndSidesOnly ? v.y > margin : Math.abs(v.y) > margin) return false;
       }
       return true;
     };
-    let lo = dist0 * 0.4, hi = Math.min(dist0 * 200, 7000);
-    if (fits(lo)) { /* close enough */ }
-    else if (!fits(hi)) { lo = hi; }
-    else { for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (fits(mid)) hi = mid; else lo = mid; } lo = hi; }
+    if (zoomInPose) {
+      const dIn = zoomInPose.distanceTo(target);
+      if (fits(dIn, true)) {
+        camera.position.copy(zoomInPose); // exact extracted zoomIn pose, machine fills the viewport
+        camera.updateMatrixWorld(true);
+        return;
+      }
+      let lo = dIn, hi = Math.min(dIn * 200, 7000);
+      if (!fits(hi, true)) { lo = hi; }
+      else { for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (fits(mid, true)) hi = mid; else lo = mid; } lo = hi; }
+      camera.position.copy(target).addScaledVector(fwd, -lo);
+      camera.updateMatrixWorld(true);
+      return;
+    }
+    let lo = camera.position.distanceTo(target) * 0.4, hi = Math.min(camera.position.distanceTo(target) * 200, 7000);
+    if (fits(lo, false)) { /* close enough */ }
+    else if (!fits(hi, false)) { lo = hi; }
+    else { for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (fits(mid, false)) hi = mid; else lo = mid; } lo = hi; }
     camera.position.copy(target).addScaledVector(fwd, -lo);
     camera.updateMatrixWorld(true);
   }
