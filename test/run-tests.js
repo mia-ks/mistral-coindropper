@@ -1016,17 +1016,25 @@ test('tesla coil hops coins ~maxHopDistance (level 12: 10 units), on its interva
   assert.ok(world.coins.includes(c), 'coin settled on the chute inside the coil zone (not fallen off)');
   assert.ok(m.box ? (c.y >= m.box.min[1] - 1 && c.y <= m.box.max[1] + 1) : Math.abs(c.y - m.y) <= 4,
     'coin rests inside the coil trigger band, y=' + c.y.toFixed(2) + ' band=[' + (m.box ? m.box.min[1].toFixed(2) + ',' + m.box.max[1].toFixed(2) : 'n/a') + ']');
-  const dir = engine.yawDir(m.yaw);
-  const vh = Math.sqrt(m.params.maxHopDistance * CONFIG.world.gravity); // impulse that yields range = maxHopDistance
-  let maxV = 0;
-  // measure at substep granularity: the hop impulse (vh) is applied instantly and friction
-  // with the chute eats part of it within a few substeps, so sample finely
+  // round 20: the shockwave is RADIAL from the extracted pulseOrigin (not along yawDir)
+  const po = m.params.pulseOrigin || [m.x, m.z];
+  let dx = zx - po[0], dz = zz - po[2];
+  const dl = Math.hypot(dx, dz) || 1;
+  const dir = [dx / dl, dz / dl];
+  const hop = m.params.maxHopDistance; // one hop moves the coin <= maxHopDistance (world units)
+  const vh = Math.min(hop / (m.params.hopDelay || 0.08), CONFIG.world.maxSpeed) * 0.25 * (m.params.shockwaveMultiplier || 1);
+  let maxV = 0, maxVy = -1e9, startX = c.x, startZ = c.z, moved = 0;
   for (let i = 0; i < 60 * 4 * 4 && world.coins.includes(c); i++) {
     m.zone = zone;
     engine.step(world, 1 / 240);
+    if (!world.coins.includes(c)) break; // collected/removed during this step: body is gone
     maxV = Math.max(maxV, c.vx * dir[0] + c.vz * dir[1]);
+    maxVy = Math.max(maxVy, c.body.velocity.y);
+    moved = Math.max(moved, Math.hypot(c.x - startX, c.z - startZ));
   }
-  assert.ok(maxV > 0.5 * vh && maxV < 1.5 * vh, 'hop impulse ~sqrt(hop*g)=' + vh.toFixed(1) + ', got maxV=' + maxV.toFixed(1));
+  assert.ok(maxV > 0.3 * vh && maxV < 3 * vh, 'hop impulse radial from pulseOrigin ~' + vh.toFixed(1) + ', got maxV=' + maxV.toFixed(1));
+  assert.ok(maxVy > 0.5, 'hop lifts the coin (liftRatio), got maxVy=' + maxVy.toFixed(1));
+  assert.ok(moved > 0.3 * hop, 'coin actually displaced radially ~maxHopDistance=' + hop + ', moved=' + moved.toFixed(1));
 });
 
 test('portal pulls for pullDuration then teleports to the Out Portal exit', () => {
@@ -1152,7 +1160,7 @@ test('offline earnings are exactly 0 when income rate is 0', () => {
   engine = await makeEngine(CONFIG);
   for (const [name, fn] of _tests) {
     try { fn(); passed++; console.log('ok -', name); }
-    catch (e) { console.error('FAIL -', name, '\n', e.message); process.exitCode = 1; }
+    catch (e) { console.error('FAIL -', name, '\n', e.message, '\n', (e.stack||'').split('\n').slice(1,4).join('\n')); process.exitCode = 1; }
   }
   console.log(`\n${passed} tests passed`);
 })();

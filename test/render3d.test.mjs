@@ -103,14 +103,15 @@ for (const lv of LEVELS) {
     // so they do not block delivery. Coverage is still asserted on every other edge.
     const deliverySides = new Set();
     for (const m of lv.machines || []) {
-      if (m.type !== 'ConveyorBelt' && m.type !== 'Portal') continue;
+      if (m.type !== 'ConveyorBelt' && m.type !== 'Portal' && m.type !== 'Fan') continue;
       if (!m.box) continue;
       if (m.box.max[1] <= f.min[1] + 0.1) continue;
+      const fanOutside = m.type === 'Fan'; // a fan only delivers across an edge its zone abuts from OUTSIDE (L14), not one it spans (L6)
       for (const side of ['minX', 'maxX', 'minZ', 'maxZ']) {
         const [along, plane, lo, hi] = edgeOf[side];
         let g, span;
-        if (side === 'minX' || side === 'maxX') { g = side === 'minX' ? Math.max(0, m.box.min[0] - plane) : Math.max(0, plane - m.box.max[0]); if (m.box.min[0] <= plane && m.box.max[0] >= plane) g = 0; span = Math.min(hi, m.box.max[2]) - Math.max(lo, m.box.min[2]); }
-        else { g = side === 'minZ' ? Math.max(0, m.box.min[2] - plane) : Math.max(0, plane - m.box.max[2]); if (m.box.min[2] <= plane && m.box.max[2] >= plane) g = 0; span = Math.min(hi, m.box.max[0]) - Math.max(lo, m.box.min[0]); }
+        if (side === 'minX' || side === 'maxX') { g = side === 'minX' ? Math.max(0, m.box.min[0] - plane) : Math.max(0, plane - m.box.max[0]); if (m.box.min[0] <= plane && m.box.max[0] >= plane) g = 0; span = Math.min(hi, m.box.max[2]) - Math.max(lo, m.box.min[2]); if (fanOutside && !(m.box.max[0] <= plane + 0.6 || m.box.min[0] >= plane - 0.6)) g = 1e9; }
+        else { g = side === 'minZ' ? Math.max(0, m.box.min[2] - plane) : Math.max(0, plane - m.box.max[2]); if (m.box.min[2] <= plane && m.box.max[2] >= plane) g = 0; span = Math.min(hi, m.box.max[0]) - Math.max(lo, m.box.min[0]); if (fanOutside && !(m.box.max[2] <= plane + 0.6 || m.box.min[2] >= plane - 0.6)) g = 1e9; }
         if (g <= 0.6 && span > 0) deliverySides.add(side);
       }
     }

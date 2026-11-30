@@ -6823,6 +6823,22 @@
      ]
     },
     {
+     "go": "4SidesCurved_Cube 1",
+     "col": "BoxCollider",
+     "goPid": 2952731897378887560,
+     "active": true,
+     "min": [
+      -2.6259,
+      -19.1602,
+      -2.9391
+     ],
+     "max": [
+      2.3741,
+      5.9308,
+      2.0609
+     ]
+    },
+    {
      "go": "spikes platform",
      "col": "BoxCollider",
      "goPid": -5115837055525988472,
@@ -9311,6 +9327,22 @@
       7.2891,
       -0.3982,
       -2.6503
+     ]
+    },
+    {
+     "go": "4SidesCurved_Cube 1",
+     "col": "BoxCollider",
+     "goPid": -3244890300100598636,
+     "active": true,
+     "min": [
+      -2.7126,
+      10.8025,
+      2.2787
+     ],
+     "max": [
+      2.2874,
+      15.8025,
+      7.2787
      ]
     },
     {
@@ -12069,6 +12101,38 @@
      ]
     },
     {
+     "go": "SingleCurve.002 (1)",
+     "col": "BoxCollider",
+     "goPid": -1490659018415356803,
+     "active": true,
+     "min": [
+      -2.51,
+      -10.18,
+      -2.714
+     ],
+     "max": [
+      2.49,
+      7.6657,
+      -2.414
+     ]
+    },
+    {
+     "go": "SideWallCurve (1)",
+     "col": "BoxCollider",
+     "goPid": 6926097586012931197,
+     "active": true,
+     "min": [
+      -2.504,
+      -6.1379,
+      -7.4119
+     ],
+     "max": [
+      2.496,
+      -1.1379,
+      -6.8601
+     ]
+    },
+    {
      "go": "SingleCurve.002",
      "col": "MeshCollider",
      "goPid": -435119060189657987,
@@ -12082,6 +12146,22 @@
       2.5,
       -5.93,
       -2.414
+     ]
+    },
+    {
+     "go": "SideWallCurve",
+     "col": "BoxCollider",
+     "goPid": 205297475650700413,
+     "active": true,
+     "min": [
+      -2.5041,
+      -6.1379,
+      -2.9679
+     ],
+     "max": [
+      2.4959,
+      -1.1379,
+      -2.4161
      ]
     },
     {
@@ -12213,6 +12293,22 @@
      ]
     },
     {
+     "go": "SideWallCurve",
+     "col": "BoxCollider",
+     "goPid": -6090093520418585475,
+     "active": true,
+     "min": [
+      -3.0539,
+      10.65,
+      2.7075
+     ],
+     "max": [
+      -2.5021,
+      15.65,
+      7.7075
+     ]
+    },
+    {
      "go": "SingleCurve.002",
      "col": "MeshCollider",
      "goPid": -7499170568598207363,
@@ -12226,6 +12322,38 @@
       -2.5,
       10.8579,
       7.7034
+     ]
+    },
+    {
+     "go": "SingleCurve.002 (2)",
+     "col": "BoxCollider",
+     "goPid": 7700322938723026045,
+     "active": true,
+     "min": [
+      -7.5,
+      6.6079,
+      2.7134
+     ],
+     "max": [
+      -7.2,
+      18.3364,
+      7.7134
+     ]
+    },
+    {
+     "go": "SideWallCurve (1)",
+     "col": "BoxCollider",
+     "goPid": 6411681524532823165,
+     "active": true,
+     "min": [
+      -7.4979,
+      10.65,
+      2.7075
+     ],
+     "max": [
+      -6.9461,
+      15.65,
+      7.7075
      ]
     },
     {
@@ -13003,7 +13131,12 @@
       "maxChainLinks": 6,
       "maxHopDistance": 1.0,
       "hopDelay": 0.08,
-      "pulseDuration": 0.15
+      "pulseDuration": 0.15,
+      "pulseOrigin": [
+       -1.302,
+       -4.751,
+       -4.946
+      ]
      },
      "box": {
       "min": [
@@ -13074,7 +13207,12 @@
       "maxChainLinks": 6,
       "maxHopDistance": 1.0,
       "hopDelay": 0.08,
-      "pulseDuration": 0.15
+      "pulseDuration": 0.15,
+      "pulseOrigin": [
+       -5.032,
+       12.047,
+       6.505
+      ]
      },
      "box": {
       "min": [
@@ -13666,6 +13804,22 @@
       -3.2451,
       21.226,
       -5.5802
+     ]
+    },
+    {
+     "go": "4SidesCurved_Cube 1",
+     "col": "BoxCollider",
+     "goPid": -346361799725886526,
+     "active": true,
+     "min": [
+      -7.4459,
+      19.7614,
+      -9.5803
+     ],
+     "max": [
+      -3.2501,
+      20.6344,
+      -5.5738
      ]
     },
     {
@@ -14374,6 +14528,54 @@
       2.5,
       6.9676,
       -8.1282
+     ]
+    },
+    {
+     "go": "SideWallCurve",
+     "col": "BoxCollider",
+     "goPid": 8784742513549911449,
+     "active": true,
+     "min": [
+      -3.0539,
+      12.31,
+      -8.1241
+     ],
+     "max": [
+      -2.5021,
+      17.31,
+      -3.1241
+     ]
+    },
+    {
+     "go": "SideWallCurve (1)",
+     "col": "BoxCollider",
+     "goPid": -6412316593044970087,
+     "active": true,
+     "min": [
+      -7.4979,
+      12.31,
+      -8.1241
+     ],
+     "max": [
+      -6.9461,
+      17.31,
+      -3.1241
+     ]
+    },
+    {
+     "go": "SingleCurve.002 (2)",
+     "col": "BoxCollider",
+     "goPid": -1027817541492791911,
+     "active": true,
+     "min": [
+      -7.5,
+      8.2679,
+      -8.1182
+     ],
+     "max": [
+      -7.2,
+      19.9964,
+      -3.1182
      ]
     },
     {
@@ -15323,40 +15525,6 @@
      },
      "walls": [
       {
-       "go": "SideWallCurve (1)",
-       "col": "BoxCollider",
-       "goPid": 4291249471184905625,
-       "active": false,
-       "min": [
-        -7.2659,
-        4.33,
-        -8.126
-       ],
-       "max": [
-        2.496,
-        19.5407,
-        -7.5743
-       ],
-       "runtimeWall": true
-      },
-      {
-       "go": "SingleCurve.002 (2)",
-       "col": "BoxCollider",
-       "goPid": 4168972196620543385,
-       "active": false,
-       "min": [
-        -2.51,
-        0.2879,
-        -8.1382
-       ],
-       "max": [
-        2.49,
-        15.238,
-        -7.8382
-       ],
-       "runtimeWall": true
-      },
-      {
        "go": "SingleCurve.002 (1)",
        "col": "MeshCollider",
        "goPid": 8744292716111799705,
@@ -15596,7 +15764,12 @@
       "maxChainLinks": 6,
       "maxHopDistance": 1.0,
       "hopDelay": 0.08,
-      "pulseDuration": 0.15
+      "pulseDuration": 0.15,
+      "pulseOrigin": [
+       -5.16,
+       13.63,
+       -4.624
+      ]
      },
      "box": {
       "min": [
@@ -16627,6 +16800,22 @@
      ]
     },
     {
+     "go": "SingleCurve.002 (1)",
+     "col": "BoxCollider",
+     "goPid": 294389652908873921,
+     "active": true,
+     "min": [
+      2.764,
+      -2.6021,
+      -0.2143
+     ],
+     "max": [
+      7.764,
+      15.2436,
+      0.0857
+     ]
+    },
+    {
      "go": "SingleCurve.002",
      "col": "MeshCollider",
      "goPid": 5153858412404152513,
@@ -16656,6 +16845,38 @@
       7.764,
       9.1264,
       -4.6143
+     ]
+    },
+    {
+     "go": "SideWallCurve (1)",
+     "col": "BoxCollider",
+     "goPid": 6677827110828579009,
+     "active": true,
+     "min": [
+      2.7699,
+      1.44,
+      -4.9122
+     ],
+     "max": [
+      7.7699,
+      6.44,
+      -4.3604
+     ]
+    },
+    {
+     "go": "SideWallCurve",
+     "col": "BoxCollider",
+     "goPid": 72060318604925121,
+     "active": true,
+     "min": [
+      2.7699,
+      1.44,
+      -0.4682
+     ],
+     "max": [
+      7.7699,
+      6.44,
+      0.0836
      ]
     },
     {
@@ -16923,23 +17144,6 @@
      },
      "walls": [
       {
-       "go": "SideWallCurve",
-       "col": "BoxCollider",
-       "goPid": -8968856695100401471,
-       "active": false,
-       "min": [
-        2.7953,
-        -1.46,
-        -5.4919
-       ],
-       "max": [
-        7.7953,
-        8.7876,
-        -4.9402
-       ],
-       "runtimeWall": true
-      },
-      {
        "go": "SingleCurve.002 (2)",
        "col": "BoxCollider",
        "goPid": -6804039853826565951,
@@ -16954,40 +17158,6 @@
         7.1216,
         -9.6481
        ]
-      },
-      {
-       "go": "SingleCurve.002 (1)",
-       "col": "BoxCollider",
-       "goPid": 4494456826075551937,
-       "active": false,
-       "min": [
-        2.7893,
-        -5.5021,
-        -5.2381
-       ],
-       "max": [
-        7.7893,
-        7.4395,
-        -4.9381
-       ],
-       "runtimeWall": true
-      },
-      {
-       "go": "SideWallCurve (1)",
-       "col": "BoxCollider",
-       "goPid": -3697587637966726975,
-       "active": false,
-       "min": [
-        2.7953,
-        -1.46,
-        -9.9359
-       ],
-       "max": [
-        7.7953,
-        8.7225,
-        -9.3842
-       ],
-       "runtimeWall": true
       }
      ],
      "visual": {
@@ -17514,7 +17684,12 @@
       "maxChainLinks": 6,
       "maxHopDistance": 1.0,
       "hopDelay": 0.08,
-      "pulseDuration": 0.15
+      "pulseDuration": 0.15,
+      "pulseOrigin": [
+       4.273,
+       2.76,
+       -2.184
+      ]
      },
      "box": {
       "min": [
@@ -18274,6 +18449,54 @@
      ]
     },
     {
+     "go": "SideWallCurve (1)",
+     "col": "BoxCollider",
+     "goPid": 3956214748183852657,
+     "active": true,
+     "min": [
+      -7.0031,
+      20.28,
+      -3.2873
+     ],
+     "max": [
+      -6.4514,
+      25.28,
+      1.7127
+     ]
+    },
+    {
+     "go": "SideWallCurve",
+     "col": "BoxCollider",
+     "goPid": -1654682708590397839,
+     "active": true,
+     "min": [
+      -2.5591,
+      20.28,
+      -3.2873
+     ],
+     "max": [
+      -2.0074,
+      25.28,
+      1.7127
+     ]
+    },
+    {
+     "go": "SingleCurve.002 (2)",
+     "col": "BoxCollider",
+     "goPid": 4899860561148638833,
+     "active": true,
+     "min": [
+      -7.0053,
+      16.2379,
+      -3.2814
+     ],
+     "max": [
+      -6.7053,
+      27.9664,
+      1.7186
+     ]
+    },
+    {
      "go": "SingleCurve.002",
      "col": "MeshCollider",
      "goPid": 1492961572808226417,
@@ -18351,6 +18574,22 @@
       -1.78,
       21.3439,
       6.4443
+     ]
+    },
+    {
+     "go": "4SidesCurved_Cube 1",
+     "col": "BoxCollider",
+     "goPid": 3151295656125658737,
+     "active": true,
+     "min": [
+      5.9235,
+      11.2356,
+      -1.2335
+     ],
+     "max": [
+      10.9235,
+      16.2356,
+      3.7665
      ]
     },
     {
@@ -18546,6 +18785,22 @@
      ]
     },
     {
+     "go": "SingleCurve.002 (1)",
+     "col": "BoxCollider",
+     "goPid": 1124132667641820785,
+     "active": true,
+     "min": [
+      -7.0407,
+      8.9179,
+      -8.58
+     ],
+     "max": [
+      -2.0407,
+      26.7636,
+      -8.28
+     ]
+    },
+    {
      "go": "SingleCurve.002",
      "col": "MeshCollider",
      "goPid": -3822103111083755919,
@@ -18559,6 +18814,38 @@
       -2.0307,
       13.1679,
       -8.28
+     ]
+    },
+    {
+     "go": "SideWallCurve (1)",
+     "col": "BoxCollider",
+     "goPid": -8081469787076823439,
+     "active": true,
+     "min": [
+      -7.0347,
+      12.96,
+      -13.2779
+     ],
+     "max": [
+      -2.0347,
+      17.96,
+      -12.7261
+     ]
+    },
+    {
+     "go": "SideWallCurve",
+     "col": "BoxCollider",
+     "goPid": 5840097622525277809,
+     "active": true,
+     "min": [
+      -7.0347,
+      12.96,
+      -8.8339
+     ],
+     "max": [
+      -2.0347,
+      17.96,
+      -8.2821
      ]
     },
     {
@@ -19118,7 +19405,12 @@
       "maxChainLinks": 6,
       "maxHopDistance": 1.0,
       "hopDelay": 0.08,
-      "pulseDuration": 0.15
+      "pulseDuration": 0.15,
+      "pulseOrigin": [
+       -4.507,
+       21.6,
+       0.213
+      ]
      },
      "box": {
       "min": [
@@ -19214,7 +19506,12 @@
       "maxChainLinks": 6,
       "maxHopDistance": 1.0,
       "hopDelay": 0.08,
-      "pulseDuration": 0.15
+      "pulseDuration": 0.15,
+      "pulseOrigin": [
+       -5.535,
+       14.28,
+       -10.782
+      ]
      },
      "box": {
       "min": [
@@ -20243,6 +20540,38 @@
       7.1513,
       -3.8694,
       -2.97
+     ]
+    },
+    {
+     "go": "Coveyor_Belt_Sides",
+     "col": "BoxCollider",
+     "goPid": 3523487384726695218,
+     "active": true,
+     "min": [
+      2.0257,
+      9.7965,
+      2.364
+     ],
+     "max": [
+      7.1974,
+      10.686,
+      2.5222
+     ]
+    },
+    {
+     "go": "Coveyor_Belt_Sides",
+     "col": "BoxCollider",
+     "goPid": 3523487384726695218,
+     "active": true,
+     "min": [
+      2.0257,
+      9.7965,
+      6.8616
+     ],
+     "max": [
+      7.1974,
+      10.686,
+      7.0198
      ]
     },
     {
@@ -22032,6 +22361,38 @@
       -3.0421,
       22.896,
       7.1974
+     ]
+    },
+    {
+     "go": "Coveyor_Belt_Sides",
+     "col": "BoxCollider",
+     "goPid": -3263796895014065468,
+     "active": true,
+     "min": [
+      2.3114,
+      5.6749,
+      -2.965
+     ],
+     "max": [
+      2.4696,
+      6.5644,
+      2.2068
+     ]
+    },
+    {
+     "go": "Coveyor_Belt_Sides",
+     "col": "BoxCollider",
+     "goPid": -3263796895014065468,
+     "active": true,
+     "min": [
+      6.8091,
+      5.6749,
+      -2.965
+     ],
+     "max": [
+      6.9673,
+      6.5644,
+      2.2068
      ]
     },
     {
@@ -23864,6 +24225,22 @@
      ]
     },
     {
+     "go": "SingleCurve.002 (1)",
+     "col": "BoxCollider",
+     "goPid": 8495624766554300512,
+     "active": true,
+     "min": [
+      -7.5307,
+      12.4539,
+      -3.24
+     ],
+     "max": [
+      -2.5307,
+      30.2995,
+      -2.94
+     ]
+    },
+    {
      "go": "SingleCurve.002",
      "col": "MeshCollider",
      "goPid": 2728062608250101856,
@@ -23877,6 +24254,38 @@
       -2.5207,
       16.7039,
       -2.94
+     ]
+    },
+    {
+     "go": "SideWallCurve",
+     "col": "BoxCollider",
+     "goPid": 8508449637738340448,
+     "active": true,
+     "min": [
+      -7.5247,
+      16.4959,
+      -3.4939
+     ],
+     "max": [
+      -2.5247,
+      21.4959,
+      -2.9421
+     ]
+    },
+    {
+     "go": "SideWallCurve (1)",
+     "col": "BoxCollider",
+     "goPid": 475667996197970016,
+     "active": true,
+     "min": [
+      -7.5247,
+      16.4959,
+      -7.9379
+     ],
+     "max": [
+      -2.5247,
+      21.4959,
+      -7.3861
      ]
     },
     {
@@ -24040,6 +24449,22 @@
      ]
     },
     {
+     "go": "SideWallCurve",
+     "col": "BoxCollider",
+     "goPid": -7732315614585102240,
+     "active": true,
+     "min": [
+      6.8261,
+      -0.8937,
+      -10.5885
+     ],
+     "max": [
+      7.3779,
+      4.1063,
+      -5.5885
+     ]
+    },
+    {
      "go": "SingleCurve.002",
      "col": "MeshCollider",
      "goPid": -8302024686532173728,
@@ -24053,6 +24478,38 @@
       7.38,
       -0.6858,
       -5.5925
+     ]
+    },
+    {
+     "go": "SideWallCurve (1)",
+     "col": "BoxCollider",
+     "goPid": 985546834940059744,
+     "active": true,
+     "min": [
+      2.3821,
+      -0.8937,
+      -10.5885
+     ],
+     "max": [
+      2.9339,
+      4.1063,
+      -5.5885
+     ]
+    },
+    {
+     "go": "SingleCurve.002 (2)",
+     "col": "BoxCollider",
+     "goPid": 338193422323015776,
+     "active": true,
+     "min": [
+      2.38,
+      -4.9358,
+      -10.5825
+     ],
+     "max": [
+      2.68,
+      6.7927,
+      -5.5825
      ]
     },
     {
@@ -24440,6 +24897,38 @@
      ]
     },
     {
+     "go": "SideWallCurve (1)",
+     "col": "BoxCollider",
+     "goPid": -4818868238202380192,
+     "active": true,
+     "min": [
+      7.337,
+      5.3469,
+      2.0805
+     ],
+     "max": [
+      7.8887,
+      10.3469,
+      7.0805
+     ]
+    },
+    {
+     "go": "SingleCurve.002 (2)",
+     "col": "BoxCollider",
+     "goPid": 4270442917796831328,
+     "active": true,
+     "min": [
+      7.3348,
+      1.3049,
+      2.0865
+     ],
+     "max": [
+      7.6348,
+      13.0333,
+      7.0865
+     ]
+    },
+    {
      "go": "SingleCurve.002 (1)",
      "col": "BoxCollider",
      "goPid": -7698555819357446048,
@@ -24453,6 +24942,22 @@
       12.3348,
       19.1505,
       7.0865
+     ]
+    },
+    {
+     "go": "SideWallCurve",
+     "col": "BoxCollider",
+     "goPid": 5250303141536260192,
+     "active": true,
+     "min": [
+      11.781,
+      5.3469,
+      2.0805
+     ],
+     "max": [
+      12.3327,
+      10.3469,
+      7.0805
      ]
     },
     {
@@ -25170,7 +25675,12 @@
       "maxChainLinks": 6,
       "maxHopDistance": 1.0,
       "hopDelay": 0.08,
-      "pulseDuration": 0.15
+      "pulseDuration": 0.15,
+      "pulseOrigin": [
+       -6.025,
+       17.816,
+       -5.442
+      ]
      },
      "box": {
       "min": [
@@ -25276,7 +25786,12 @@
       "maxChainLinks": 6,
       "maxHopDistance": 1.0,
       "hopDelay": 0.08,
-      "pulseDuration": 0.15
+      "pulseDuration": 0.15,
+      "pulseOrigin": [
+       4.878,
+       0.426,
+       -7.088
+      ]
      },
      "box": {
       "min": [
@@ -25379,7 +25894,12 @@
       "maxChainLinks": 6,
       "maxHopDistance": 1.0,
       "hopDelay": 0.08,
-      "pulseDuration": 0.15
+      "pulseDuration": 0.15,
+      "pulseOrigin": [
+       9.833,
+       6.667,
+       5.581
+      ]
      },
      "box": {
       "min": [

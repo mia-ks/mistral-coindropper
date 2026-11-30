@@ -335,6 +335,12 @@ for root in roots:
                 p = wpos(t)
                 f = U.resolve_pptr(L, W, U.clean(c['fields']))
                 f = {k: v for k, v in f.items() if not isinstance(v, (dict, list)) or k in ('rotationEuler',)}
+                # round 20: the TeslaCoil shockwave is radial from pulseOrigin (not along
+                # the node yaw) - export its world position (game coords; gen_js2 mirrors x)
+                if c['class'].endswith('TeslaCoilInteraction'):
+                    po = U.resolve_pptr(L, W, U.clean(c['fields']).get('pulseOrigin'))
+                    if po and po.get('pos'):
+                        f['pulseOrigin'] = r3(po['pos'])
                 box = next((c2 for c2 in W.comps(go) if c2['kind'] == 'COL' and c2['type'] == 'BoxCollider'), None)
                 bb = col_world_aabb(go, box) if box else None
                 # round 18: machines whose interaction zone is not a BoxCollider (e.g.
@@ -382,8 +388,14 @@ for root in roots:
     # machine zone and needs its retaining wall).
     deliver_zones = []
     for m in machines:
+        # round 20: fans also deliver across tier edges (L14: AirBlower (2)'s platform
+        # abuts Pusher (3)'s minZ edge from outside; coins fall/blow across onto the
+        # pusher). Fans that SPAN an edge plane (fan hovering over the tier, e.g. L6)
+        # do not deliver across it - marked by fan_outside flag.
         if m['type'] in ('ConveyorBelt', 'Portal') and m.get('box'):
-            deliver_zones.append(m['box'])
+            deliver_zones.append((m['box'], False))
+        elif m['type'] == 'Fan' and m.get('box'):
+            deliver_zones.append((m['box'], True))
     for t in tiers:
         if not t['floor']: continue
         f = t['floor']
@@ -403,14 +415,16 @@ for root in roots:
                     p = planes[side]
                     along = 'z' if side in ('minX', 'maxX') else 'x'
                     w0, w1 = (w['min'][2], w['max'][2]) if along == 'z' else (w['min'][0], w['max'][0])
-                    for b in deliver_zones:
+                    for b, fan_outside in deliver_zones:
                         if b['max'][1] <= ftop + 0.1: continue  # machine at/below floor: not delivering across
                         if side in ('minX', 'maxX'):
                             gap = max(b['min'][0] - p, p - b['max'][0], 0) if (b['min'][0] > p or b['max'][0] < p) else 0
                             span = min(w1, b['max'][2]) - max(w0, b['min'][2])
+                            if fan_outside and not (b['max'][0] <= p + 0.6 or b['min'][0] >= p - 0.6): gap = 1e9  # fan spans/overlaps the edge: not a delivery edge
                         else:
                             gap = max(b['min'][2] - p, p - b['max'][2], 0) if (b['min'][2] > p or b['max'][2] < p) else 0
                             span = min(w1, b['max'][0]) - max(w0, b['min'][0])
+                            if fan_outside and not (b['max'][2] <= p + 0.6 or b['min'][2] >= p - 0.6): gap = 1e9
                         if gap <= 0.6 and span > 0:
                             drop = True
                             break

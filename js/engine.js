@@ -993,16 +993,27 @@ async function makeEngine(CONFIG) {
       for (const m of world.machines) {
         if (m.type === 'TeslaCoil' && m.firing) {
           m.firing = false;
-          const p = m.params, dir = yawDir(m.yaw);
+          const p = m.params;
+          // round 20: the shockwave is RADIAL from the extracted pulseOrigin (a point next
+          // to the coil), not along the node yaw - e.g. L14's coil sits at the +z edge of
+          // its platform, so coins are hopped toward -z onto the fan platform
+          const po = p.pulseOrigin || [m.x, m.z];
+          const dir0 = yawDir(m.yaw);
           for (const c of world.coins) {
             if (!inRect(c.x, c.z, m.zone.minX, m.zone.maxX, m.zone.minZ, m.zone.maxZ)) continue;
             // height-limited to the coil's own collider band (its trigger box y-range +
             // margin), so e.g. the L12 dispenser-platform coins above the chute are not hopped
-            if (m.box) { if (c.y < m.box.min[1] - 1 || c.y > m.box.max[1] + 1) continue; }
+            if (m.box) { if (c.y < m.box.min[1] - 1 || c.y > m.box.max[1] + 4) continue; } // round 20: pile can grow above the coil box; still hop it
             else if (Math.abs(c.y - m.y) > 4) continue;
-            const hop = p.maxHopDistance;
-            const vh = Math.sqrt(hop * W.gravity);
-            const vy = Math.sqrt(2 * W.gravity * hop * (p.liftRatio || 0.15));
+            let dx = c.x - po[0], dz = c.z - po[2];
+            const dl = Math.hypot(dx, dz);
+            let dir;
+            if (dl > 1e-3) { dir = [dx / dl, dz / dl]; }
+            else dir = dir0;
+            const hop = p.maxHopDistance; // one hop moves the coin <= maxHopDistance (world units)
+            // gentle hop: velocity that covers maxHopDistance in ~hopDelay, not a ballistic fling
+            const vh = Math.min(hop / (p.hopDelay || 0.08), W.maxSpeed) * 0.25 * (p.shockwaveMultiplier || 1);
+            const vy = Math.sqrt(2 * W.gravity * hop * (p.liftRatio || 0.15)) * 0.5;
             c.body.velocity.set(dir[0] * vh, Math.max(c.body.velocity.y, vy), dir[1] * vh);
           }
         } else applyMachine(world, m, h);

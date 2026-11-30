@@ -158,6 +158,8 @@ for nm, s in d['levels'].items():
         if mm.get('exit'):
             mm['exit']['pos'] = negx(mm['exit']['pos'])
             mm['exit']['yaw'] = -mm['exit'].get('yaw', 0)
+        if mm.get('params') and mm['params'].get('pulseOrigin'):
+            mm['params']['pulseOrigin'] = negx(mm['params']['pulseOrigin'])
         for vm in vms:
             if vm['go'] == mm['go']:
                 mm['visual'] = negx_box(vm.get('visual')) or mm.get('visual')

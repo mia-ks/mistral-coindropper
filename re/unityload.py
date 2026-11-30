@@ -1,4 +1,4 @@
-import UnityPy, math
+import UnityPy, math, re
 from collections import defaultdict
 
 META = 'apk/assets/bin/Data/Managed/Metadata/global-metadata.dat'
@@ -163,12 +163,20 @@ class World:
         t = self.tf_of_go(go)
         while t is not None and t != ('aa', 0) and t != ('data', 0):
             g = self.L['go_of_tf'].get(t)
-            if g is not None and self._has_interaction(g):
-                if not self.eff_active(g):
-                    return True  # (a) runtime-toggled machine (effectively inactive interaction GO)
-                inactive_kids = [ch for ch in self.children(t)
-                                 if not self.L['go_active'].get(self.L['go_of_tf'].get(ch), 1)]
-                return len(inactive_kids) >= 2  # (b) variant swap set
+            if g is not None and not re.match(r'^Level \d+$', str(self.L['names'].get(g, ''))):
+                # the machine root is either the interaction GO itself or the parent of
+                # one (e.g. Tesla Base carries no MB, its child TeslaCoil does - the coil
+                # script switches on the base's inactive wall variants at runtime).
+                # Level roots are excluded: their interaction children (gates etc.) are
+                # not siblings of unrelated subtrees.
+                is_root = self._has_interaction(g) or any(
+                    self._has_interaction(self.L['go_of_tf'].get(ch)) for ch in self.children(t))
+                if is_root:
+                    if not self.eff_active(g):
+                        return True  # (a) runtime-toggled machine (effectively inactive root)
+                    inactive_kids = [ch for ch in self.children(t)
+                                     if not self.L['go_active'].get(self.L['go_of_tf'].get(ch), 1)]
+                    return len(inactive_kids) >= 2  # (b) variant swap set
             t = self.tf.get(t, {}).get('father')
         return False
 
