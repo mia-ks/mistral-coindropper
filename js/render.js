@@ -227,20 +227,26 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
   function coinTexture(symbol, base) {
     if (typeof document === 'undefined') return null;
     const cv = document.createElement('canvas');
-    cv.width = cv.height = 128;
+    cv.width = cv.height = 256;
     const g = cv.getContext('2d');
-    // golden-orange face like the original: bright hot center -> saturated gold edge
+    // Round 22: bright, clearly defined yellow face + rim like the original:
+    // hot near-white center -> saturated yellow -> deep amber edge, a bright rim
+    // ring, and a large high-contrast yellow star (dark amber outline).
     const hex = '#' + base.toString(16).padStart(6, '0');
-    const gr = g.createRadialGradient(58, 56, 6, 64, 64, 63);
-    gr.addColorStop(0, '#fff3c4');
-    gr.addColorStop(0.45, hex);
-    gr.addColorStop(1, '#' + (base & 0x9a6a00).toString(16).padStart(6, '0'));
+    const gr = g.createRadialGradient(112, 108, 10, 128, 128, 126);
+    gr.addColorStop(0, '#fffbe0');
+    gr.addColorStop(0.38, '#ffe066');
+    gr.addColorStop(0.75, hex);
+    gr.addColorStop(1, '#c87f00');
     g.fillStyle = gr;
-    g.beginPath(); g.arc(64, 64, 63, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = 'rgba(122,63,0,0.65)'; g.lineWidth = 6;
-    g.beginPath(); g.arc(64, 64, 56, 0, Math.PI * 2); g.stroke();
-    g.strokeStyle = 'rgba(255,240,200,0.5)'; g.lineWidth = 2;
-    g.beginPath(); g.arc(64, 64, 59, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(128, 128, 126, 0, Math.PI * 2); g.fill();
+    // bright raised rim ring
+    g.strokeStyle = '#fff3b0'; g.lineWidth = 10;
+    g.beginPath(); g.arc(128, 128, 118, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(140,80,0,0.85)'; g.lineWidth = 5;
+    g.beginPath(); g.arc(128, 128, 111, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,0.65)'; g.lineWidth = 3;
+    g.beginPath(); g.arc(128, 128, 123, 0, Math.PI * 2); g.stroke();
     // the original's distinctive star (drawn as a real 5-point star, not a font glyph)
     const star = (cx, cy, r) => {
       g.beginPath();
@@ -252,13 +258,16 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
       }
       g.closePath();
     };
-    g.fillStyle = 'rgba(122,63,0,0.9)';
-    star(64, 66, 34); g.fill();
-    g.fillStyle = 'rgba(255,236,170,0.95)';
-    star(64, 64, 30); g.fill();
+    // dark amber outline for contrast, then bright yellow fill + top highlight
+    g.lineJoin = 'round';
+    star(128, 132, 74); g.fillStyle = 'rgba(146,84,0,0.95)'; g.fill();
+    g.lineWidth = 6; g.strokeStyle = 'rgba(146,84,0,0.95)'; g.stroke();
+    star(128, 128, 66); g.fillStyle = '#ffef7a'; g.fill();
+    g.lineWidth = 3; g.strokeStyle = '#fffbe0'; g.stroke();
+    star(124, 122, 26); g.fillStyle = 'rgba(255,255,255,0.55)'; g.fill();
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = 8;
     return tex;
   }
 
@@ -268,8 +277,9 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
     // axis Y) with a 3-material array on CylinderGeometry's groups [side, top, bottom] -
     // no two coincident cylinders, so no depth-buffer conflicts. Rim gets the rim material,
     // both faces get the golden face material with the star texture.
-    const rimMat = std(def.rim, { metalness: 0.35, roughness: 0.4, emissive: def.rim, emissiveIntensity: 0.2 });
-    const faceMat = std(def.color, { metalness: 0.3, roughness: 0.35, emissive: def.color, emissiveIntensity: 0.25 });
+    // Round 22: brighter, glossier metal so faces/rims read as bright gold, not dark
+    const rimMat = std(def.rim, { metalness: 0.55, roughness: 0.25, emissive: def.rim, emissiveIntensity: 0.4 });
+    const faceMat = std(def.color, { metalness: 0.45, roughness: 0.25, emissive: def.color, emissiveIntensity: 0.45 });
     const tex = coinTexture(def.symbol, def.color);
     if (tex) faceMat.map = tex;
     const geo = new THREE.CylinderGeometry(W.coinR, W.coinR, W.coinH, 20);
@@ -368,35 +378,66 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
     const coinGroup = new THREE.Group();
     scene.add(coinGroup);
 
-    // ---- Round 21 machine effects (purely visual; no collision geometry touched) ----
-    // Portal luminous interior: an additive disc inside each portal ring, pulsing.
+    // ---- machine effects (purely visual; no collision geometry touched) ----
+    // Portal luminous interior. ROUND 22 FIX: the ring instances carry a scaled
+    // world matrix (Unity units x10), so a child disc inherited that scale and
+    // rendered as an enormous white plane. The glow now lives in SCENE space
+    // (identity scale), positioned/oriented/sized from each ring mesh's own WORLD
+    // AABB - i.e. the actual portal opening, never the interaction volume box.
     const portalFx = [];
-    for (const m of world.machines) {
-      if (m.type !== 'Portal') continue;
-      const grp = instanceGroups.find((g) => (g.userData.chain || []).includes(m.go) && /Portal/.test(g.name || ''));
-      if (!grp || !m.box) continue;
-      const r = Math.max(0.3, ((m.box.max[0] - m.box.min[0]) + (m.box.max[2] - m.box.min[2])) / 4) * 0.82;
-      const glow = new THREE.Mesh(
-        new THREE.CircleGeometry(r, 24),
-        new THREE.MeshBasicMaterial({
-          color: 0x9fe8ff, transparent: true, opacity: 0.85,
-          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
-        })
+    const seenPortal = new Set();
+    for (const inst of (md ? md.instances : [])) {
+      if (!/Portal/.test(inst.name || '')) continue;
+      const ch = inst.chain || [];
+      if (!ch.some((c) => /Portal/.test(c))) continue;
+      const key = ch.join('/') + '|' + inst.name;
+      if (seenPortal.has(key)) continue;
+      seenPortal.add(key);
+      const a = inst.aabb;
+      if (!a) continue;
+      const size = [a.max[0] - a.min[0], a.max[1] - a.min[1], a.max[2] - a.min[2]];
+      const center = [(a.min[0] + a.max[0]) / 2, (a.min[1] + a.max[1]) / 2, (a.min[2] + a.max[2]) / 2];
+      const thin = size.indexOf(Math.min(...size)); // ring plane normal axis
+      const face = size.filter((_, i) => i !== thin); // the two in-plane axes
+      const r = Math.max(0.25, Math.min(face[0], face[1]) * 0.5 * 0.8); // opening, excl. ring thickness
+      const mk = (rr, col, op) => {
+        const m = new THREE.Mesh(
+          new THREE.CircleGeometry(rr, 28),
+          new THREE.MeshBasicMaterial({
+            color: col, transparent: true, opacity: op,
+            blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+          })
+        );
+        m.position.set(center[0], center[1], center[2]);
+        if (thin === 2) m.rotation.y = Math.PI;        // ring faces local -Z (exit axis)
+        else if (thin === 0) m.rotation.y = Math.PI / 2; // yaw 90 portals
+        else m.rotation.x = Math.PI / 2;
+        m.userData.isPortalGlow = true;
+        scene.add(m);
+        return m;
+      };
+      const glow = mk(r, 0x9fe8ff, 0.75);
+      const core = mk(r * 0.55, 0xffffff, 0.85);
+      portalFx.push({ glow, core, baseR: r, center, thin, phase: center[0] * 1.7 + center[2] * 2.3 });
+    }
+    // Round 22: the dispenser's spawn gate rods render as white vertical "rails"
+    // beside the blue launcher box; the original conceals them inside the dispenser
+    // housing (store shots show only the blue box + the tray below it). Hide ONLY
+    // the rod meshes of the gate sitting at the spawn point - their colliders live
+    // in the physics walls list and are untouched. Mid-machine gates stay visible.
+    const sp = world.level.spawn && world.level.spawn.point;
+    if (sp) {
+      const nearGateGos = new Set(
+        (world.level.machines || [])
+          .filter((m) => /Gate/.test(m.type) && m.pos && Math.hypot(m.pos[0] - sp[0], m.pos[1] - sp[1], m.pos[2] - sp[2]) < 4.5)
+          .map((m) => m.go)
       );
-      glow.rotation.y = Math.PI; // ring faces local -Z (the portal's exit axis)
-      glow.userData.isPortalGlow = true;
-      grp.add(glow);
-      const core = new THREE.Mesh(
-        new THREE.CircleGeometry(r * 0.55, 20),
-        new THREE.MeshBasicMaterial({
-          color: 0xffffff, transparent: true, opacity: 0.9,
-          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
-        })
-      );
-      core.rotation.y = Math.PI;
-      core.userData.isPortalGlow = true;
-      grp.add(core);
-      portalFx.push({ grp, glow, core, phase: m.x * 1.7 + m.z });
+      if (nearGateGos.size) {
+        for (const g of instanceGroups) {
+          const ch = g.userData.chain || [];
+          if (ch.some((c) => nearGateGos.has(c)) && /^(LeftRod|RightRod)$/.test(g.name || '')) g.visible = false;
+        }
+      }
     }
     // Fan airflow: a few translucent streak planes blown along the fan's wind axis.
     const fanFx = [];
@@ -672,22 +713,23 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
         fxLayer.appendChild(el);
         setTimeout(() => el.remove(), 1100);
       }
-      const n = 14;
+      // Round 22: restrained glowing particles (fewer, larger, shorter-lived)
+      const n = 8;
       const pos = new Float32Array(n * 3);
       const vel = [];
       for (let k = 0; k < n; k++) {
         pos[k * 3] = coin.x; pos[k * 3 + 1] = coin.y + 0.3; pos[k * 3 + 2] = coin.z;
-        const a = Math.random() * Math.PI * 2, r = 1.5 + Math.random() * 2.5;
-        vel.push([Math.cos(a) * r, 3 + Math.random() * 3.5, Math.sin(a) * r]);
+        const a = Math.random() * Math.PI * 2, r = 1.2 + Math.random() * 1.6;
+        vel.push([Math.cos(a) * r, 2.5 + Math.random() * 2.5, Math.sin(a) * r]);
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       const pts = new THREE.Points(g, new THREE.PointsMaterial({
-        color: 0xffd24a, size: 0.22, transparent: true, opacity: 1, depthWrite: false,
+        color: 0xc8ff70, size: 0.3, transparent: true, opacity: 1, depthWrite: false,
         blending: THREE.AdditiveBlending,
       }));
       built.scene.add(pts);
-      built.fxBursts.push({ points: pts, vel, life: 0.7 });
+      built.fxBursts.push({ points: pts, vel, life: 0.5 });
     }
 
     function render(dt) {

@@ -18,7 +18,13 @@
      The original's green "+" buttons next to currencies open purchases - excluded here
      (clean edition: no ads, no tracking, no IAP). -->
 <div id="hud">
-  <button id="gear-btn" title="settings">&#9881;</button>
+  <div id="gear-wrap">
+    <button id="gear-btn" title="settings">&#9881;</button>
+    <div id="settings" class="hidden">
+      <button id="snd-btn" class="set-btn">Sound: on</button>
+      <button id="reset-btn" class="set-btn">Reset progress</button>
+    </div>
+  </div>
   <div id="level-wrap">
     <div id="level-label">Stage 1</div>
     <div id="progress"><div id="progress-fill"></div><span id="progress-text">0 / 100</span></div>

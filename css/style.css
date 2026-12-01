@@ -17,8 +17,8 @@ body {
 #fx { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
 .fx-label {
   position: absolute; transform: translate(-50%, -50%);
-  font-weight: 900; font-size: 34px; color: #ffd24a;
-  text-shadow: 0 2px 0 #7a4a00, 0 3px 8px rgba(0,0,0,.55);
+  font-weight: 900; font-size: 34px; color: #6bff8a; /* original's green monetary indicator */
+  text-shadow: 0 2px 0 #0a5c22, 0 3px 8px rgba(0,0,0,.55);
   animation: fx-rise 1.05s ease-out forwards;
   white-space: nowrap;
 }
@@ -84,7 +84,25 @@ body {
 }
 #combo.show { opacity: 1; }
 
-/* contextual machine upgrade (bottom-center), original style: green button + yellow level badge */
+/* settings dropdown (gear button) */
+#gear-wrap { position: relative; }
+#settings {
+  position: absolute; top: 52px; left: 0; z-index: 20;
+  display: flex; flex-direction: column; gap: 6px;
+  background: linear-gradient(180deg, #3a2470, #241247);
+  border: 2px solid #170a33; border-radius: 12px; padding: 8px;
+  box-shadow: 0 6px 14px rgba(0,0,0,.4);
+}
+#settings.hidden { display: none; }
+.set-btn {
+  border: none; border-radius: 8px; cursor: pointer;
+  background: #4a2f8f; color: #fff; font-weight: 800; font-size: 14px;
+  padding: 8px 14px; white-space: nowrap;
+}
+.set-btn:hover { background: #5b3fb0; }
+
+/* contextual machine upgrade indicator: positioned per-frame next to the selected
+   machine (world anchor projected to screen), original style: green button + badge */
 #machine-upg {
   position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%); z-index: 10;
   display: flex; align-items: center; gap: 8px;
