@@ -15,6 +15,9 @@ const hadSave = game.load();
 const q = new URLSearchParams(location.search);
 const FREEZE = !!q.get('freeze'); // frozen static scene: no sim, no coins, no animation (geometry verification)
 if (q.get('level')) { game.loadLevel(Math.max(1, Math.min(LEVELS.length, parseInt(q.get('level')) || 1)) - 1); }
+// Round 24 fresh-load fix: with no save, game.load() leaves world null - create it
+// (previously a bare index.html load crashed in view.setLevel on world.level)
+if (!game.world) game.loadLevel(game.state.levelIndex);
 view.setLevel(LEVELS[game.state.levelIndex], game.world);
 // debug/screenshot hook: ?level=N&t=SECONDS&dropEvery=TICKS fast-forwards the sim
 window.__game = game;
@@ -95,8 +98,11 @@ function applyCameraGestures() {
 
 canvas.addEventListener('pointerdown', (ev) => {
   try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* synthetic pointers in tests */ }
-  pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, moved: 0 });
+  pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, moved: 0, gesture: false });
   if (pointers.size === 2) {
+    // Round 24 gesture classification: once a pointer participates in a pinch it must
+    // never generate a coin drop later, even if that finger stayed stationary.
+    for (const p of pointers.values()) p.gesture = true;
     const p = [...pointers.values()];
     pinchDist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
   }
@@ -123,7 +129,9 @@ canvas.addEventListener('pointerup', (ev) => {
   const p = pointers.get(ev.pointerId);
   pointers.delete(ev.pointerId);
   if (pointers.size < 2) pinchDist = 0;
-  if (p && p.moved < 8 && pointers.size === 0) {
+  // drop only for a pure tap: never participated in a gesture, barely moved, and it
+  // was the last active pointer
+  if (p && !p.gesture && p.moved < 8 && pointers.size === 0) {
     const c = game.drop(); // tap (not a gesture) dispenses a coin
     if (c && window.playCoin) window.playCoin();
   }
@@ -162,6 +170,10 @@ function refreshHud() {
   else combo.classList.remove('show');
 }
 
+// Round 24: upgrade buttons are created ONCE per machine and updated in place —
+// the 150 ms HUD tick must never destroy/recreate them (mobile tap reliability,
+// no DOM churn). Keyed per stage via game.upgradeKey so labels match behaviour.
+const upgButtons = new Map(); // machineId (String) -> button element
 function refreshUpgrades() {
   const s = game.state;
   // global Coins/s button is wired FIRST, independent of machines (round-22 fix)
@@ -171,31 +183,55 @@ function refreshUpgrades() {
   rb.onclick = () => { if (game.upgradeGlobal('value')) { audio.buy(); refreshUpgrades(); refreshHud(); } };
   // persistent per-machine upgrade buttons (dollar cost, deducts cash)
   const box = document.getElementById('machine-upgs');
-  box.innerHTML = '';
-  if (!game.world) return;
-  for (const m of game.world.machines) {
-    const label = (CONFIG.machineTypes[m.type] || {}).label || m.type;
-    const lvl = s.upgrades[m.id] || 0;
+  if (!game.world) {
+    if (upgButtons.size) { box.innerHTML = ''; upgButtons.clear(); box.dataset.keys = ''; }
+    return;
+  }
+  const ms = game.world.machines;
+  const keySet = ms.map((m) => m.id + ':' + m.type).join(','); // ids alone can repeat across stages with different types
+  if (box.dataset.keys !== keySet) {
+    // machine set changed (stage switch): rebuild once, then reuse
+    box.dataset.keys = keySet;
+    box.innerHTML = '';
+    upgButtons.clear();
+    for (const m of ms) {
+      const label = (CONFIG.machineTypes[m.type] || {}).label || m.type;
+      const b = document.createElement('button');
+      b.className = 'upg-ind';
+      b.dataset.mid = String(m.id);
+      const name = document.createElement('span');
+      name.className = 'upg-name';
+      name.textContent = label;
+      const cost = document.createElement('span');
+      cost.className = 'cost';
+      const badge = document.createElement('span');
+      badge.className = 'upg-badge';
+      b.appendChild(name); b.appendChild(cost); b.appendChild(badge);
+      b._costEl = cost; b._badgeEl = badge;
+      const id = m.id;
+      b.onclick = () => { if (game.upgradeMachine(id)) { audio.buy(); refreshUpgrades(); refreshHud(); } };
+      box.appendChild(b);
+      upgButtons.set(String(id), b);
+    }
+  }
+  for (const m of ms) {
+    const b = upgButtons.get(String(m.id));
+    if (!b) continue;
+    const lvl = s.upgrades[game.upgradeKey(m.id)] || 0;
     const cost = Math.ceil(CONFIG.machineCostBase * Math.pow(CONFIG.machineCostMult, lvl));
-    const b = document.createElement('button');
-    b.className = 'upg-ind';
-    b.innerHTML = '<span class="upg-name">' + label + '</span> <span class="cost">$' + fmt(cost) + '</span><span class="upg-badge">' + lvl + '</span>';
+    b._costEl.textContent = '$' + fmt(cost); // in-place update, no innerHTML churn
+    b._badgeEl.textContent = lvl;
     b.disabled = lvl >= CONFIG.machineMaxLevel || s.cash < cost;
-    b.onclick = () => { if (game.upgradeMachine(m.id)) { audio.buy(); refreshUpgrades(); refreshHud(); } };
-    box.appendChild(b);
   }
   updateMachineIndicators();
 }
 
 function updateMachineIndicators() {
-  const box = document.getElementById('machine-upgs');
   if (!game.world || !view.built || !view.camera) return;
   const w = canvas.clientWidth || 1080, h = canvas.clientHeight || 1920;
-  const ms = game.world.machines;
-  const kids = box.children;
-  for (let i = 0; i < kids.length && i < ms.length; i++) {
-    const m = ms[i];
-    const el = kids[i];
+  for (const m of game.world.machines) {
+    const el = upgButtons.get(String(m.id));
+    if (!el) continue;
     const b = m.box || { min: [m.x - 1, m.y - 1, m.z - 1], max: [m.x + 1, m.y + 2, m.z + 1] };
     const p = new THREE.Vector3((b.min[0] + b.max[0]) / 2, b.max[1] + 1.0, (b.min[2] + b.max[2]) / 2).project(view.camera);
     if (p.z > 1 || Math.abs(p.x) > 1.15 || p.y > 1.05 || p.y < -1.15) { el.style.display = 'none'; continue; }

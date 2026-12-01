@@ -121,10 +121,33 @@ const BG_TOP = {
   1: [99, 43, 160], 5: [111, 43, 78], 7: [74, 43, 119], 9: [64, 47, 89],
   10: [86, 44, 86], 14: [50, 81, 101], 15: [64, 89, 69],
 };
-// Per-stage progression goals, evidenced by the original's store screenshots
-// (re/refshots-hi, progress-bar text read per stage). The LevelDatabase SO holding
-// the full table is not part of the dumped level prefabs.
-const STAGE_GOALS = { 1: 300, 5: 720, 7: 960, 9: 1500, 10: 2000, 14: 3600, 15: 3850 };
+// Per-stage progression goals. The LevelDatabase SO holding the full table is not
+// among the dumped level-prefab data (prefab Level.targetCoins is a 100 placeholder
+// on every level). The original's store screenshots evidence these real targets
+// (progress-bar text read per stage): St1 300, St5 720, St7 960, St9 1500, St10 2000,
+// St14 3600, St15 3850. Stages without a reference are log-linearly interpolated
+// between the evidenced anchors (rounded to 10) and marked estimated - far better
+// than the known-wrong 100, but flagged as estimates in docs/PR.
+const STAGE_GOALS_EVIDENCED = { 1: 300, 5: 720, 7: 960, 9: 1500, 10: 2000, 14: 3600, 15: 3850 };
+const STAGE_GOALS = {};
+const STAGE_GOALS_ESTIMATED = new Set();
+{
+  const anchors = Object.entries(STAGE_GOALS_EVIDENCED).map(([n, g]) => [Number(n), g]).sort((a, b) => a[0] - b[0]);
+  const N_LEVELS = 19;
+  for (let n = 1; n <= N_LEVELS; n++) {
+    if (STAGE_GOALS_EVIDENCED[n] != null) { STAGE_GOALS[n] = STAGE_GOALS_EVIDENCED[n]; continue; }
+    let a = anchors[0], b = anchors[anchors.length - 1];
+    for (let i = 0; i < anchors.length - 1; i++) {
+      if (n >= anchors[i][0] && n <= anchors[i + 1][0]) { a = anchors[i]; b = anchors[i + 1]; break; }
+    }
+    if (n < anchors[0][0]) { a = anchors[0]; b = anchors[1]; }
+    if (n > anchors[anchors.length - 1][0]) { a = anchors[anchors.length - 2]; b = anchors[anchors.length - 1]; }
+    const t = (n - a[0]) / Math.max(1e-9, b[0] - a[0]);
+    const g = Math.exp(Math.log(a[1]) * (1 - t) + Math.log(b[1]) * t);
+    STAGE_GOALS[n] = Math.round(g / 10) * 10;
+    STAGE_GOALS_ESTIMATED.add(n);
+  }
+}
 
 const LEVELS = buildLevels();
 for (const lv of LEVELS) {

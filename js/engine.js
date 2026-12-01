@@ -287,11 +287,23 @@ async function makeEngine(CONFIG) {
     const zone = m.box
       ? { minX: m.box.min[0] - pad, maxX: m.box.max[0] + pad, minZ: m.box.min[2] - pad, maxZ: m.box.max[2] + pad }
       : { minX: m.pos[0] - (p.r || 25), maxX: m.pos[0] + (p.r || 25), minZ: m.pos[2] - (p.r || 25), maxZ: m.pos[2] + (p.r || 25) };
+    // Round 24: upgrade level must change actual behaviour - scale the machine's
+    // effect params by (1 + machineEffectPerLevel*(level-1)). Clone params so the
+    // shared level layout is never mutated.
+    const level = p.level || 1;
+    let params = p;
+    if (level > 1) {
+      params = { ...p };
+      const f = 1 + (level - 1) * (CONFIG.machineEffectPerLevel || 0.2);
+      for (const k of ['speed', 'maxHopDistance', 'maxLength', 'emitterSpacing', 'cashAmount', 'attractionDuration', 'range']) {
+        if (typeof params[k] === 'number') params[k] *= f;
+      }
+    }
     return {
       id: m.id, type: m.type, go: m.go, x: m.pos[0], y: m.pos[1], z: m.pos[2],
       yaw: m.yaw, tierIdx: m.tierName != null ? tiers.findIndex((t) => t.name === m.tierName) : best,
-      tierIdxFallback: best, params: p, zone, box: m.box || null, exit: m.exit || null, visual: m.visual || null,
-      t: 0, pulse: 0, on: true, platT: 0, platPos: 0, magPos: 0, level: p.level || 1,
+      tierIdxFallback: best, params, zone, box: m.box || null, exit: m.exit || null, visual: m.visual || null,
+      t: 0, pulse: 0, on: true, platT: 0, platPos: 0, magPos: 0, level,
     };
   }
 

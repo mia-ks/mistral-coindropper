@@ -68,6 +68,15 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
         const ca = new Float32Array(n * 3);
         if (sub.col && sub.col.length === n) {
           for (let i = 0; i < n; i++) { ca[i * 3] = sub.col[i][0] / 255; ca[i * 3 + 1] = sub.col[i][1] / 255; ca[i * 3 + 2] = sub.col[i][2] / 255; }
+          // Round 24: a uniform neutral-grey vertex tint (0.70-0.85, e.g. the baked
+          // 197/255 grey on the machine meshes) multiplies every material down to
+          // flat grey; the original renders these meshes bright ivory/white
+          // (store St1 brightest column pixels = 240,240,240). Neutralize only that
+          // uniform grey tint (not real per-vertex color variation).
+          const v0 = sub.col[0];
+          let uniformGrey = v0 && Math.abs(v0[0] - v0[1]) < 4 && Math.abs(v0[1] - v0[2]) < 4 && v0[0] >= 178 && v0[0] <= 218;
+          if (uniformGrey) for (let i = 1; i < n && uniformGrey; i++) { const v = sub.col[i]; if (!v || Math.abs(v[0] - v0[0]) > 4 || Math.abs(v[1] - v0[1]) > 4 || Math.abs(v[2] - v0[2]) > 4) uniformGrey = false; }
+          if (uniformGrey) ca.fill(1);
         } else {
           ca.fill(1);
         }
@@ -152,6 +161,14 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
         side: def.cull === 0 ? THREE.DoubleSide : def.cull === 1 ? THREE.BackSide : THREE.FrontSide,
       });
       if (blending) mat.depthWrite = false;
+      if (envRecolored) {
+        // Round 24: the per-stage BG sample (store screenshot) is the FINAL rendered
+        // color; under plain lighting the housing renders darker than the original.
+        // Give the environment shell a partial emissive of its own color so it reads
+        // at the sampled brightness (original's bg is luminous, not light-absorbing).
+        mat.emissive = new THREE.Color(r, g, b);
+        mat.emissiveIntensity = 0.45;
+      }
     } else {
       mat = new THREE.MeshStandardMaterial({ color: 0xd8dce6, roughness: 0.75, metalness: 0.15, vertexColors: true });
     }
@@ -273,8 +290,8 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
     g.lineJoin = 'round';
     star(128, 132, 74); g.fillStyle = 'rgba(146,84,0,0.95)'; g.fill();
     g.lineWidth = 6; g.strokeStyle = 'rgba(146,84,0,0.95)'; g.stroke();
-    star(128, 128, 66); g.fillStyle = '#ffef7a'; g.fill();
-    g.lineWidth = 3; g.strokeStyle = '#fffbe0'; g.stroke();
+    star(128, 128, 66); g.fillStyle = '#fffbe0'; g.fill();
+    g.lineWidth = 3; g.strokeStyle = '#ffffff'; g.stroke();
     star(124, 122, 26); g.fillStyle = 'rgba(255,255,255,0.55)'; g.fill();
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -294,8 +311,9 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
     // no two coincident cylinders, so no depth-buffer conflicts. Rim gets the rim material,
     // both faces get the golden face material with the star texture.
     // Round 22: brighter, glossier metal so faces/rims read as bright gold, not dark
-    const rimMat = std(def.rim, { metalness: 0.55, roughness: 0.25, emissive: def.rim, emissiveIntensity: 0.4 });
-    const faceMat = std(def.color, { metalness: 0.45, roughness: 0.25, emissive: def.color, emissiveIntensity: 0.45 });
+    // Round 24: brighter faces/rims vs the original's luminous gold (emissive up)
+    const rimMat = std(def.rim, { metalness: 0.55, roughness: 0.22, emissive: def.rim, emissiveIntensity: 0.65 });
+    const faceMat = std(def.color, { metalness: 0.45, roughness: 0.22, emissive: def.color, emissiveIntensity: 0.75 });
     const tex = coinTexture(def.symbol, def.color);
     if (tex) faceMat.map = tex;
     const geo = new THREE.CylinderGeometry(W.coinR, W.coinR, W.coinH, 20);
@@ -335,7 +353,7 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
     // extracted machine materials are near-white (CubenWall 0.77 + white textures),
     // so warm light + lower roughness reads as "warm white columns" instead of flat
     // grey.
-    const hemi = new THREE.HemisphereLight(0xfff8ff, 0x7a68c0, 1.35);
+    const hemi = new THREE.HemisphereLight(0xfff8ff, 0x7a68c0, 1.5); // round 24: brighter fill so columns/tiers read ivory, not flat grey
     scene.add(hemi);
     scene.add(new THREE.AmbientLight(0xfff4ea, 0.28));
     const dir = new THREE.DirectionalLight(0xfff1dc, 2.4); // warm white key

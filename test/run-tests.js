@@ -27,9 +27,25 @@ test('19 levels; goals = store-evidenced stage targets, else extracted Level.tar
   // are evidenced by the original's store screenshots for these stages:
   const evidenced = { 1: 300, 5: 720, 7: 960, 9: 1500, 10: 2000, 14: 3600, 15: 3850 };
   for (const lv of LEVELS) {
-    const want = evidenced[lv.index] != null ? evidenced[lv.index] : 100;
-    assert.strictEqual(lv.goal, want, 'level ' + lv.index + ' goal');
+    if (evidenced[lv.index] != null) assert.strictEqual(lv.goal, evidenced[lv.index], 'level ' + lv.index + ' goal (store-evidenced)');
+    else { assert.ok(lv.goal > 100 && lv.goal <= 20000, 'level ' + lv.index + ' goal interpolated, not the 100 placeholder: ' + lv.goal); }
   }
+});
+
+test('upgrades are keyed per stage and reapplied to behaviour on loadLevel', () => {
+  const g = makeGame(CONFIG, LEVELS, engine);
+  g.loadLevel(0);
+  g.state.cash = 100;
+  assert.ok(g.upgradeMachine(0), 'cash purchase succeeds (collections pay cash)');
+  assert.strictEqual(g.state.upgrades['0:0'], 1, 'keyed per stage');
+  const m0 = g.world.machines[0];
+  assert.strictEqual(m0.level, 2, 'world machine level follows purchase');
+  assert.notStrictEqual(m0.params, m0.baseParams || m0.params, 'params cloned+scaled at level>1');
+  g.loadLevel(1); // switch stage: no leak
+  assert.strictEqual(g.world.machines[0].level, 1, 'fresh stage starts at level 1');
+  g.loadLevel(0); // return: persisted
+  assert.strictEqual(g.world.machines[0].level, 2, 'upgrade restored on the same stage');
+  assert.strictEqual(g.state.upgrades['0:0'], 1, 'state survives stage switches');
 });
 
 test('tier count per level matches extracted PusherInteraction count', () => {
@@ -1107,23 +1123,26 @@ test('combo updates before payout and expires in tick', () => {
   g.state.combo = 8; g.state.comboTimer = 0.01;
   for (let i = 0; i < 5; i++) g.tick(0.01); // expires
   assert.strictEqual(g.state.combo, 0);
-  const before = g.state.bank;
+  const before = g.state.cash;
+  const bankBefore = g.state.bank;
   g.collect({ type: 0, mult: 1 });
-  assert.ok(near(g.state.bank - before, 2, 0.001), 'no expired multiplier applied');
+  assert.ok(near(g.state.cash - before, 2, 0.001), 'no expired multiplier applied (collections pay cash)');
+  assert.strictEqual(g.state.bank - bankBefore, 1, 'bank counts coins');
 });
 
 test('level completes only on crossing goal; last level rolls over without re-reward', () => {
   const g = makeGame(CONFIG, LEVELS, engine);
   g.loadLevel(LEVELS.length - 1);
-  g.state.progress = 99;
+  const goal = LEVELS[LEVELS.length - 1].goal; // per-stage goal (evidenced or interpolated, never the 100 placeholder)
+  g.state.progress = goal - 1;
   const gemsBefore = g.state.gems;
-  g.collect({ type: 0, mult: 1 }); // +2 -> 101 >= 100: completes once
+  g.collect({ type: 0, mult: 1 }); // +2 -> goal+1 >= goal: completes once
   assert.strictEqual(g.state.completed, true);
   assert.strictEqual(g.state.gems, gemsBefore + CONFIG.levelRewardGems);
   g.tick(0.016);
   g.tick(0.016);
   assert.strictEqual(g.state.gems, gemsBefore + CONFIG.levelRewardGems, 'no repeat reward after rollover');
-  assert.ok(g.state.progress < 100, 'progress rolled over');
+  assert.ok(g.state.progress < goal, 'progress rolled over');
 });
 
 test('charges refill over time up to capacity upgrade', () => {
@@ -1154,12 +1173,12 @@ test('offline earnings are exactly 0 when income rate is 0', () => {
   g.loadLevel(0);
   g.state.incomeRate = 0;
   g.state.lastSave = Date.now() - 3600 * 1000;
-  const bankBefore = g.state.bank;
+  const cashBefore = g.state.cash;
   // emulate load path math
   const elapsed = Math.min(CONFIG.offlineCapSeconds, 3600);
   const gain = (g.state.incomeRate > 0 ? g.state.incomeRate : 0) * elapsed * CONFIG.offlineEfficiency;
-  g.state.bank += gain;
-  assert.strictEqual(g.state.bank, bankBefore);
+  g.state.cash += gain;
+  assert.strictEqual(g.state.cash, cashBefore);
 });
 
 (async () => {
