@@ -385,3 +385,22 @@ assert.ok(colorSet.size > 12, 'frame has material/color diversity (not a flat wh
 assert.ok(colored / total > 0.08, 'non-white non-bg structure >8% of frame (colored machinery), got ' + (100 * colored / total).toFixed(1) + '%');
 
 console.log('render3d ok: portrait frame rasterized from the real exported scene graph + extracted camera; non-blank, silhouette and coins verified');
+
+// Round 23: coin rendering resources are shared per coin type (no per-coin
+// geometry/material/texture allocation) and disposed on level change.
+{
+  const renderer = makeRenderer(CONFIG, LEVELS, THREE);
+  const before = renderer.coinAssets.size;
+  const meshes = [];
+  for (let i = 0; i < 250; i++) meshes.push(renderer.coinMesh(CONFIG.coins[i % CONFIG.coins.length]));
+  assert.strictEqual(renderer.coinAssets.size, CONFIG.coins.length, 'one shared asset set per coin type regardless of coin count');
+  assert.strictEqual(before, 0, 'cache starts empty');
+  const geo0 = renderer.coinAssets.get(0).geo;
+  assert.ok(meshes[0].children[0].geometry === meshes[4].children[0].geometry, 'same-type coins share one geometry');
+  assert.ok(meshes[0].children[0].material === meshes[4].children[0].material, 'same-type coins share materials');
+  renderer.disposeCoinAssets();
+  assert.strictEqual(renderer.coinAssets.size, 0, 'dispose clears the shared cache');
+  const again = renderer.coinMesh(CONFIG.coins[0]);
+  assert.ok(again.children[0].geometry !== geo0, 'assets are rebuilt after disposal');
+  renderer.disposeCoinAssets();
+}

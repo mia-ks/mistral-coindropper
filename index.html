@@ -35,10 +35,12 @@
   </div>
 </div>
 <div id="combo"></div>
-<div id="machine-upg" class="hidden">
-  <button id="machine-upg-btn"><span id="machine-upg-label">Machine</span> <span class="cost" id="machine-upg-cost">$0</span></button>
-  <div id="machine-upg-badge">0</div>
-</div>
+<!-- Round 23: persistent per-machine upgrade indicators (the original shows one
+     button per machine simultaneously, anchored next to each machine; main.js
+     projects each machine's world anchor to screen every frame). Costs are in
+     dollars (cash), matching the extracted InteractorUpgradeButtonView's Dollar
+     Currency Icon. -->
+<div id="machine-upgs"></div>
 <div id="bottombar">
   <div id="bb-left">
     <div class="pill" id="bb-coins"><span class="cur-ico coin-ico">&#9679;</span> <span id="hud-bank">0</span></div>

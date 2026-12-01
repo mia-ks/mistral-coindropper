@@ -91,7 +91,13 @@ function buildLevels() {
     });
     levels.push({
       index: idx,
-      goal: raw.goal || CONFIG.goal,
+      // Round 23: the prefab field Level.targetCoins is 100 on EVERY level (placeholder);
+      // the real per-stage goals live in the LevelDatabase ScriptableObject (not part of
+      // the level prefabs our pipeline dumps). The original's store screenshots show the
+      // real targets: St1 300, St5 720, St7 960, St9 1500, St10 2000, St14 3600,
+      // St15 3850 (read from each shot's progress bar). Use those where we have
+      // evidence; fall back to the extracted field elsewhere.
+      goal: STAGE_GOALS[idx] != null ? STAGE_GOALS[idx] : (raw.goal || CONFIG.goal),
       camera: raw.camera, // raw Unity {pos, euler, fov} from LevelCameraBounds
       cameraGL: raw.cameraGL || null, // handedness-converted {pos, quat, fov} for three.js
       meshData: raw.meshData || null, // real exported Unity mesh instances + dozers
@@ -115,6 +121,11 @@ const BG_TOP = {
   1: [99, 43, 160], 5: [111, 43, 78], 7: [74, 43, 119], 9: [64, 47, 89],
   10: [86, 44, 86], 14: [50, 81, 101], 15: [64, 89, 69],
 };
+// Per-stage progression goals, evidenced by the original's store screenshots
+// (re/refshots-hi, progress-bar text read per stage). The LevelDatabase SO holding
+// the full table is not part of the dumped level prefabs.
+const STAGE_GOALS = { 1: 300, 5: 720, 7: 960, 9: 1500, 10: 2000, 14: 3600, 15: 3850 };
+
 const LEVELS = buildLevels();
 for (const lv of LEVELS) {
   const t = BG_TOP[lv.index] || [138, 99, 240];

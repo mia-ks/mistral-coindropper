@@ -21,9 +21,15 @@ function test(name, fn) { _tests.push([name, fn]); } // registered now, run afte
 const near = (a, b, eps = 0.01) => Math.abs(a - b) <= eps;
 
 // ---------- layout fidelity vs extracted data ----------
-test('19 levels, all with goal 100 from Level.targetCoins', () => {
+test('19 levels; goals = store-evidenced stage targets, else extracted Level.targetCoins (100)', () => {
   assert.strictEqual(LEVELS.length, 19);
-  for (const lv of LEVELS) assert.strictEqual(lv.goal, 100);
+  // prefab field is a 100-placeholder on every level; real targets (LevelDatabase SO)
+  // are evidenced by the original's store screenshots for these stages:
+  const evidenced = { 1: 300, 5: 720, 7: 960, 9: 1500, 10: 2000, 14: 3600, 15: 3850 };
+  for (const lv of LEVELS) {
+    const want = evidenced[lv.index] != null ? evidenced[lv.index] : 100;
+    assert.strictEqual(lv.goal, want, 'level ' + lv.index + ' goal');
+  }
 });
 
 test('tier count per level matches extracted PusherInteraction count', () => {

@@ -121,6 +121,7 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
       // (grey machine bases) and 'BasePortal' are NOT environment materials and
       // keep their extracted colors. BG housing colliders are unaffected
       // (physics).
+      let envRecolored = false;
       if (/(_Base$|_base$|_Base |^Base_Mat)|^Background_Mat$/.test(def.name)) {
         // BG_TOP values are sRGB samples from the original's store screenshots:
         // convert sRGB -> linear working space (three r152+ ColorManagement),
@@ -129,8 +130,18 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
         const c = new THREE.Color();
         c.setRGB(t[0] / 255, t[1] / 255, t[2] / 255, THREE.SRGBColorSpace);
         [r, g, b] = [c.r, c.g, c.b];
+        envRecolored = true;
       }
       const map = texFor(def);
+      // Round 23: a mid-grey base color multiplied over a near-white (ivory, mean
+      // 241,238,231) texture double-darkens the mesh to flat grey. Where the
+      // extracted texture is light and the base color is neutral grey, drop the base
+      // to white and let the texture carry the tint (URP-style: color x BaseMap, with
+      // the map doing the coloring).
+      if (!envRecolored && map) {
+        const [r0, g0, b0] = def.color;
+        if (Math.abs(r0 - g0) < 0.03 && Math.abs(g0 - b0) < 0.06 && r0 > 0.4 && r0 < 0.95) [r, g, b] = [1, 1, 1];
+      }
       const blending = (def.mode != null && def.mode >= 2) || a < 0.995;
       mat = new THREE.MeshStandardMaterial({
         color: new THREE.Color(r, g, b), map,
@@ -271,8 +282,13 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
     return tex;
   }
 
-  function coinMesh(def) {
-    const g = new THREE.Group();
+  // Round 23: coin assets (geometry, materials, canvas texture) are IMMUTABLE per
+  // coin type and shared by every coin mesh - coinMesh() no longer allocates per
+  // coin. disposeCoinAssets() releases them on level change.
+  const coinAssets = new Map(); // coinId -> { geo, mats, tex }
+  function coinAssetsFor(def) {
+    let a = coinAssets.get(def.id);
+    if (a) return a;
     // round 20: ONE cylinder (same R and H as the physical Rapier ColliderDesc.cylinder,
     // axis Y) with a 3-material array on CylinderGeometry's groups [side, top, bottom] -
     // no two coincident cylinders, so no depth-buffer conflicts. Rim gets the rim material,
@@ -283,7 +299,21 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
     const tex = coinTexture(def.symbol, def.color);
     if (tex) faceMat.map = tex;
     const geo = new THREE.CylinderGeometry(W.coinR, W.coinR, W.coinH, 20);
-    const mesh = new THREE.Mesh(geo, [rimMat, faceMat, faceMat]); // groups: 0 side, 1 top, 2 bottom
+    a = { geo, mats: [rimMat, faceMat, faceMat], tex };
+    coinAssets.set(def.id, a);
+    return a;
+  }
+  function disposeCoinAssets() {
+    for (const a of coinAssets.values()) {
+      a.geo.dispose();
+      for (const m of a.mats) { if (m.map) m.map.dispose(); m.dispose(); }
+    }
+    coinAssets.clear();
+  }
+  function coinMesh(def) {
+    const a = coinAssetsFor(def);
+    const g = new THREE.Group();
+    const mesh = new THREE.Mesh(a.geo, a.mats); // groups: 0 side, 1 top, 2 bottom
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     g.add(mesh);
@@ -416,9 +446,14 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
         scene.add(m);
         return m;
       };
-      const glow = mk(r, 0x9fe8ff, 0.75);
-      const core = mk(r * 0.55, 0xffffff, 0.85);
-      portalFx.push({ glow, core, baseR: r, center, thin, phase: center[0] * 1.7 + center[2] * 2.3 });
+      // round 23: distinguish entrance vs exit like the original (Stage 14: fiery
+      // orange entrance "In Portal", blue exit "Out Portal")
+      const isEntrance = ch.some((c) => c === 'In Portal');
+      const glowCol = isEntrance ? 0xff8c2e : 0x5fc8ff;
+      const coreCol = isEntrance ? 0xffd9a0 : 0xffffff;
+      const glow = mk(r, glowCol, 0.8);
+      const core = mk(r * 0.55, coreCol, 0.9);
+      portalFx.push({ glow, core, baseR: r, center, thin, entrance: isEntrance, phase: center[0] * 1.7 + center[2] * 2.3 });
     }
     // Round 22: the dispenser's spawn gate rods render as white vertical "rails"
     // beside the blue launcher box; the original conceals them inside the dispenser
@@ -435,7 +470,11 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
       if (nearGateGos.size) {
         for (const g of instanceGroups) {
           const ch = g.userData.chain || [];
-          if (ch.some((c) => nearGateGos.has(c)) && /^(LeftRod|RightRod)$/.test(g.name || '')) g.visible = false;
+          // round 23: hide ALL spawn-gate part meshes (rods = the two long rails,
+          // Option bars, Screen = the large tray beneath the dispenser). Only the
+          // rods carry colliders (MeshCollider walls, untouched); Option/Screen are
+          // visual-only. The original shows just the compact blue launcher box.
+          if (ch.some((c) => nearGateGos.has(c)) && /(Rod|Screen|Option)/.test(g.name || '')) g.visible = false;
         }
       }
     }
@@ -692,6 +731,7 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
 
     function setLevel(lv, wrld) {
       level = lv; world = wrld;
+      disposeCoinAssets(); // round 23: release the previous level's shared coin assets
       built = buildScene(world);
       coinMeshes = new Map();
       applyCamera(camera, level, (canvas.clientWidth || 1) / (canvas.clientHeight || 1), world);
@@ -758,10 +798,10 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
       renderer.render(built.scene, camera);
     }
 
-    return { render, resize, setLevel, coinMesh, applyCamera, spawnCollectFx, whenTexturesReady: () => Promise.all(pendingTex), get camera() { return camera; }, get built() { return built; }, get world() { return world; } };
+    return { render, resize, setLevel, coinMesh, applyCamera, spawnCollectFx, whenTexturesReady: () => Promise.all(pendingTex), info: () => renderer.info.memory, get camera() { return camera; }, get built() { return built; }, get world() { return world; } };
   }
 
-  return { buildScene, create, coinMesh, applyCamera, fitCameraToWorld, updateAnimations, HIDE_CHAINS };
+  return { buildScene, create, coinMesh, applyCamera, fitCameraToWorld, updateAnimations, disposeCoinAssets, coinAssets, HIDE_CHAINS };
 }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { makeRenderer };

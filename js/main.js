@@ -21,7 +21,7 @@ window.__game = game;
 window.__view = view;
 window.__engine = engine; // debug/screenshot hook: lets tests read Rapier contact manifolds in-page
 window.__demo = {
-  setLevel(n) { game.loadLevel(n - 1); selectedMachine = null; view.setLevel(LEVELS[game.state.levelIndex], game.world); refreshHud(); refreshUpgrades(); },
+  setLevel(n) { game.loadLevel(n - 1); view.setLevel(LEVELS[game.state.levelIndex], game.world); captureCamBase(); refreshHud(); refreshUpgrades(); },
   simulate(seconds, dropEvery) {
     game.state.freezeLevel = true; // capture the requested level: never auto-advance mid-sim
     game.state.progress = 0;
@@ -34,7 +34,7 @@ window.__demo = {
   },
 };
 view.resize();
-window.addEventListener('resize', () => view.resize());
+window.addEventListener('resize', () => { view.resize(); if (camBase) captureCamBase(); });
 
 // round 21/22: collection FX (green monetary label + restrained particle burst) - visual only
 game.setFxSink((coin, value) => { if (view.spawnCollectFx) view.spawnCollectFx(coin, value); audio.collect(); });
@@ -55,51 +55,86 @@ game.setFxSink((coin, value) => { if (view.spawnCollectFx) view.spawnCollectFx(c
   syncSnd();
 })();
 
-// ---- machine selection: tapping a machine shows its contextual upgrade control ----
-let selectedMachine = null;
-const raycaster = new THREE.Raycaster();
-canvas.addEventListener('pointerdown', (ev) => {
-  const m = pickMachine(ev);
-  if (m) { selectedMachine = m; refreshUpgrades(); refreshHud(); return; }
-  selectedMachine = null; refreshUpgrades();
-  const c = game.drop();
-  if (c && window.playCoin) window.playCoin();
-});
-function pickMachine(ev) {
-  const world = game.world;
-  if (!world || !view.built) return null;
-  window.__lastPick = null;
-  const rect = canvas.getBoundingClientRect();
-  const nx = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
-  const ny = -(((ev.clientY - rect.top) / rect.height) * 2 - 1);
-  raycaster.setFromCamera(new THREE.Vector2(nx, ny), view.camera);
-  // test all visible static instances + dozer plates, then map the hit back to a
-  // machine through the instance's ancestor chain (round 22: machine viz groups
-  // alone can be missed when the ray passes through a part's hole)
-  const groups = view.built.instanceGroups.filter((g) => g.visible !== false);
-  for (const g of view.built.dozerAnims.map((d) => d.grp)) if (g.visible !== false) groups.push(g);
-  const hits = raycaster.intersectObjects(groups, true);
-  for (const h of hits) {
-    let o = h.object;
-    while (o && !o.userData.inst) o = o.parent;
-    if (o) {
-      const chain = o.userData.chain || [];
-      const m = world.machines.find((mm) => chain.includes(mm.go));
-      if (m) return m;
-    }
-    // fallback: machine whose interaction box contains the hit point (covers
-    // machine base walls whose chain doesn't include the machine GO name)
-    const p = h.point;
-    const m = world.machines.find((mm) => mm.box &&
-      p.x >= mm.box.min[0] - 0.5 && p.x <= mm.box.max[0] + 0.5 &&
-      p.y >= mm.box.min[1] - 0.5 && p.y <= mm.box.max[1] + 0.5 &&
-      p.z >= mm.box.min[2] - 0.5 && p.z <= mm.box.max[2] + 0.5);
-    if (m) return m;
-  }
-  return null;
-}
-window.__pickMachine = pickMachine; // debug hook
+// ---- Round 23: camera interaction (original supports pan + zoom gestures).
+// The DEFAULT camera stays the extracted zoomIn pose (camBase); gestures apply a
+// transient offset (panOffset / zoomK) on top, applied every frame before render.
+// Single-finger drag = vertical pan; two-finger pinch / wheel = zoom; a tap
+// (no movement) dispenses a coin. Double-click resets the view. ----
+let camBase = null; // { pos, quat, dist, pivot }
+let panOffset = new THREE.Vector3();
+let zoomK = 1;
+const pointers = new Map();
+let pinchDist = 0;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
+function captureCamBase() {
+  if (!view.camera) return;
+  const lv = LEVELS[game.state.levelIndex];
+  const c = new THREE.Vector3();
+  let n = 0;
+  for (const t of lv.tiers || []) {
+    if (t.visual) { c.add(new THREE.Vector3((t.visual.min[0] + t.visual.max[0]) / 2, (t.visual.min[1] + t.visual.max[1]) / 2, (t.visual.min[2] + t.visual.max[2]) / 2)); n++; }
+  }
+  if (lv.spawn && lv.spawn.point) { c.add(new THREE.Vector3(...lv.spawn.point)); n++; }
+  if (!n) c.set(0, 10, 0); else c.multiplyScalar(1 / n);
+  camBase = {
+    pos: view.camera.position.clone(),
+    quat: view.camera.quaternion.clone(),
+    pivot: c,
+    dist: view.camera.position.distanceTo(c),
+  };
+}
+
+function applyCameraGestures() {
+  if (!camBase || !view.camera) return;
+  const cam = view.camera;
+  cam.quaternion.copy(camBase.quat);
+  const rel = camBase.pos.clone().sub(camBase.pivot).multiplyScalar(zoomK);
+  cam.position.copy(camBase.pivot).add(rel).add(panOffset);
+}
+
+canvas.addEventListener('pointerdown', (ev) => {
+  try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* synthetic pointers in tests */ }
+  pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, moved: 0 });
+  if (pointers.size === 2) {
+    const p = [...pointers.values()];
+    pinchDist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+  }
+});
+canvas.addEventListener('pointermove', (ev) => {
+  const p = pointers.get(ev.pointerId);
+  if (!p) return;
+  const dx = ev.clientX - p.x, dy = ev.clientY - p.y;
+  p.moved += Math.abs(dx) + Math.abs(dy);
+  if (pointers.size === 1) {
+    // vertical panning (screen-vertical ~= world +Y for this camera)
+    panOffset.y = clamp(panOffset.y - dy * 0.045, -25, 25);
+  } else if (pointers.size === 2) {
+    p.x = ev.clientX; p.y = ev.clientY;
+    const q2 = [...pointers.values()];
+    const d = Math.hypot(q2[0].x - q2[1].x, q2[0].y - q2[1].y);
+    if (pinchDist > 0 && d > 0) zoomK = clamp(zoomK * (pinchDist / d), 0.35, 2.2);
+    pinchDist = d;
+    return;
+  }
+  p.x = ev.clientX; p.y = ev.clientY;
+});
+canvas.addEventListener('pointerup', (ev) => {
+  const p = pointers.get(ev.pointerId);
+  pointers.delete(ev.pointerId);
+  if (pointers.size < 2) pinchDist = 0;
+  if (p && p.moved < 8 && pointers.size === 0) {
+    const c = game.drop(); // tap (not a gesture) dispenses a coin
+    if (c && window.playCoin) window.playCoin();
+  }
+});
+canvas.addEventListener('pointercancel', (ev) => { pointers.delete(ev.pointerId); if (pointers.size < 2) pinchDist = 0; });
+canvas.addEventListener('wheel', (ev) => { ev.preventDefault(); zoomK = clamp(zoomK * (ev.deltaY > 0 ? 1.12 : 0.89), 0.35, 2.2); }, { passive: false });
+canvas.addEventListener('dblclick', () => { panOffset.set(0, 0, 0); zoomK = 1; });
+
+// ---- Round 23: persistent contextual upgrade indicators, one per machine, anchored
+// next to the machine (world anchor projected to screen every frame). Costs are
+// dollars (cash) like the extracted InteractorUpgradeButtonView. ----
 function fmt(n) { return Math.floor(n).toLocaleString('en-US'); }
 
 function refreshHud() {
@@ -129,47 +164,45 @@ function refreshHud() {
 
 function refreshUpgrades() {
   const s = game.state;
-  // Round 22: global controls are wired FIRST, independent of machine selection
-  // (previously the early return left the Coins/s button dead until a machine was
-  // tapped).
+  // global Coins/s button is wired FIRST, independent of machines (round-22 fix)
   const rb = document.getElementById('rate-btn');
   const vcost = 3 + (s.globalUpgrades.value || 0) * 2;
   rb.disabled = s.gems < vcost;
   rb.onclick = () => { if (game.upgradeGlobal('value')) { audio.buy(); refreshUpgrades(); refreshHud(); } };
-  // contextual machine upgrade indicator (positioned next to the machine, see
-  // updateMachineIndicator)
-  const wrap = document.getElementById('machine-upg');
-  const btn = document.getElementById('machine-upg-btn');
-  const badge = document.getElementById('machine-upg-badge');
-  if (!selectedMachine || !game.world) { wrap.classList.add('hidden'); return; }
-  const m = selectedMachine;
-  const label = (CONFIG.machineTypes[m.type] || {}).label || m.type;
-  const lvl = s.upgrades[m.id] || 0;
-  const cost = Math.ceil(CONFIG.machineCostBase * Math.pow(CONFIG.machineCostMult, lvl));
-  document.getElementById('machine-upg-label').textContent = label;
-  document.getElementById('machine-upg-cost').textContent = '$' + fmt(cost);
-  badge.textContent = lvl;
-  btn.disabled = lvl >= CONFIG.machineMaxLevel || s.gems < cost;
-  btn.onclick = () => { if (game.upgradeMachine(m.id)) { audio.buy(); refreshUpgrades(); refreshHud(); updateMachineIndicator(); } };
-  wrap.classList.remove('hidden');
-  updateMachineIndicator();
+  // persistent per-machine upgrade buttons (dollar cost, deducts cash)
+  const box = document.getElementById('machine-upgs');
+  box.innerHTML = '';
+  if (!game.world) return;
+  for (const m of game.world.machines) {
+    const label = (CONFIG.machineTypes[m.type] || {}).label || m.type;
+    const lvl = s.upgrades[m.id] || 0;
+    const cost = Math.ceil(CONFIG.machineCostBase * Math.pow(CONFIG.machineCostMult, lvl));
+    const b = document.createElement('button');
+    b.className = 'upg-ind';
+    b.innerHTML = '<span class="upg-name">' + label + '</span> <span class="cost">$' + fmt(cost) + '</span><span class="upg-badge">' + lvl + '</span>';
+    b.disabled = lvl >= CONFIG.machineMaxLevel || s.cash < cost;
+    b.onclick = () => { if (game.upgradeMachine(m.id)) { audio.buy(); refreshUpgrades(); refreshHud(); } };
+    box.appendChild(b);
+  }
+  updateMachineIndicators();
 }
 
-// Round 22: project the selected machine's world-space anchor (top center of its
-// interaction box + 1.2) into screen coordinates and place the upgrade indicator
-// alongside the machine, as in the original. Re-run every frame so it tracks the
-// camera.
-function updateMachineIndicator() {
-  const wrap = document.getElementById('machine-upg');
-  if (!selectedMachine || !game.world || !view.built || !view.camera) return;
-  const m = selectedMachine;
-  const b = m.box || { min: [m.x - 1, m.y - 1, m.z - 1], max: [m.x + 1, m.y + 2, m.z + 1] };
-  const p = new THREE.Vector3((b.min[0] + b.max[0]) / 2, b.max[1] + 1.2, (b.min[2] + b.max[2]) / 2).project(view.camera);
-  if (p.z > 1 || Math.abs(p.x) > 1.2 || p.y > 1.1) { wrap.classList.add('hidden'); return; }
+function updateMachineIndicators() {
+  const box = document.getElementById('machine-upgs');
+  if (!game.world || !view.built || !view.camera) return;
   const w = canvas.clientWidth || 1080, h = canvas.clientHeight || 1920;
-  wrap.classList.remove('hidden');
-  wrap.style.left = Math.min(w - 150, Math.max(150, (p.x * 0.5 + 0.5) * w)) + 'px';
-  wrap.style.top = Math.max(120, (-p.y * 0.5 + 0.5) * h - 40) + 'px';
+  const ms = game.world.machines;
+  const kids = box.children;
+  for (let i = 0; i < kids.length && i < ms.length; i++) {
+    const m = ms[i];
+    const el = kids[i];
+    const b = m.box || { min: [m.x - 1, m.y - 1, m.z - 1], max: [m.x + 1, m.y + 2, m.z + 1] };
+    const p = new THREE.Vector3((b.min[0] + b.max[0]) / 2, b.max[1] + 1.0, (b.min[2] + b.max[2]) / 2).project(view.camera);
+    if (p.z > 1 || Math.abs(p.x) > 1.15 || p.y > 1.05 || p.y < -1.15) { el.style.display = 'none'; continue; }
+    el.style.display = 'flex';
+    el.style.left = Math.min(w - 130, Math.max(130, (p.x * 0.5 + 0.5) * w)) + 'px';
+    el.style.top = Math.max(100, (-p.y * 0.5 + 0.5) * h - 30) + 'px';
+  }
 }
 
 let last = performance.now();
@@ -178,15 +211,17 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   if (!FREEZE) game.tick(dt);
-  if (view.world !== game.world) view.setLevel(LEVELS[game.state.levelIndex], game.world);
+  if (view.world !== game.world) { view.setLevel(LEVELS[game.state.levelIndex], game.world); captureCamBase(); }
+  applyCameraGestures(); // round 23: pan/zoom gestures, default pose preserved as base
   view.render(dt);
-  updateMachineIndicator(); // track camera movement
+  updateMachineIndicators(); // track camera movement
   hudTimer += dt;
   if (hudTimer > 0.15) { hudTimer = 0; refreshHud(); refreshUpgrades(); }
   saveTimer += dt;
   if (saveTimer > 5) { saveTimer = 0; game.save(); }
   requestAnimationFrame(frame);
 }
+captureCamBase();
 window.addEventListener('beforeunload', () => game.save());
 refreshHud();
 refreshUpgrades();

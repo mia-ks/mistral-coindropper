@@ -124,11 +124,14 @@ function makeGame(CONFIG, LEVELS, engine) {
   }
 
   function upgradeMachine(id) {
+    // Round 23: machine (interactor) upgrades cost DOLLARS, not gems — the extracted
+    // InteractorUpgradeButtonView carries a "Dollar Currency Icon" and
+    // InteractorUpgradeController._currentUpgradeCost is a cash amount.
     const lvl = (state.upgrades[id] || 0);
     if (lvl >= CONFIG.machineMaxLevel) return false;
     const cost = Math.ceil(CONFIG.machineCostBase * Math.pow(CONFIG.machineCostMult, lvl));
-    if (state.gems < cost) return false;
-    state.gems -= cost;
+    if (state.cash < cost) return false;
+    state.cash -= cost;
     state.upgrades[id] = lvl + 1;
     if (world) {
       const m = world.machines.find((x) => x.id === id);

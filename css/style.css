@@ -101,27 +101,26 @@ body {
 }
 .set-btn:hover { background: #5b3fb0; }
 
-/* contextual machine upgrade indicator: positioned per-frame next to the selected
-   machine (world anchor projected to screen), original style: green button + badge */
-#machine-upg {
-  position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%); z-index: 10;
-  display: flex; align-items: center; gap: 8px;
-}
-#machine-upg.hidden { display: none; }
-#machine-upg-btn {
-  border: none; border-radius: 14px; cursor: pointer;
+/* persistent per-machine upgrade indicators, anchored next to each machine
+   (projected per frame), original style: green button + yellow level badge */
+#machine-upgs { position: fixed; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; }
+.upg-ind {
+  position: absolute; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 7px;
+  border: none; border-radius: 12px; cursor: pointer; pointer-events: auto;
   background: linear-gradient(180deg, #4fe07a, #22a844);
-  color: #fff; font-weight: 900; font-size: 18px; padding: 12px 20px;
-  box-shadow: 0 4px 0 #146b2a, 0 6px 12px rgba(0,0,0,.35);
+  color: #fff; font-weight: 900; font-size: 15px; padding: 7px 12px;
+  box-shadow: 0 3px 0 #146b2a, 0 5px 10px rgba(0,0,0,.35);
   text-shadow: 0 1px 2px rgba(0,0,0,.4);
+  white-space: nowrap;
 }
-#machine-upg-btn:disabled { filter: grayscale(.7) brightness(.75); cursor: default; }
-#machine-upg-btn .cost { color: #fff3b0; }
-#machine-upg-badge {
-  min-width: 40px; height: 40px; border-radius: 50%;
+.upg-ind:disabled { filter: grayscale(.7) brightness(.75); cursor: default; }
+.upg-ind .cost { color: #fff3b0; }
+.upg-ind .upg-badge {
+  min-width: 26px; height: 26px; border-radius: 50%;
   background: linear-gradient(180deg, #ffe066, #ffb62e); color: #4a2c00;
-  font-weight: 900; font-size: 20px; display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 3px 0 #a86e00, 0 4px 8px rgba(0,0,0,.35);
+  font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 0 #a86e00;
 }
 
 #bottombar {
