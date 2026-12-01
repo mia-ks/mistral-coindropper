@@ -9,22 +9,36 @@
 </head>
 <body>
 <div id="stage"><canvas id="gl"></canvas></div>
+<div id="fx"></div>
+<!-- Round 21 HUD: reconstructed from the original's store screenshots (re/refshots-hi).
+     Layout: top-left settings gear; top-center "Stage N" + progress bar with "x / goal";
+     top-right stacked currency pills (cash $, gems); bottom-left coin pill + charge pips;
+     bottom-center contextual machine-upgrade button (shown when a machine is tapped);
+     bottom-right green "Coins/s" income pill with level badge (upgrades coin value).
+     The original's green "+" buttons next to currencies open purchases - excluded here
+     (clean edition: no ads, no tracking, no IAP). -->
 <div id="hud">
-  <div class="pill" id="hud-coins">&#129689; 0</div>
-  <div class="pill" id="hud-cash">$ 0</div>
-  <div class="pill" id="hud-gems">&#128142; 0</div>
+  <button id="gear-btn" title="settings">&#9881;</button>
   <div id="level-wrap">
-    <div id="level-label">LEVEL 1 / 19</div>
+    <div id="level-label">Stage 1</div>
     <div id="progress"><div id="progress-fill"></div><span id="progress-text">0 / 100</span></div>
   </div>
-  <div id="charges"></div>
+  <div id="currencies">
+    <div class="pill cur"><span class="cur-ico cash-ico">$</span><span id="hud-cash">0</span></div>
+    <div class="pill cur"><span class="cur-ico gem-ico">&#9670;</span><span id="hud-gems">0</span></div>
+  </div>
 </div>
 <div id="combo"></div>
-<div id="upgrades"><div id="upgrades-title">UPGRADES</div><div id="upgrades-list"></div></div>
+<div id="machine-upg" class="hidden">
+  <button id="machine-upg-btn"><span id="machine-upg-label">Machine</span> <span class="cost" id="machine-upg-cost">$0</span></button>
+  <div id="machine-upg-badge">0</div>
+</div>
 <div id="bottombar">
-  <div class="bpill" id="bb-coins">&#129689; 0</div>
-  <div class="bpill" id="bb-rate">Coins/s $0</div>
-  <button id="shop-btn">SHOP</button>
+  <div id="bb-left">
+    <div class="pill" id="bb-coins"><span class="cur-ico coin-ico">&#9679;</span> <span id="hud-bank">0</span></div>
+    <div id="charges"></div>
+  </div>
+  <button id="rate-btn"><span id="rate-label">Coins/s</span><span id="bb-rate">$0</span><span id="rate-badge">0</span></button>
 </div>
 <div id="footer">tap the machine to drop a coin &mdash; no ads, no tracking, no purchases</div>
 <script src="js/meshlib.js"></script>

@@ -19,7 +19,7 @@ window.__game = game;
 window.__view = view;
 window.__engine = engine; // debug/screenshot hook: lets tests read Rapier contact manifolds in-page
 window.__demo = {
-  setLevel(n) { game.loadLevel(n - 1); view.setLevel(LEVELS[game.state.levelIndex], game.world); refreshHud(); refreshUpgrades(); },
+  setLevel(n) { game.loadLevel(n - 1); selectedMachine = null; view.setLevel(LEVELS[game.state.levelIndex], game.world); refreshHud(); refreshUpgrades(); },
   simulate(seconds, dropEvery) {
     game.state.freezeLevel = true; // capture the requested level: never auto-advance mid-sim
     game.state.progress = 0;
@@ -34,21 +34,53 @@ window.__demo = {
 view.resize();
 window.addEventListener('resize', () => view.resize());
 
-canvas.addEventListener('pointerdown', () => {
+// round 21: collection FX (monetary label + particle burst) - visual only
+game.setFxSink((coin, value) => { if (view.spawnCollectFx) view.spawnCollectFx(coin, value); });
+
+// ---- machine selection: tapping a machine shows its contextual upgrade control ----
+let selectedMachine = null;
+const raycaster = new THREE.Raycaster();
+canvas.addEventListener('pointerdown', (ev) => {
+  const m = pickMachine(ev);
+  if (m) { selectedMachine = m; refreshUpgrades(); refreshHud(); return; }
+  selectedMachine = null; refreshUpgrades();
   const c = game.drop();
   if (c && window.playCoin) window.playCoin();
 });
+function pickMachine(ev) {
+  const world = game.world;
+  if (!world || !view.built) return null;
+  const rect = canvas.getBoundingClientRect();
+  const nx = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+  const ny = -(((ev.clientY - rect.top) / rect.height) * 2 - 1);
+  raycaster.setFromCamera(new THREE.Vector2(nx, ny), view.camera);
+  const groups = [];
+  for (const m of world.machines) for (const g of (m.vizGroups || [])) groups.push(g);
+  for (const g of view.built.dozerAnims.map((d) => d.grp)) groups.push(g);
+  const hits = raycaster.intersectObjects(groups, true);
+  if (!hits.length) return null;
+  let o = hits[0].object;
+  while (o && !o.userData.inst) o = o.parent;
+  if (!o) return null;
+  const chain = o.userData.chain || [];
+  const m = world.machines.find((mm) => chain.includes(mm.go));
+  if (m) return m;
+  // dozer plate hit -> its tier is not a machine; treat as empty tap
+  return null;
+}
+
+function fmt(n) { return Math.floor(n).toLocaleString('en-US'); }
 
 function refreshHud() {
   const s = game.state;
-  document.getElementById('hud-coins').textContent = '\u{1FA99} ' + Math.floor(s.bank);
-  document.getElementById('hud-cash').textContent = '$ ' + Math.floor(s.cash);
-  document.getElementById('hud-gems').textContent = '\u{1F48E} ' + Math.floor(s.gems);
+  document.getElementById('hud-cash').textContent = fmt(s.cash);
+  document.getElementById('hud-gems').textContent = fmt(s.gems);
+  document.getElementById('hud-bank').textContent = fmt(s.bank);
   const lv = LEVELS[s.levelIndex];
-  document.getElementById('level-label').textContent = 'LEVEL ' + (s.levelIndex + 1) + ' / ' + LEVELS.length;
+  document.getElementById('level-label').textContent = 'Stage ' + (s.levelIndex + 1);
   const pct = Math.min(100, (100 * s.progress) / lv.goal);
   document.getElementById('progress-fill').style.width = pct + '%';
-  document.getElementById('progress-text').textContent = Math.floor(Math.min(s.progress, lv.goal)) + ' / ' + lv.goal;
+  document.getElementById('progress-text').textContent = fmt(Math.min(s.progress, lv.goal)) + ' / ' + fmt(lv.goal);
   const cap = lv.spawn.maxCharges + s.globalUpgrades.capacity * 5;
   const box = document.getElementById('charges');
   box.innerHTML = '';
@@ -57,29 +89,35 @@ function refreshHud() {
     d.className = 'pip' + (i < s.charges ? '' : ' empty');
     box.appendChild(d);
   }
-  document.getElementById('bb-coins').textContent = '\u{1FA99} ' + Math.floor(s.bank);
-  document.getElementById('bb-rate').textContent = 'Coins/s $' + Math.floor(s.incomeRate);
+  document.getElementById('bb-rate').textContent = '$' + fmt(s.incomeRate);
+  document.getElementById('rate-badge').textContent = s.globalUpgrades.value || 0;
   const combo = document.getElementById('combo');
   if (s.combo >= 2) { combo.textContent = 'x' + s.combo + ' COMBO'; combo.classList.add('show'); }
   else combo.classList.remove('show');
 }
 
 function refreshUpgrades() {
+  // contextual machine upgrade control (bottom-center), original style
+  const wrap = document.getElementById('machine-upg');
+  const btn = document.getElementById('machine-upg-btn');
+  const badge = document.getElementById('machine-upg-badge');
   const s = game.state;
-  const list = document.getElementById('upgrades-list');
-  list.innerHTML = '';
-  const lv = LEVELS[s.levelIndex];
-  for (const m of game.world ? game.world.machines : []) {
-    const label = (CONFIG.machineTypes[m.type] || {}).label || m.type;
-    const lvl = s.upgrades[m.id] || 0;
-    const cost = Math.ceil(CONFIG.machineCostBase * Math.pow(CONFIG.machineCostMult, lvl));
-    const b = document.createElement('button');
-    b.className = 'upg';
-    b.innerHTML = label + ' ' + (lvl > 0 ? 'Lv' + lvl : '') + ' <span class="cost">\u{1F48E}' + cost + '</span>';
-    b.disabled = lvl >= CONFIG.machineMaxLevel || s.gems < cost;
-    b.onclick = () => { if (game.upgradeMachine(m.id)) { refreshUpgrades(); refreshHud(); } };
-    list.appendChild(b);
-  }
+  if (!selectedMachine || !game.world) { wrap.classList.add('hidden'); return; }
+  const m = selectedMachine;
+  const label = (CONFIG.machineTypes[m.type] || {}).label || m.type;
+  const lvl = s.upgrades[m.id] || 0;
+  const cost = Math.ceil(CONFIG.machineCostBase * Math.pow(CONFIG.machineCostMult, lvl));
+  document.getElementById('machine-upg-label').textContent = label;
+  document.getElementById('machine-upg-cost').textContent = '$' + fmt(cost);
+  badge.textContent = lvl;
+  btn.disabled = lvl >= CONFIG.machineMaxLevel || s.gems < cost;
+  btn.onclick = () => { if (game.upgradeMachine(m.id)) { refreshUpgrades(); refreshHud(); } };
+  wrap.classList.remove('hidden');
+  // bottom-right green Coins/s pill upgrades coin value (gems)
+  const rb = document.getElementById('rate-btn');
+  const vcost = 3 + (s.globalUpgrades.value || 0) * 2;
+  rb.disabled = s.gems < vcost;
+  rb.onclick = () => { if (game.upgradeGlobal('value')) { refreshUpgrades(); refreshHud(); } };
 }
 
 let last = performance.now();

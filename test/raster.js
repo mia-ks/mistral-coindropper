@@ -27,6 +27,8 @@ function makeRasterizer(THREE) {
     built.scene.traverse((obj) => {
       if (!obj.isMesh || !obj.geometry) return;
       if (obj.userData && obj.userData.skipRaster) return;
+      // round 21: HIDE_CHAINS (Collector_Base, LauncherHolder) stay invisible in tests too
+      for (let p = obj; p; p = p.parent) if (p.visible === false) return;
       const geo = obj.geometry;
       const pos = geo.attributes.position;
       const idx = geo.index;

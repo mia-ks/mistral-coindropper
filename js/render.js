@@ -13,6 +13,25 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
   const LIB = _ML.LIB;
   const MATS = _ML.MATS;
 
+  // Round 21: instance chains that must NOT render (diagnosed against the original's
+  // store screenshots with hide-diff shots; see docs/R21-VISUAL.md):
+  //  - 'Collector_Base': the huge ground slab (CoinCollector/SideWalls/Collector_Base)
+  //    has NO collider and its top sits ABOVE the collector bin rim / L14's bottom
+  //    portal, burying them (L1 slab top 1.159 > bin top 0.88; L14 slab covers the
+  //    portal base). The REAL floor is the BG_New housing mesh, which also carries
+  //    the physics trimesh collider (engine.js) - preserved. Hiding the slab exposes
+  //    the collector bin (solid container, dark open interior) and L14's portal ring,
+  //    matching the original.
+  //  - 'LauncherHolder': the dark rail pair behind the dispenser (Material.001, no
+  //    colliders) that the original does not show; the blue dispenser box is the
+  //    'Pivot/Launcher' mesh with the extracted blue Launcher_Mat texture (kept), and
+  //    the CoinSpawnController>Collider physics boxes are untouched.
+  const HIDE_CHAINS = ['Collector_Base', 'LauncherHolder'];
+  function chainHidden(inst) {
+    const ch = (inst.chain || []).join('/');
+    return HIDE_CHAINS.some((h) => ch.includes(h));
+  }
+
   function yawDirLocal(yawDeg) {
     const r = (yawDeg * Math.PI) / 180;
     return [Math.sin(r), Math.cos(r)];
@@ -103,8 +122,13 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
       // keep their extracted colors. BG housing colliders are unaffected
       // (physics).
       if (/(_Base$|_base$|_Base |^Base_Mat)|^Background_Mat$/.test(def.name)) {
+        // BG_TOP values are sRGB samples from the original's store screenshots:
+        // convert sRGB -> linear working space (three r152+ ColorManagement),
+        // NOT raw into the linear constructor (that washed them out).
         const t = (typeof CURRENT_BG !== 'undefined' && CURRENT_BG) || [138, 99, 240];
-        [r, g, b] = [t[0] / 255, t[1] / 255, t[2] / 255];
+        const c = new THREE.Color();
+        c.setRGB(t[0] / 255, t[1] / 255, t[2] / 255, THREE.SRGBColorSpace);
+        [r, g, b] = [c.r, c.g, c.b];
       }
       const map = texFor(def);
       const blending = (def.mode != null && def.mode >= 2) || a < 0.995;
@@ -134,7 +158,13 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
     return matCache.get(key);
   }
   function instMat(inst, s) {
-    if (inst.mats && inst.mats.length) return matByPid(inst.mats[s % inst.mats.length]);
+    if (inst.mats && inst.mats.length) {
+      const pid = inst.mats[s % inst.mats.length];
+      // Round 21: if the material pid is absent from the extracted table, do NOT
+      // assume grey - use the renderer's own vertex colors for this instance.
+      if (MATS[String(pid)] || MATS[pid]) return matByPid(pid);
+      return matFor(inst.colors, s);
+    }
     return matFor(inst.colors, s);
   }
 
@@ -168,6 +198,7 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
       grp.add(mesh);
     }
     scene.add(grp);
+    if (chainHidden(inst)) grp.visible = false; // round 21: see HIDE_CHAINS (no colliders involved)
     return grp;
   }
 
@@ -259,10 +290,15 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
     scene.background = new THREE.Color(bgCss(bgTop));
     scene.fog = new THREE.Fog(bgCss(bgBottom), 120, 400);
 
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x8a7ac8, 1.6);
+    // Round 21 lighting: the original has a warm-white key from the camera side,
+    // cool-purple bounce from below, and soft contact shadows (PCFSoft). The
+    // extracted machine materials are near-white (CubenWall 0.77 + white textures),
+    // so warm light + lower roughness reads as "warm white columns" instead of flat
+    // grey.
+    const hemi = new THREE.HemisphereLight(0xfff8ff, 0x7a68c0, 1.35);
     scene.add(hemi);
-    scene.add(new THREE.AmbientLight(0xffffff, 0.35));
-    const dir = new THREE.DirectionalLight(0xffffff, 2.0);
+    scene.add(new THREE.AmbientLight(0xfff4ea, 0.28));
+    const dir = new THREE.DirectionalLight(0xfff1dc, 2.4); // warm white key
     dir.position.set(-40, 70, -50); // from the camera side (mirrored world), like the original's key light
     dir.castShadow = true;
     dir.shadow.mapSize.set(2048, 2048);
@@ -270,8 +306,14 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
     dir.shadow.camera.top = 100; dir.shadow.camera.bottom = -80;
     dir.shadow.camera.far = 400;
     dir.shadow.bias = -0.0005;
+    dir.shadow.radius = 4; // softens the PCF shadow edges (contact shadows)
     scene.add(dir);
     scene.add(dir.target);
+    // gentle warm fill from the front-bottom so shadowed faces keep saturation
+    const fill = new THREE.DirectionalLight(0xffe8d0, 0.5);
+    fill.position.set(20, 10, 60);
+    scene.add(fill);
+    scene.add(fill.target);
 
     // background housing from extracted BG_New: when the real Background.001 mesh is
     // present (bg.meshRef) it is drawn as a normal instance below (meshData.instances);
@@ -326,7 +368,61 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
     const coinGroup = new THREE.Group();
     scene.add(coinGroup);
 
-    return { scene, instanceGroups, dozerAnims, spinnerAnims, coinGroup };
+    // ---- Round 21 machine effects (purely visual; no collision geometry touched) ----
+    // Portal luminous interior: an additive disc inside each portal ring, pulsing.
+    const portalFx = [];
+    for (const m of world.machines) {
+      if (m.type !== 'Portal') continue;
+      const grp = instanceGroups.find((g) => (g.userData.chain || []).includes(m.go) && /Portal/.test(g.name || ''));
+      if (!grp || !m.box) continue;
+      const r = Math.max(0.3, ((m.box.max[0] - m.box.min[0]) + (m.box.max[2] - m.box.min[2])) / 4) * 0.82;
+      const glow = new THREE.Mesh(
+        new THREE.CircleGeometry(r, 24),
+        new THREE.MeshBasicMaterial({
+          color: 0x9fe8ff, transparent: true, opacity: 0.85,
+          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+        })
+      );
+      glow.rotation.y = Math.PI; // ring faces local -Z (the portal's exit axis)
+      glow.userData.isPortalGlow = true;
+      grp.add(glow);
+      const core = new THREE.Mesh(
+        new THREE.CircleGeometry(r * 0.55, 20),
+        new THREE.MeshBasicMaterial({
+          color: 0xffffff, transparent: true, opacity: 0.9,
+          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+        })
+      );
+      core.rotation.y = Math.PI;
+      core.userData.isPortalGlow = true;
+      grp.add(core);
+      portalFx.push({ grp, glow, core, phase: m.x * 1.7 + m.z });
+    }
+    // Fan airflow: a few translucent streak planes blown along the fan's wind axis.
+    const fanFx = [];
+    for (const m of world.machines) {
+      if (m.type !== 'Fan') continue;
+      const grp = instanceGroups.find((g) => (g.userData.chain || []).includes(m.go) && /Fan|Base/.test(g.name || ''));
+      const streaks = [];
+      for (let k = 0; k < 4; k++) {
+        const s = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.55, 0.1),
+          new THREE.MeshBasicMaterial({
+            color: 0xcfe8ff, transparent: true, opacity: 0.0,
+            blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+          })
+        );
+        s.userData.isFanStreak = true;
+        s.userData.k = k;
+        scene.add(s);
+        streaks.push(s);
+      }
+      fanFx.push({ m, grp, streaks, span: Math.max(2.5, m.box ? (m.box.max[2] - m.box.min[2]) : 3) });
+    }
+    // Collection FX pool: THREE.Points bursts (3D) + DOM labels handled in create()
+    const fxBursts = [];
+
+    return { scene, instanceGroups, dozerAnims, spinnerAnims, coinGroup, portalFx, fanFx, fxBursts };
   }
 
   function applyCamera(camera, level, aspect, world) {
@@ -494,6 +590,45 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
       }
     }
 
+    // round 21 effects: portal glow pulse + fan airflow streaks (visual only)
+    for (const pf of built.portalFx || []) {
+      const s = 1 + 0.06 * Math.sin(t * 3 + pf.phase);
+      pf.glow.scale.set(s, s, s);
+      pf.glow.material.opacity = 0.6 + 0.3 * (0.5 + 0.5 * Math.sin(t * 4 + pf.phase));
+      pf.core.material.opacity = 0.7 + 0.3 * (0.5 + 0.5 * Math.sin(t * 6 + pf.phase * 2));
+    }
+    for (const ff of built.fanFx || []) {
+      const m = ff.m;
+      const fd = yawDirLocal(m.yaw);
+      const sp = (m.params && m.params.speed) || 10;
+      for (const s of ff.streaks) {
+        const d = ((t * sp * 0.35 + s.userData.k * 0.9) % ff.span);
+        const fade = 1 - d / ff.span;
+        s.position.set(m.x + fd[0] * d, m.y + 0.15 + (s.userData.k % 2) * 0.25, m.z + fd[1] * d);
+        s.material.opacity = 0.34 * fade;
+        s.rotation.y = Math.atan2(fd[0], fd[1]); // long axis along the wind
+      }
+    }
+    // collection particle bursts
+    for (let i = (built.fxBursts || []).length - 1; i >= 0; i--) {
+      const b = built.fxBursts[i];
+      b.life -= dt;
+      if (b.life <= 0) {
+        built.scene.remove(b.points);
+        b.points.geometry.dispose();
+        built.fxBursts.splice(i, 1);
+        continue;
+      }
+      const pos = b.points.geometry.attributes.position;
+      for (let k = 0; k < b.vel.length; k++) {
+        b.vel[k][1] -= 9.8 * 1.5 * dt;
+        pos.array[k * 3] += b.vel[k][0] * dt;
+        pos.array[k * 3 + 1] += b.vel[k][1] * dt;
+        pos.array[k * 3 + 2] += b.vel[k][2] * dt;
+      }
+      pos.needsUpdate = true;
+      b.points.material.opacity = Math.min(1, b.life / 0.35);
+    }
   }
 
   function create(canvas) {
@@ -519,6 +654,40 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
       built = buildScene(world);
       coinMeshes = new Map();
       applyCamera(camera, level, (canvas.clientWidth || 1) / (canvas.clientHeight || 1), world);
+    }
+
+    // Round 21: collection FX - a gold "+N" DOM label at the projected collector
+    // position plus a small 3D particle burst. Purely visual (no physics).
+    const fxLayer = (typeof document !== 'undefined') ? document.getElementById('fx') : null;
+    function spawnCollectFx(coin, value) {
+      if (!built || !world) return;
+      const v = new THREE.Vector3(coin.x, coin.y + 0.4, coin.z).project(camera);
+      if (fxLayer && v.z < 1) {
+        const el = document.createElement('div');
+        el.className = 'fx-label';
+        el.textContent = '+' + Math.round(value);
+        const w = canvas.clientWidth || 1080, h = canvas.clientHeight || 1920;
+        el.style.left = ((v.x * 0.5 + 0.5) * w) + 'px';
+        el.style.top = ((-v.y * 0.5 + 0.5) * h) + 'px';
+        fxLayer.appendChild(el);
+        setTimeout(() => el.remove(), 1100);
+      }
+      const n = 14;
+      const pos = new Float32Array(n * 3);
+      const vel = [];
+      for (let k = 0; k < n; k++) {
+        pos[k * 3] = coin.x; pos[k * 3 + 1] = coin.y + 0.3; pos[k * 3 + 2] = coin.z;
+        const a = Math.random() * Math.PI * 2, r = 1.5 + Math.random() * 2.5;
+        vel.push([Math.cos(a) * r, 3 + Math.random() * 3.5, Math.sin(a) * r]);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const pts = new THREE.Points(g, new THREE.PointsMaterial({
+        color: 0xffd24a, size: 0.22, transparent: true, opacity: 1, depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }));
+      built.scene.add(pts);
+      built.fxBursts.push({ points: pts, vel, life: 0.7 });
     }
 
     function render(dt) {
@@ -547,10 +716,10 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
       renderer.render(built.scene, camera);
     }
 
-    return { render, resize, setLevel, coinMesh, applyCamera, whenTexturesReady: () => Promise.all(pendingTex), get camera() { return camera; }, get built() { return built; }, get world() { return world; } };
+    return { render, resize, setLevel, coinMesh, applyCamera, spawnCollectFx, whenTexturesReady: () => Promise.all(pendingTex), get camera() { return camera; }, get built() { return built; }, get world() { return world; } };
   }
 
-  return { buildScene, create, coinMesh, applyCamera, fitCameraToWorld, updateAnimations };
+  return { buildScene, create, coinMesh, applyCamera, fitCameraToWorld, updateAnimations, HIDE_CHAINS };
 }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { makeRenderer };

@@ -21,6 +21,7 @@ function makeGame(CONFIG, LEVELS, engine) {
   };
 
   let world = null;
+  let fxSink = null; // round 21: visual FX hook (collect popups/particles) set by main.js
 
   function level() { return LEVELS[state.levelIndex]; }
 
@@ -79,6 +80,7 @@ function makeGame(CONFIG, LEVELS, engine) {
       state.gems += CONFIG.levelRewardGems;
       state.bank += CONFIG.levelRewardCoinBase * (state.levelIndex + 1);
     }
+    if (fxSink) { try { fxSink(coin, value); } catch (e) { /* visual only */ } }
     return value;
   }
 
@@ -183,6 +185,7 @@ function makeGame(CONFIG, LEVELS, engine) {
 
   return {
     state, loadLevel, drop, tick, collect, upgradeMachine, upgradeGlobal, save, load, serialize,
+    setFxSink(fn) { fxSink = fn; },
     get world() { return world; }, comboMult,
   };
 }
