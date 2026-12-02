@@ -36,16 +36,20 @@ test('upgrades are keyed per stage and reapplied to behaviour on loadLevel', () 
   const g = makeGame(CONFIG, LEVELS, engine);
   g.loadLevel(0);
   g.state.cash = 100;
-  assert.ok(g.upgradeMachine(0), 'cash purchase succeeds (collections pay cash)');
-  assert.strictEqual(g.state.upgrades['0:0'], 1, 'keyed per stage');
-  const m0 = g.world.machines[0];
-  assert.strictEqual(m0.level, 2, 'world machine level follows purchase');
-  assert.notStrictEqual(m0.params, m0.baseParams || m0.params, 'params cloned+scaled at level>1');
+  // Stage 1's only machine is the MultiplyingGate, which has NO upgrade controller
+  // in the APK registry - pusher upgrades are the Stage 1 path instead
+  assert.ok(!g.upgradeMachine(0), 'gate not upgradable (not in APK registry)');
+  assert.ok(g.upgradePusher(0), 'pusher purchase succeeds (cash)');
+  assert.strictEqual(g.state.upgrades['0:p0'], 1, 'keyed per stage');
+  const p0 = g.world.tiers[0].pusher;
+  assert.strictEqual(p0.level, 2, 'world pusher level follows purchase');
+  assert.ok(p0.hold < p0.baseHold, 'hold shortened at level>1');
   g.loadLevel(1); // switch stage: no leak
-  assert.strictEqual(g.world.machines[0].level, 1, 'fresh stage starts at level 1');
+  const p1 = g.world.tiers.find((t) => t.pusher);
+  if (p1) assert.strictEqual(p1.pusher.level, 1, 'fresh stage starts at level 1');
   g.loadLevel(0); // return: persisted
-  assert.strictEqual(g.world.machines[0].level, 2, 'upgrade restored on the same stage');
-  assert.strictEqual(g.state.upgrades['0:0'], 1, 'state survives stage switches');
+  assert.strictEqual(g.world.tiers[0].pusher.level, 2, 'upgrade restored on the same stage');
+  assert.strictEqual(g.state.upgrades['0:p0'], 1, 'state survives stage switches');
 });
 
 test('tier count per level matches extracted PusherInteraction count', () => {
@@ -1235,22 +1239,51 @@ test('pusher upgrades are per-stage keyed, shorten back-hold, and do NOT scale s
   assert.ok(near(g.world.tiers[0].pusher.hold, baseHold / (1 + CONFIG.pusherEffectPerLevel), 1e-9), 'pusher upgrade restored on same stage');
 });
 
-test('machine upgrades scale the per-type primary params only (tesla hop, gate multiplier)', () => {
+test('machine upgrades: per-type primary params scaled; non-registry types rejected', () => {
   const g = makeGame(CONFIG, LEVELS, engine);
   g.loadLevel(13); // Level 14: has TeslaCoil (id 0) and MultiplyingGate (id 1)
   g.state.cash = 1000;
   const tesla = g.world.machines.find((m) => m.type === 'TeslaCoil');
   const gate = g.world.machines.find((m) => m.type === 'MultiplyingGate');
-  const hop0 = tesla.params.maxHopDistance, speed0 = tesla.params.speed;
-  const mult0 = gate.params.multiplier;
+  const sw0 = tesla.params.shockwaveMultiplier, speed0 = tesla.params.speed;
   assert.ok(g.upgradeMachine(tesla.id));
-  assert.ok(g.upgradeMachine(gate.id));
+  assert.ok(!g.upgradeMachine(gate.id), 'MultiplyingGate has no upgrade controller in the APK registry - rejected');
   const f = 1 + CONFIG.machineEffectPerLevel;
-  assert.ok(near(tesla.params.maxHopDistance, hop0 * f, 1e-9), 'tesla maxHopDistance scaled');
+  assert.ok(near(tesla.params.shockwaveMultiplier, sw0 * f, 1e-9), 'tesla shockwaveMultiplier scaled (Machine_TeslaCoil track per APK doc)');
   assert.ok(near(tesla.params.speed, speed0, 1e-9), 'tesla speed NOT scaled (per-type params)');
-  assert.ok(near(gate.params.multiplier, mult0 * f, 1e-9), 'gate multiplier scaled');
   // layout object never mutated
-  assert.ok(near(LEVELS[13].machines.find((m) => m.type === 'TeslaCoil').params.maxHopDistance, hop0, 1e-9), 'shared layout params unmutated');
+  assert.ok(near(LEVELS[13].machines.find((m) => m.type === 'TeslaCoil').params.shockwaveMultiplier, sw0, 1e-9), 'shared layout params unmutated');
+});
+
+test('dollar-gate progression completes a stage exactly once via the centralized check', () => {
+  const g = makeGame(CONFIG, LEVELS, engine);
+  g.loadLevel(0);
+  g.state.freezeLevel = true; // observe the completed flag without auto-advance
+  const goal = LEVELS[0].goal;
+  g.state.progress = goal - 1;
+  const gemsBefore = g.state.gems, cashBefore = g.state.cash;
+  // simulate a DollarGate event path: tick processes 'dollar' events with addToProgression
+  g.world.events.push({ type: 'dollar', amount: 5, addToProgression: true });
+  g.tick(1 / 60);
+  assert.strictEqual(g.state.completed, true, 'dollar gate crossing the goal completes the stage');
+  assert.strictEqual(g.state.gems, gemsBefore + CONFIG.levelRewardGems, 'reward paid once');
+  g.world.events.push({ type: 'dollar', amount: 5, addToProgression: true });
+  g.tick(1 / 60); g.tick(1 / 60);
+  assert.strictEqual(g.state.gems, gemsBefore + CONFIG.levelRewardGems, 'no repeat reward (exactly once)');
+  assert.ok(g.state.cash >= cashBefore, 'cash still credited');
+});
+
+test('spike traps destroy coins (APK destroyParticle fields) instead of flinging them', () => {
+  const g = makeGame(CONFIG, LEVELS, engine);
+  g.loadLevel(17); // Level 18 has spike traps beside the dispenser (round 26: the dispenser itself moved off the slab)
+  const spike = g.world.machines.find((m) => m.type === 'Spike');
+  assert.ok(spike, 'L18 has a spike machine');
+  // place a coin directly inside the spike trigger band and step
+  const c = engine.addCoinRaw(g.world, { id: 9001, type: 'bronze', x: spike.x, y: spike.box.max[1] + 0.2, z: spike.z });
+  assert.ok(c);
+  for (let i = 0; i < 30; i++) g.tick(1 / 60);
+  assert.ok(!g.world.coins.includes(c), 'coin destroyed by spike (removed)');
+  assert.ok(g.world.stats.lost >= 1, 'counted as lost');
 });
 
 test('offline earnings are exactly 0 when income rate is 0', () => {

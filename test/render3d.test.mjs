@@ -103,10 +103,12 @@ for (const lv of LEVELS) {
     // so they do not block delivery. Coverage is still asserted on every other edge.
     const deliverySides = new Set();
     for (const m of lv.machines || []) {
-      if (m.type !== 'ConveyorBelt' && m.type !== 'Portal' && m.type !== 'Fan') continue;
+      if (m.type !== 'ConveyorBelt' && m.type !== 'Portal' && m.type !== 'Fan' && m.type !== 'Magnet') continue;
       if (!m.box) continue;
       if (m.box.max[1] <= f.min[1] + 0.1) continue;
-      const fanOutside = m.type === 'Fan'; // a fan only delivers across an edge its zone abuts from OUTSIDE (L14), not one it spans (L6)
+      // a fan only delivers across an edge its zone abuts from OUTSIDE (L14), not one it spans (L6);
+      // magnets deliver across an edge their zone box crosses (L15 Pusher (1) maxX) - same as belts/portals
+      const fanOutside = m.type === 'Fan';
       for (const side of ['minX', 'maxX', 'minZ', 'maxZ']) {
         const [along, plane, lo, hi] = edgeOf[side];
         let g, span;

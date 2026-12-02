@@ -41,7 +41,11 @@ function makeGame(CONFIG, LEVELS, engine) {
       const f = 1 + (lvl - 1) * (CONFIG.machineEffectPerLevel || 0.2);
       const keys = (CONFIG.machineUpgradeParams && CONFIG.machineUpgradeParams[m.type]) || ['speed'];
       const params = { ...m.baseParams };
-      for (const k of keys) if (typeof params[k] === 'number') params[k] *= f;
+      for (const k of keys) {
+        if (typeof params[k] !== 'number') continue;
+        if (k[0] === '~') params[k] /= f; // '~' = inverse (durations that must shrink)
+        else params[k] *= f;
+      }
       m.params = params;
     } else {
       m.params = m.baseParams;
@@ -123,15 +127,21 @@ function makeGame(CONFIG, LEVELS, engine) {
     while (state.recent.length && now - state.recent[0][0] > 10000) state.recent.shift();
     const sum = state.recent.reduce((s, r) => s + r[1], 0);
     state.incomeRate = sum / 10;
-    // level completes only on crossing the goal
+    // level completes only on crossing the goal (any progression source, exactly once)
+    checkCompletion();
+    if (fxSink) { try { fxSink(coin, value); } catch (e) { /* visual only */ } }
+    return value;
+  }
+
+  // Round 26: centralized stage completion - called after ANY progress source
+  // (collect AND DollarGate events), completes exactly once and pays the reward once.
+  function checkCompletion() {
     const goal = level().goal;
     if (!state.completed && state.progress >= goal) {
       state.completed = true;
       state.gems += CONFIG.levelRewardGems;
       state.cash += CONFIG.levelRewardCoinBase * (state.levelIndex + 1);
     }
-    if (fxSink) { try { fxSink(coin, value); } catch (e) { /* visual only */ } }
-    return value;
   }
 
   function tick(dt) {
@@ -156,7 +166,7 @@ function makeGame(CONFIG, LEVELS, engine) {
         if (ev.type === 'collect') collect(ev.coin);
         else if (ev.type === 'dollar') {
           state.cash += ev.amount;
-          if (ev.addToProgression) state.progress += ev.amount;
+          if (ev.addToProgression) { state.progress += ev.amount; checkCompletion(); } // Round 26: dollar gates can complete a stage too
         }
       }
       world.events.length = 0;
@@ -181,6 +191,10 @@ function makeGame(CONFIG, LEVELS, engine) {
     const key = upgradeKey(id);
     const lvl = (state.upgrades[key] || 0);
     if (lvl >= CONFIG.machineMaxLevel) return false;
+    // Round 26: only types present in the APK's upgrade registry are upgradable
+    // (gates, dollar gates, spikes, lasers have no InteractorUpgradeController)
+    const target = world && world.machines.find((x) => x.id === id);
+    if (!target || (CONFIG.upgradableTypes && !CONFIG.upgradableTypes[target.type])) return false;
     const cost = Math.ceil(CONFIG.machineCostBase * Math.pow(CONFIG.machineCostMult, lvl));
     if (state.cash < cost) return false;
     state.cash -= cost;

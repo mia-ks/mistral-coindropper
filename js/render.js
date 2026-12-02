@@ -678,6 +678,9 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
               ch.material.emissiveIntensity = ch.userData.baseEmissiveIntensity;
             }
           }
+        } else if ((m.type === 'MovingPlatform' || m.type === 'MovingMagnet') && m.moverOff != null && /MovingPlate|Slider|Magnet|Platform|Junkyard/.test(nm)) {
+          // Round 26: path movers render at their current path point (world offset)
+          g.matrix.copy(new THREE.Matrix4().makeTranslation(m.moverOff[0], 0, m.moverOff[1])).multiply(g.userData.baseMat);
         } else if (m.type === 'MovingPlatform' && /MovingPlate|Slider/.test(nm) && m.platOff != null) {
           g.matrix.copy(new THREE.Matrix4().makeTranslation(dir[0] * m.platOff, 0, dir[1] * m.platOff)).multiply(g.userData.baseMat);
         } else if (m.type === 'ConveyorBelt' && /Coveyor/.test(nm)) {

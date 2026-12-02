@@ -119,6 +119,7 @@ async function makeEngine(CONFIG) {
       minX: w.min[0], maxX: w.max[0], minY: w.min[1], maxY: w.max[1], minZ: w.min[2], maxZ: w.max[2],
       go: w.go || null, col: w.col || null, meshRef: w.meshRef || null,
       inward: w.inward || null,
+      active: w.active !== false, runtimeWall: !!w.runtimeWall, // round 26: prefab-active flag kept for collider filtering
     };
   }
 
@@ -303,7 +304,14 @@ async function makeEngine(CONFIG) {
       id: m.id, type: m.type, go: m.go, x: m.pos[0], y: m.pos[1], z: m.pos[2],
       yaw: m.yaw, tierIdx: m.tierName != null ? tiers.findIndex((t) => t.name === m.tierName) : best,
       tierIdxFallback: best, params, zone, box: m.box || null, exit: m.exit || null, visual: m.visual || null,
+      path: m.path || null, // round 26: extracted 'Points' path for MovingPlatform/MovingMagnet
+      // round 26: attractionPoint child transform (MagnetInteraction.attractionPoint) and,
+      // for path movers, the interacting head (plate/trigger box) offset+half extents from
+      // the path point - the APK moves the NODE along Points, the hardware is a child offset.
+      attr: m.attrPoint ? { x: m.attrPoint[0], y: m.attrPoint[1], z: m.attrPoint[2] } : null,
+      head: m.head || null,
       t: 0, pulse: 0, on: true, platT: 0, platPos: 0, magPos: 0, level,
+      moverPos: null, moverVel: [0, 0, 0], moverOff: null,
     };
   }
 
@@ -740,7 +748,58 @@ async function makeEngine(CONFIG) {
         const on = p.onDuration || 6, off = p.offDuration || 3;
         m.on = (m.t % (on + off)) < on;
       }
-      if (m.type === 'MovingPlatform') {
+      if ((m.type === 'MovingPlatform' || m.type === 'MovingMagnet') && m.path && m.path.length >= 2) {
+        // Round 26: movers follow the extracted 'Points' path (pointsParent) in 3D -
+        // stay at the start point, travel to the end, stay, travel back (ping-pong).
+        // Round 26b: at the drop point (dropPointIndex, negative = from the end, so -1
+        // is the LAST point) the assembly tips to dropTiltZ over tiltDuration, holds
+        // dropHoldDuration, then returns before travelling back (APK field docs:
+        // "It tips to this, holds, then returns to the drop point's own Z before
+        // travelling back"); the mover stays pinned at the drop point while tipping.
+        const pts = m.path, n = pts.length - 1;
+        const stay = p.stayDuration || 5, trav = p.travelDuration || 4;
+        let dpi = (typeof p.dropPointIndex === 'number' && !isNaN(p.dropPointIndex)) ? p.dropPointIndex : -1;
+        if (dpi < 0) dpi = pts.length + dpi; // C# "from the end": -1 = last point
+        dpi = Math.min(n, Math.max(0, dpi));
+        const kDrop = n > 0 ? dpi / n : 0;
+        const tilt = p.tiltDuration || 0.4, hold = p.dropHoldDuration || 1.0, tiltZ = p.dropTiltZ || 0;
+        if (m.tipping) {
+          m.tipT = (m.tipT || 0) + dt;
+          const T = 2 * tilt + hold;
+          if (m.tipT < tilt) m.tipAngle = tiltZ * (m.tipT / tilt);
+          else if (m.tipT < tilt + hold) m.tipAngle = tiltZ;
+          else m.tipAngle = tiltZ * Math.max(0, 1 - (m.tipT - tilt - hold) / tilt);
+          if (m.tipT >= T) { m.tipping = false; m.tipAngle = 0; }
+        } else {
+          m.platT += dt;
+        }
+        const cyc = 2 * (stay + trav);
+        const ph = m.platT % cyc;
+        let k;
+        if (ph < stay) k = 0;
+        else if (ph < stay + trav) k = (ph - stay) / trav;
+        else if (ph < 2 * stay + trav) k = 1;
+        else k = 1 - (ph - 2 * stay - trav) / trav;
+        if (k <= 1e-6) m.dropDone = false;
+        if (!m.tipping && !m.dropDone && m.platK != null && k > m.platK && k >= kDrop - 1e-9) {
+          m.tipping = true; m.tipT = 0; m.tipAngle = 0; m.dropDone = true;
+          m.platT = stay + trav * kDrop; // pin the phase at the drop point
+        }
+        const seg = Math.min(n - 1e-9, k * n);
+        const i = Math.floor(seg), f = seg - i;
+        const a = pts[i], b = pts[Math.min(i + 1, n)];
+        const prevK = m.platK != null ? m.platK : 0;
+        const dk = (k - prevK) / Math.max(dt, 1e-6); // d(k)/dt, +-1/trav while travelling
+        m.platK = k;
+        const pos = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+        const segLen = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+        const sp = segLen * n / trav; // path speed while travelling
+        const vdir = segLen > 1e-6 ? [(b[0] - a[0]) / segLen, (b[1] - a[1]) / segLen, (b[2] - a[2]) / segLen] : [0, 0, 0];
+        m.moverPos = pos;
+        m.moverVel = [vdir[0] * sp * Math.sign(dk || 0) * (Math.abs(dk) > 1e-9 ? 1 : 0), vdir[1] * sp * Math.sign(dk || 0) * (Math.abs(dk) > 1e-9 ? 1 : 0), vdir[2] * sp * Math.sign(dk || 0) * (Math.abs(dk) > 1e-9 ? 1 : 0)];
+        m.platVel = sp * Math.abs(dk);
+        m.moverOff = [pos[0] - m.x, pos[2] - m.z]; // for the renderer
+      } else if (m.type === 'MovingPlatform') {
         m.platT += dt;
         const stay = p.stayDuration || 5, trav = p.travelDuration || 4;
         const cyc = 2 * (stay + trav);
@@ -773,9 +832,23 @@ async function makeEngine(CONFIG) {
       // components use OnTriggerStay/OnCollisionStay with that collider), not in a
       // tall column around the node: a belt must not accelerate a coin flying 5+
       // units above it, and a magnet must not catch a coin high above its trigger box.
-      if (m.box) { if (c.y < m.box.min[1] - 1.5 || c.y > m.box.max[1] + 0.8) continue; }
-      else if (c.y < m.y - 5 || c.y > m.y + 8) continue;
-      if (!inRect(c.x, c.z, zone.minX, zone.maxX, zone.minZ, zone.maxZ)) continue;
+      // Round 26: path movers interact around their CURRENT path point (3D radius /
+      // platform footprint), not the static trigger box - skip the static pre-checks.
+      const isPathMover = (m.type === 'MovingPlatform' || m.type === 'MovingMagnet') && m.path && m.moverPos;
+      if (!isPathMover) {
+        if (m.box) {
+          // Round 26: the spike trigger is the THIN top slab of the trap (the solid
+          // base below is a normal collider that deflects coins around it). Only coins
+          // at the spike tips trigger destruction; coins falling past the side don't.
+          // collider-overlap band: a coin touches the thin trigger slab only when its
+          // center is within [min - coinH/2, max + coinH/2] (coins dragged ABOVE the
+          // slab by a portal, e.g. L10, do not touch it)
+          if (m.type === 'Spike') { if (c.y < m.box.min[1] - 0.05 || c.y > m.box.max[1] + 0.05) continue; } // exact collider overlap (coin half-height 0.08)
+          else if (c.y < m.box.min[1] - 1.5 || c.y > m.box.max[1] + 0.8) continue;
+        }
+        else if (c.y < m.y - 5 || c.y > m.y + 8) continue;
+        if (!inRect(c.x, c.z, zone.minX, zone.maxX, zone.minZ, zone.maxZ)) continue;
+      }
       const b = c.body;
       switch (m.type) {
         case 'ConveyorBelt': {
@@ -811,6 +884,50 @@ async function makeEngine(CONFIG) {
         }
         case 'Magnet':
         case 'MovingMagnet': {
+          if (isPathMover && m.type === 'MovingMagnet') {
+            if (m.tipping) break; // Round 26b: tipping at the drop point = release phase:
+            // grip is switched off while the assembly tips (APK doc), so carried coins
+            // drop straight down at the drop point (L16: onto the slide plat west of
+            // the block) instead of being flung by the swinging head.
+            // Round 26: the moving magnet's NODE travels the extracted Points path, but the
+            // attracting hardware is the head child (Cylinder trigger box at the
+            // attractionPoint) offset from the path point by m.head.off. Attract coins inside
+            // the head's trigger box toward the head (3D, like the APK), and grip-carry coins
+            // within grip range of the HEAD (not the path point). MovingMagnet has no
+            // hidden phase (its fields carry no hiddenDuration) - it always attracts.
+            const mp = m.moverPos;
+            const hd = m.head;
+            // Round 26b: while the assembly tips at the drop point, the head (child of
+            // the path point) swings with it - rotate head.off about the node's local Z
+            // by tipAngle. The x-mirror conjugation maps Unity's Z-rotation a to the
+            // engine formula below on the already-mirrored off.
+            let ox = 0, oy = 0, oz = 0;
+            if (hd) { ox = hd.off[0]; oy = hd.off[1]; oz = hd.off[2]; }
+            const ta = (m.tipAngle || 0) * Math.PI / 180;
+            const sA = Math.sin(ta), cA = Math.cos(ta);
+            const sox = ox * cA + oy * sA, soy = -ox * sA + oy * cA;
+            const hx = hd ? mp[0] + sox : mp[0];
+            const hy = hd ? mp[1] + soy : (m.attr ? m.attr.y : mp[1]);
+            const hz = hd ? mp[2] + oz : (m.attr ? m.attr.z : mp[2]);
+            const hlf = hd ? hd.half : [2.4, 1.4, 2.2];
+            const dx = hx - c.x, dy = hy - c.y, dz = hz - c.z;
+            const d = Math.hypot(dx, dy, dz) || 1e-6;
+            // Unity trigger overlap: the coin's own collider (R=0.4338, halfH=0.0795)
+            // expands the trigger box - a coin is "inside" when the AABBs overlap.
+            const inBox = Math.abs(c.x - hx) <= hlf[0] + 0.44 && Math.abs(c.y - hy) <= hlf[1] + 0.08 && Math.abs(c.z - hz) <= hlf[2] + 0.44;
+            if (inBox) {
+              const acc = (p.attractMultiplier || 25) * 10;
+              b.velocity.x += (dx / d) * acc * dt;
+              b.velocity.y += (dy / d) * acc * dt;
+              b.velocity.z += (dz / d) * acc * dt;
+            }
+            if (d < 1.6 && dy > -0.6) { // gripped: ride the magnet head. Set VELOCITY only -
+              // manually translating too would double-apply (the integrator adds
+              // velocity*dt on top) and fling the coin off the head.
+              b.velocity.x = m.moverVel[0]; b.velocity.y = Math.max(b.velocity.y, m.moverVel[1]); b.velocity.z = m.moverVel[2];
+            }
+            break;
+          }
           // The APK's MagnetInteraction cycles: shown+attracting for attractionDuration,
           // then slides away and is hidden (no force) for slideDuration+hiddenDuration.
           // Coins held at the attraction point are released when the magnet hides -
@@ -821,7 +938,11 @@ async function makeEngine(CONFIG) {
           let ph = (m.t % period + period) % period;
           if (!p.startAtShownPosition) ph = (ph + offT) % period; // starts hidden
           if (ph >= onT) break; // magnet hidden: no force
-          let mx = m.x, mz = m.z;
+          // Round 26: attract toward the exported attractionPoint child (3D), not just the
+          // node origin in xz - the vertical component lets coins climb lip walls up to the
+          // magnet (L15), matching the APK's 3D attraction force.
+          let mx = m.x, my = m.y, mz = m.z;
+          if (m.attr) { mx = m.attr.x; my = m.attr.y; mz = m.attr.z; }
           if (m.type === 'MovingMagnet') {
             const span = Math.max(2, Math.abs(zone.maxX - zone.minX), Math.abs(zone.maxZ - zone.minZ)) * 0.5;
             const cyc = (p.stayDuration || 1.5) + (p.travelDuration || 4);
@@ -831,20 +952,21 @@ async function makeEngine(CONFIG) {
             mz = m.z - dir[1] * span + dir[1] * 2 * span * k;
             m.magX = mx; m.magZ = mz;
           }
-          const dx = mx - c.x, dz = mz - c.z;
-          const d = Math.hypot(dx, dz) || 1e-6;
+          const dx = mx - c.x, dy = my - c.y, dz = mz - c.z;
+          const d3 = Math.hypot(dx, dy, dz) || 1e-6;
           const acc = (p.attractMultiplier || 30) * 10;
-          if (d < 1.6) {
+          if (d3 < 1.6) {
             const ht = (c.holdT[m.id] || 0) + dt;
             c.holdT[m.id] = ht;
             if (ht <= (p.attractionDuration || 2)) {
-              b.velocity.x = b.velocity.x * 0.7 + (dx / d) * 6 * dt * 10;
-              b.velocity.z = b.velocity.z * 0.7 + (dz / d) * 6 * dt * 10;
+              b.velocity.x = b.velocity.x * 0.7 + (dx / d3) * 6 * dt * 10;
+              b.velocity.z = b.velocity.z * 0.7 + (dz / d3) * 6 * dt * 10;
               b.velocity.y = Math.max(b.velocity.y, 0) * 0.7;
             }
           } else {
-            b.velocity.x += (dx / d) * acc * dt;
-            b.velocity.z += (dz / d) * acc * dt;
+            b.velocity.x += (dx / d3) * acc * dt;
+            b.velocity.y += (dy / d3) * acc * dt;
+            b.velocity.z += (dz / d3) * acc * dt;
           }
           break;
         }
@@ -886,10 +1008,61 @@ async function makeEngine(CONFIG) {
           break;
         }
         case 'Spike': {
-          b.velocity.set(-dir[0] * 25, 8, -dir[1] * 25);
+          // Round 26: the APK's SpikeInteraction carries destroyParticle*Prefab fields -
+          // spikes DESTROY the coin on contact (they do not fling it; the old 25 u/s
+          // fling sent coins off the machine and caused mass losses, e.g. Stage 18).
+          c.destroy = true;
+          world.events.push({ type: 'spike', coin: c });
           break;
         }
         case 'MovingPlatform': {
+          if (isPathMover) {
+            // Round 26: carry coins resting on the platform PLATE (the MovingPlate solid
+            // box, a child offset from the path point by m.head.off - NOT the small
+            // interaction trigger box) at the platform velocity.
+            const mp = m.moverPos;
+            const hd = m.head;
+            const hx = hd ? mp[0] + hd.off[0] : mp[0];
+            const hy = hd ? mp[1] + hd.off[1] : mp[1];
+            const hz = hd ? mp[2] + hd.off[2] : mp[2];
+            const hw = hd ? hd.half[0] : 2.2;
+            const hdd = hd ? hd.half[2] : 2.2;
+            const top = hd ? hy + hd.half[1] : mp[1] + 0.25;
+            const dx = c.x - hx, dz = c.z - hz, dy = c.y - top;
+            if (m.tipping && Math.abs(m.tipAngle || 0) > 20) {
+              // Round 26b: tipped at the drop point - grip is switched off (APK doc:
+              // "Switched off while the platform tips so coins slide off") and coins
+              // on the plate slide downhill along the lowered local-X edge. Past ~100
+              // degrees the plate face is vertical/past, so coins are simply released
+              // and fall straight down off the plate end (L11: into the fan zone below
+              // the travel end). Slide speed is capped so the fall is not a fling.
+              const aDeg = ((m.tipAngle || 0) % 360 + 360) % 360;
+              const a = aDeg * Math.PI / 180;
+              const s = Math.sin(a) < 0 ? 1 : -1;
+              const yr = (m.yaw || 0) * Math.PI / 180;
+              const ddx = s * -Math.cos(yr), ddz = s * Math.sin(yr); // engine local +X
+              if (Math.abs(dx) <= hw + 0.6 && Math.abs(dz) <= hdd + 0.6 && dy > -1.5 && dy < 3.0 && aDeg < 90) {
+                // only while the plate face is still the top face do coins slide;
+                // past vertical they detach from the plate's lower edge and fall
+                // straight down (L11: onto the fan platform below the drop point -
+                // the fan zone z[-8.3,-2.7] fully covers the plate end z[-7.4,-4.0]).
+                const g = W.gravity * Math.abs(Math.sin(a)) * 0.15; // friction-limited slide
+                b.velocity.x += ddx * g * dt;
+                b.velocity.z += ddz * g * dt;
+                const vAlong = b.velocity.x * ddx + b.velocity.z * ddz;
+                if (vAlong > 2.5) { b.velocity.x -= ddx * (vAlong - 2.5); b.velocity.z -= ddz * (vAlong - 2.5); }
+              }
+              break;
+            }
+            if (Math.abs(dx) <= hw + 0.15 && Math.abs(dz) <= hdd + 0.15 && dy > -1.2 && dy < 2.5) {
+              // grip: lock the coin to the platform velocity (it rides the surface).
+              // Velocity only - a manual position += would double-apply with the
+              // integrator and slide coins off the plate edge mid-travel.
+              b.velocity.x = m.moverVel[0]; b.velocity.z = m.moverVel[2];
+              b.velocity.y = m.moverVel[1];
+            }
+            break;
+          }
           const off = (m.platK != null ? m.platK - 0.5 : 0) * 2 * Math.max(3, Math.abs(zone.maxX - zone.minX) * 0.5, Math.abs(zone.maxZ - zone.minZ) * 0.5);
           m.platOff = off;
           const pminX = zone.minX + dir[0] * off, pmaxX = zone.maxX + dir[0] * off;
@@ -1106,11 +1279,11 @@ async function makeEngine(CONFIG) {
           world.coins.splice(i, 1);
           world.stats.collected++;
           world.events.push({ type: 'collect', coin: c });
-        } else if (c.y < world.killY) {
+        } else if (c.y < world.killY || c.destroy) {
           world.phys.removeBody(c.body);
           world.coins.splice(i, 1);
           world.stats.lost++;
-          world.events.push({ type: 'lost', coin: c });
+          world.events.push({ type: 'lost', coin: c, reason: c.destroy ? 'spike' : 'fell' });
         }
       }
     }
@@ -1133,7 +1306,7 @@ async function makeEngine(CONFIG) {
       spinners: world.spinners.map((s) => ({ t: s.t })),
       // Round 25: pending interaction state - tesla pulse timer, moving-platform and
       // moving-magnet phase caches - survives reload
-      machines: world.machines.map((m) => ({ id: m.id, t: m.t, pulse: m.pulse, on: m.on, platT: m.platT, platK: m.platK, lastK: m.lastK, platPos: m.platPos, magPos: m.magPos, magX: m.magX, magZ: m.magZ })),
+      machines: world.machines.map((m) => ({ id: m.id, t: m.t, pulse: m.pulse, on: m.on, platT: m.platT, platK: m.platK, lastK: m.lastK, platPos: m.platPos, magPos: m.magPos, magX: m.magX, magZ: m.magZ, moverPos: m.moverPos, moverVel: m.moverVel, moverOff: m.moverOff, tipping: m.tipping || false, tipT: m.tipT || 0, tipAngle: m.tipAngle || 0, dropDone: m.dropDone || false })),
     };
   }
 
@@ -1165,6 +1338,8 @@ async function makeEngine(CONFIG) {
         if (md.platPos != null) m.platPos = md.platPos;
         if (md.magPos != null) m.magPos = md.magPos;
         if (md.magX != null) { m.magX = md.magX; m.magZ = md.magZ; }
+        if (md.moverPos) { m.moverPos = md.moverPos; m.moverVel = md.moverVel || [0, 0, 0]; m.moverOff = md.moverOff || null; }
+        if (md.tipping !== undefined) { m.tipping = md.tipping; m.tipT = md.tipT || 0; m.tipAngle = md.tipAngle || 0; m.dropDone = md.dropDone || false; }
       }
     });
   }

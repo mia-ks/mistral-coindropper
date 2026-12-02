@@ -29,6 +29,7 @@
      "col": "MeshCollider",
      "goPid": 7747617952839716336,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.3478,
       12.0613,
@@ -45,6 +46,7 @@
      "col": "MeshCollider",
      "goPid": -6309764329486529040,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.2963,
       12.0613,
@@ -61,6 +63,7 @@
      "col": "MeshCollider",
      "goPid": 100942900021710320,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.8997,
       -9.1046,
@@ -77,6 +80,7 @@
      "col": "BoxCollider",
      "goPid": -2515779906665820688,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.2664,
       1.7327,
@@ -93,6 +97,7 @@
      "col": "BoxCollider",
      "goPid": 2443090021975412208,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.2664,
       1.5017,
@@ -109,6 +114,7 @@
      "col": "BoxCollider",
      "goPid": -3918356972972978704,
      "active": true,
+     "ownActive": true,
      "min": [
       0.3315,
       1.788,
@@ -125,6 +131,7 @@
      "col": "BoxCollider",
      "goPid": 7686843536603958768,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.6102,
       -15.112,
@@ -141,6 +148,7 @@
      "col": "BoxCollider",
      "goPid": 6216263256314301936,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.6195,
       0.0,
@@ -157,6 +165,7 @@
      "col": "BoxCollider",
      "goPid": 6259624922695290352,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.6216,
       13.0438,
@@ -173,6 +182,7 @@
      "col": "BoxCollider",
      "goPid": 6259624922695290352,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.5158,
       12.7254,
@@ -189,6 +199,7 @@
      "col": "BoxCollider",
      "goPid": 6259624922695290352,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.9839,
       12.7254,
@@ -205,6 +216,7 @@
      "col": "BoxCollider",
      "goPid": -7969288514327654928,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.6195,
       -15.1,
@@ -261,6 +273,7 @@
        "col": "BoxCollider",
        "goPid": -8943680011182715408,
        "active": true,
+       "ownActive": true,
        "min": [
         -2.9645,
         5.7379,
@@ -277,6 +290,7 @@
        "col": "BoxCollider",
        "goPid": 56011802293718512,
        "active": false,
+       "ownActive": false,
        "min": [
         -3.1734,
         9.8953,
@@ -294,6 +308,7 @@
        "col": "BoxCollider",
        "goPid": -3199001867056624144,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.6174,
         9.78,
@@ -413,6 +428,7 @@
        "col": "BoxCollider",
        "goPid": 5518846177444515312,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.6142,
         4.78,
@@ -430,6 +446,7 @@
        "col": "BoxCollider",
        "goPid": 2779697270766915056,
        "active": true,
+       "ownActive": true,
        "min": [
         -7.6202,
         0.7379,
@@ -446,6 +463,7 @@
        "col": "MeshCollider",
        "goPid": -3624042058015486480,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.6142,
         4.8384,
@@ -463,6 +481,7 @@
        "col": "MeshCollider",
        "goPid": 4914462674031169008,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.6202,
         0.7379,
@@ -560,6 +579,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -6.2052,
@@ -575,6 +595,7 @@
      }
     }
    ],
+   "droppedWallGoPids": [],
    "collector": {
     "pos": [
      0.73,
@@ -712,6 +733,7 @@
      "col": "BoxCollider",
      "goPid": -5504414028218915805,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.5021,
       16.8508,
@@ -728,6 +750,7 @@
      "col": "BoxCollider",
      "goPid": -5504414028218915805,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.3963,
       16.5324,
@@ -744,6 +767,7 @@
      "col": "BoxCollider",
      "goPid": -5504414028218915805,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.8644,
       16.5324,
@@ -760,6 +784,7 @@
      "col": "BoxCollider",
      "goPid": 1529975270210839587,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       -0.0001,
@@ -776,6 +801,7 @@
      "col": "BoxCollider",
      "goPid": -126910652384762845,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.79,
       8.44,
@@ -792,6 +818,7 @@
      "col": "MeshCollider",
      "goPid": 454793270265488419,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       7.69,
@@ -808,6 +835,7 @@
      "col": "BoxCollider",
      "goPid": -3359232009753353181,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.524,
       12.5885,
@@ -824,6 +852,7 @@
      "col": "BoxCollider",
      "goPid": -3359232009753353181,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.9851,
       12.5885,
@@ -840,6 +869,7 @@
      "col": "MeshCollider",
      "goPid": 7694319626448118819,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.4238,
       12.6625,
@@ -856,6 +886,7 @@
      "col": "MeshCollider",
      "goPid": 1380491834431874083,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.2078,
       15.9513,
@@ -872,6 +903,7 @@
      "col": "MeshCollider",
      "goPid": -8224574083907935197,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.1563,
       15.9513,
@@ -888,6 +920,7 @@
      "col": "BoxCollider",
      "goPid": 4344957601334076451,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       0.0,
@@ -904,6 +937,7 @@
      "col": "BoxCollider",
      "goPid": 2388677112092861475,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       5.0,
@@ -920,6 +954,7 @@
      "col": "BoxCollider",
      "goPid": -4121398995400481757,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       -8.3635,
@@ -936,6 +971,7 @@
      "col": "BoxCollider",
      "goPid": 8379869871489131555,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.7115,
       -0.7133,
@@ -952,6 +988,7 @@
      "col": "BoxCollider",
      "goPid": -5933397918637579229,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.7495,
       -0.56,
@@ -968,6 +1005,7 @@
      "col": "BoxCollider",
      "goPid": -163117029492218845,
      "active": true,
+     "ownActive": true,
      "min": [
       2.2681,
       -0.7983,
@@ -984,6 +1022,7 @@
      "col": "MeshCollider",
      "goPid": -888810317200972765,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.4498,
       -10.3146,
@@ -1000,6 +1039,7 @@
      "col": "BoxCollider",
      "goPid": 7271329607165977635,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       -0.0002,
@@ -1016,6 +1056,7 @@
      "col": "BoxCollider",
      "goPid": 5913099434099057699,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       -8.363,
@@ -1032,6 +1073,7 @@
      "col": "BoxCollider",
      "goPid": -6400367809495260125,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       -10.1351,
@@ -1048,6 +1090,7 @@
      "col": "MeshCollider",
      "goPid": 6991090972386305059,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       4.6081,
@@ -1104,6 +1147,7 @@
        "col": "BoxCollider",
        "goPid": 9169625875695445027,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.4979,
         3.02,
@@ -1121,6 +1165,7 @@
        "col": "MeshCollider",
        "goPid": 3049372149091116067,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.51,
         -1.0221,
@@ -1138,6 +1183,7 @@
        "col": "BoxCollider",
        "goPid": 35706225087128611,
        "active": false,
+       "ownActive": false,
        "min": [
         1.9461,
         3.02,
@@ -1155,6 +1201,7 @@
        "col": "BoxCollider",
        "goPid": -5469846351600770013,
        "active": true,
+       "ownActive": true,
        "min": [
         2.2,
         -1.0221,
@@ -1273,6 +1320,7 @@
        "col": "BoxCollider",
        "goPid": 8990924534819955747,
        "active": true,
+       "ownActive": true,
        "min": [
         -7.51,
         3.6903,
@@ -1289,6 +1337,7 @@
        "col": "MeshCollider",
        "goPid": -947413678375263197,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.504,
         7.7907,
@@ -1306,6 +1355,7 @@
        "col": "MeshCollider",
        "goPid": -5880150568354536413,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.51,
         3.6903,
@@ -1323,6 +1373,7 @@
        "col": "BoxCollider",
        "goPid": -2763376218278157277,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.504,
         7.7323,
@@ -1416,6 +1467,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -7.4238,
@@ -1449,6 +1501,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -6.0652,
@@ -1464,6 +1517,7 @@
      }
     }
    ],
+   "droppedWallGoPids": [],
    "collector": {
     "pos": [
      0.16,
@@ -1622,6 +1676,7 @@
      "col": "BoxCollider",
      "goPid": -8865037703052230899,
      "active": true,
+     "ownActive": true,
      "min": [
       2.191,
       5.75,
@@ -1638,6 +1693,7 @@
      "col": "BoxCollider",
      "goPid": -686745578350149875,
      "active": false,
+     "ownActive": false,
      "min": [
       -2.519,
       5.75,
@@ -1655,6 +1711,7 @@
      "col": "MeshCollider",
      "goPid": 3309468692862304013,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.509,
       5.0,
@@ -1671,6 +1728,7 @@
      "col": "BoxCollider",
      "goPid": -8598029669808963827,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.509,
       -12.5752,
@@ -1687,6 +1745,7 @@
      "col": "BoxCollider",
      "goPid": 4160341794848145165,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5826,
       19.2669,
@@ -1703,6 +1762,7 @@
      "col": "BoxCollider",
      "goPid": 4160341794848145165,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7407,
       18.9697,
@@ -1719,6 +1779,7 @@
      "col": "BoxCollider",
      "goPid": 4160341794848145165,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7407,
       18.9697,
@@ -1735,6 +1796,7 @@
      "col": "BoxCollider",
      "goPid": -7025153988541448435,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       0.0,
@@ -1751,6 +1813,7 @@
      "col": "MeshCollider",
      "goPid": -4726847620497965299,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.509,
       7.3812,
@@ -1767,6 +1830,7 @@
      "col": "MeshCollider",
      "goPid": -2789881535115067635,
      "active": true,
+     "ownActive": true,
      "min": [
       2.2115,
       -9.5055,
@@ -1783,6 +1847,7 @@
      "col": "BoxCollider",
      "goPid": -7389545114022936819,
      "active": true,
+     "ownActive": true,
      "min": [
       5.5008,
       0.9181,
@@ -1799,6 +1864,7 @@
      "col": "BoxCollider",
      "goPid": 6082154249151217421,
      "active": true,
+     "ownActive": true,
      "min": [
       0.8448,
       0.7063,
@@ -1815,6 +1881,7 @@
      "col": "BoxCollider",
      "goPid": -6313272361278537971,
      "active": true,
+     "ownActive": true,
      "min": [
       0.8448,
       0.9372,
@@ -1831,6 +1898,7 @@
      "col": "MeshCollider",
      "goPid": 2270866614009495309,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5207,
       7.3814,
@@ -1847,6 +1915,7 @@
      "col": "MeshCollider",
      "goPid": -8440757084117762291,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.4476,
       18.2013,
@@ -1863,6 +1932,7 @@
      "col": "MeshCollider",
      "goPid": 3398004825298796301,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.4476,
       18.2013,
@@ -1879,6 +1949,7 @@
      "col": "BoxCollider",
      "goPid": 1061554560112819981,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.499,
       -20.7064,
@@ -1895,6 +1966,7 @@
      "col": "BoxCollider",
      "goPid": -3152791212072403187,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.509,
       -14.8176,
@@ -1911,6 +1983,7 @@
      "col": "BoxCollider",
      "goPid": 3016327678523899661,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       5.0,
@@ -1967,6 +2040,7 @@
        "col": "MeshCollider",
        "goPid": 800499953111170829,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.503,
         4.1005,
@@ -1984,6 +2058,7 @@
        "col": "BoxCollider",
        "goPid": -7903570337545421043,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.503,
         4.0421,
@@ -2001,6 +2076,7 @@
        "col": "BoxCollider",
        "goPid": -5086772749515194611,
        "active": true,
+       "ownActive": true,
        "min": [
         -2.509,
         0.0,
@@ -2017,6 +2093,7 @@
        "col": "BoxCollider",
        "goPid": -3111053957780570355,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.509,
         0.0,
@@ -2136,6 +2213,7 @@
        "col": "BoxCollider",
        "goPid": -2846609323654873331,
        "active": true,
+       "ownActive": true,
        "min": [
         -7.51,
         10.75,
@@ -2152,6 +2230,7 @@
        "col": "BoxCollider",
        "goPid": 4539582588781035277,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.502,
         14.4191,
@@ -2169,6 +2248,7 @@
        "col": "MeshCollider",
        "goPid": -8378642507893276915,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.51,
         10.75,
@@ -2186,6 +2266,7 @@
        "col": "MeshCollider",
        "goPid": 2577242041658605325,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.504,
         14.8505,
@@ -2282,6 +2363,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.509,
@@ -2315,6 +2397,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -6.8637,
@@ -2330,6 +2413,7 @@
      }
     }
    ],
+   "droppedWallGoPids": [],
    "collector": {
     "pos": [
      5.8412,
@@ -2538,6 +2622,7 @@
      "col": "BoxCollider",
      "goPid": 37803638444597772,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       5.6853,
@@ -2554,6 +2639,7 @@
      "col": "BoxCollider",
      "goPid": -6962572579142557172,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       0.6853,
@@ -2570,6 +2656,7 @@
      "col": "BoxCollider",
      "goPid": 240275438459822604,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       5.6853,
@@ -2586,6 +2673,7 @@
      "col": "BoxCollider",
      "goPid": 3913210905518744076,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       -16.0827,
@@ -2602,6 +2690,7 @@
      "col": "BoxCollider",
      "goPid": -2234371616752000500,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       -16.0827,
@@ -2618,6 +2707,7 @@
      "col": "BoxCollider",
      "goPid": 1297087798057837068,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       0.6853,
@@ -2634,6 +2724,7 @@
      "col": "BoxCollider",
      "goPid": 3405257192247861772,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       5.6855,
@@ -2650,6 +2741,7 @@
      "col": "BoxCollider",
      "goPid": 4578394205432455692,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       10.6853,
@@ -2666,6 +2758,7 @@
      "col": "BoxCollider",
      "goPid": 1670174644838736396,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       -16.0827,
@@ -2682,6 +2775,7 @@
      "col": "BoxCollider",
      "goPid": 3963064182763233804,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       0.6853,
@@ -2698,6 +2792,7 @@
      "col": "MeshCollider",
      "goPid": -2754327690186055156,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.1178,
       23.6413,
@@ -2714,6 +2809,7 @@
      "col": "MeshCollider",
      "goPid": -5672399652199456244,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.0663,
       23.6413,
@@ -2730,6 +2826,7 @@
      "col": "MeshCollider",
      "goPid": -9196717023724494324,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       5.6853,
@@ -2746,6 +2843,7 @@
      "col": "BoxCollider",
      "goPid": -7838531735052148212,
      "active": true,
+     "ownActive": true,
      "min": [
       2.2,
       6.4353,
@@ -2762,6 +2860,7 @@
      "col": "BoxCollider",
      "goPid": 7732739974785933836,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.1103,
       30.4569,
@@ -2778,6 +2877,7 @@
      "col": "BoxCollider",
      "goPid": 7732739974785933836,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.1625,
       30.1597,
@@ -2794,6 +2894,7 @@
      "col": "BoxCollider",
      "goPid": 7732739974785933836,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.4209,
       30.1597,
@@ -2810,6 +2911,7 @@
      "col": "BoxCollider",
      "goPid": -232179824031555060,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.0204,
       27.0377,
@@ -2826,6 +2928,7 @@
      "col": "BoxCollider",
      "goPid": 471727576940618252,
      "active": true,
+     "ownActive": true,
      "min": [
       2.071,
       7.3407,
@@ -2842,6 +2945,7 @@
      "col": "BoxCollider",
      "goPid": -3023558482458500596,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.7995,
       7.9,
@@ -2858,6 +2962,7 @@
      "col": "BoxCollider",
      "goPid": -7517071456556211700,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.629,
       7.6173,
@@ -2874,6 +2979,7 @@
      "col": "MeshCollider",
      "goPid": -8339521290314505716,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5931,
       -1.8546,
@@ -2890,6 +2996,7 @@
      "col": "MeshCollider",
      "goPid": 7382402721899029004,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.2975,
       18.3395,
@@ -2906,6 +3013,7 @@
      "col": "BoxCollider",
      "goPid": 2291933771176419852,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.395,
       18.2656,
@@ -2922,6 +3030,7 @@
      "col": "BoxCollider",
      "goPid": 2291933771176419852,
      "active": true,
+     "ownActive": true,
      "min": [
       2.0243,
       18.2656,
@@ -2938,6 +3047,7 @@
      "col": "MeshCollider",
      "goPid": -8123835352973499892,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       13.367,
@@ -2954,6 +3064,7 @@
      "col": "BoxCollider",
      "goPid": 1538212316121932300,
      "active": false,
+     "ownActive": false,
      "min": [
       -2.4979,
       18.1591,
@@ -2971,6 +3082,7 @@
      "col": "BoxCollider",
      "goPid": -2326319709623999988,
      "active": true,
+     "ownActive": true,
      "min": [
       2.2,
       14.117,
@@ -3027,6 +3139,7 @@
        "col": "BoxCollider",
        "goPid": -36434860157558260,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.4979,
         20.2793,
@@ -3044,6 +3157,7 @@
        "col": "BoxCollider",
        "goPid": -7546131108512652788,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.51,
         16.2372,
@@ -3061,6 +3175,7 @@
        "col": "MeshCollider",
        "goPid": -2928555205308505588,
        "active": true,
+       "ownActive": true,
        "min": [
         -2.8,
         16.2372,
@@ -3179,6 +3294,7 @@
        "col": "BoxCollider",
        "goPid": 2519381825402905100,
        "active": true,
+       "ownActive": true,
        "min": [
         -7.51,
         11.4353,
@@ -3195,6 +3311,7 @@
        "col": "BoxCollider",
        "goPid": -6788775276847160820,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.504,
         15.4774,
@@ -3212,6 +3329,7 @@
        "col": "BoxCollider",
        "goPid": 8072349482890699276,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.504,
         15.4774,
@@ -3229,6 +3347,7 @@
        "col": "MeshCollider",
        "goPid": -7560079590057303540,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.51,
         11.4353,
@@ -3326,6 +3445,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -5.9752,
@@ -3358,6 +3478,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.504,
@@ -3387,6 +3508,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.2975,
@@ -3402,6 +3524,7 @@
      }
     }
    ],
+   "droppedWallGoPids": [],
    "collector": {
     "pos": [
      -0.34,
@@ -3581,6 +3704,7 @@
      "col": "BoxCollider",
      "goPid": -6004000880397241018,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.4421,
       8.724,
@@ -3597,6 +3721,7 @@
      "col": "BoxCollider",
      "goPid": -6004000880397241018,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.4421,
       8.724,
@@ -3613,6 +3738,7 @@
      "col": "BoxCollider",
      "goPid": 8332583562779505990,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.4356,
       13.724,
@@ -3629,6 +3755,7 @@
      "col": "MeshCollider",
      "goPid": -5042616311842392762,
      "active": true,
+     "ownActive": true,
      "min": [
       -0.8963,
       16.2111,
@@ -3645,6 +3772,7 @@
      "col": "MeshCollider",
      "goPid": 9112206976404895046,
      "active": true,
+     "ownActive": true,
      "min": [
       1.0522,
       16.2111,
@@ -3661,6 +3789,7 @@
      "col": "BoxCollider",
      "goPid": -5728156154551257786,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       -20.5285,
@@ -3677,6 +3806,7 @@
      "col": "BoxCollider",
      "goPid": 4731893861183534406,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       -10.6226,
@@ -3693,6 +3823,7 @@
      "col": "BoxCollider",
      "goPid": 8390831460463359302,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       1.5479,
@@ -3709,6 +3840,7 @@
      "col": "MeshCollider",
      "goPid": -7961870057937685178,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       0.7979,
@@ -3725,6 +3857,7 @@
      "col": "BoxCollider",
      "goPid": 4017950973144741190,
      "active": true,
+     "ownActive": true,
      "min": [
       2.1737,
       1.5479,
@@ -3741,6 +3874,7 @@
      "col": "BoxCollider",
      "goPid": -4479638637779667642,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.2019,
       5.6964,
@@ -3757,6 +3891,7 @@
      "col": "BoxCollider",
      "goPid": -4479638637779667642,
      "active": true,
+     "ownActive": true,
      "min": [
       2.0253,
       5.6964,
@@ -3773,6 +3908,7 @@
      "col": "MeshCollider",
      "goPid": -3765978976404097722,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.1086,
       5.7704,
@@ -3789,6 +3925,7 @@
      "col": "BoxCollider",
      "goPid": -1225137441377405626,
      "active": true,
+     "ownActive": true,
      "min": [
       2.1708,
       3.2117,
@@ -3805,6 +3942,7 @@
      "col": "BoxCollider",
      "goPid": -6027009774429194938,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.1591,
       3.45,
@@ -3821,6 +3959,7 @@
      "col": "BoxCollider",
      "goPid": -4482042510400277178,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.708,
       3.4427,
@@ -3837,6 +3976,7 @@
      "col": "MeshCollider",
      "goPid": -4041305592290790074,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5462,
       -6.9846,
@@ -3853,6 +3993,7 @@
      "col": "BoxCollider",
      "goPid": -9219089862388796090,
      "active": true,
+     "ownActive": true,
      "min": [
       0.6379,
       18.4833,
@@ -3869,6 +4010,7 @@
      "col": "BoxCollider",
      "goPid": -9219089862388796090,
      "active": true,
+     "ownActive": true,
      "min": [
       1.7437,
       18.1649,
@@ -3885,6 +4027,7 @@
      "col": "BoxCollider",
      "goPid": -9219089862388796090,
      "active": true,
+     "ownActive": true,
      "min": [
       0.2756,
       18.1649,
@@ -3941,6 +4084,7 @@
        "col": "MeshCollider",
        "goPid": 2747129940079883590,
        "active": false,
+       "ownActive": false,
        "min": [
         1.9461,
         10.6483,
@@ -3958,6 +4102,7 @@
        "col": "MeshCollider",
        "goPid": 8627895083010831686,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.51,
         6.5479,
@@ -3975,6 +4120,7 @@
        "col": "MeshCollider",
        "goPid": 4799179091003520326,
        "active": true,
+       "ownActive": true,
        "min": [
         2.2,
         6.5479,
@@ -3991,6 +4137,7 @@
        "col": "MeshCollider",
        "goPid": 2541179240083240262,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.4979,
         10.6483,
@@ -4081,6 +4228,7 @@
      "tier": null,
      "exit": null,
      "params": {},
+     "attrPoint": null,
      "box": {
       "min": [
        -7.4356,
@@ -4114,6 +4262,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -0.8052,
@@ -4143,6 +4292,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.1086,
@@ -4158,6 +4308,7 @@
      }
     }
    ],
+   "droppedWallGoPids": [],
    "collector": {
     "pos": [
      0.09,
@@ -4323,6 +4474,7 @@
      "col": "MeshCollider",
      "goPid": -6843112469824096297,
      "active": true,
+     "ownActive": true,
      "min": [
       7.2103,
       -7.812,
@@ -4339,6 +4491,7 @@
      "col": "BoxCollider",
      "goPid": 8504415086141487063,
      "active": true,
+     "ownActive": true,
      "min": [
       10.4114,
       3.0206,
@@ -4355,6 +4508,7 @@
      "col": "BoxCollider",
      "goPid": -3316974449353705513,
      "active": true,
+     "ownActive": true,
      "min": [
       5.8436,
       3.0653,
@@ -4371,6 +4525,7 @@
      "col": "BoxCollider",
      "goPid": -7409208056728012841,
      "active": true,
+     "ownActive": true,
      "min": [
       5.8436,
       2.7943,
@@ -4387,6 +4542,7 @@
      "col": "MeshCollider",
      "goPid": -4322502842651658281,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       10.794,
@@ -4403,6 +4559,7 @@
      "col": "BoxCollider",
      "goPid": 4397757871045195735,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       10.794,
@@ -4419,6 +4576,7 @@
      "col": "BoxCollider",
      "goPid": -3818624596897318953,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       -22.2175,
@@ -4435,6 +4593,7 @@
      "col": "BoxCollider",
      "goPid": 3041937967387883479,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       -22.2175,
@@ -4451,6 +4610,7 @@
      "col": "BoxCollider",
      "goPid": -1525532998356125737,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       5.794,
@@ -4467,6 +4627,7 @@
      "col": "BoxCollider",
      "goPid": 2286298983121074135,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       10.794,
@@ -4483,6 +4644,7 @@
      "col": "BoxCollider",
      "goPid": 7329674858237179863,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.4979,
       -14.321,
@@ -4499,6 +4661,7 @@
      "col": "BoxCollider",
      "goPid": -4775596416787630121,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.4979,
       5.9435,
@@ -4515,6 +4678,7 @@
      "col": "BoxCollider",
      "goPid": 637618644993292247,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.4979,
       -14.321,
@@ -4531,6 +4695,7 @@
      "col": "BoxCollider",
      "goPid": 312864224177207255,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       5.794,
@@ -4547,6 +4712,7 @@
      "col": "BoxCollider",
      "goPid": 7991112290510878679,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       0.794,
@@ -4563,6 +4729,7 @@
      "col": "BoxCollider",
      "goPid": 9050809451410601943,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       5.794,
@@ -4579,6 +4746,7 @@
      "col": "BoxCollider",
      "goPid": -7182155654295078953,
      "active": true,
+     "ownActive": true,
      "min": [
       2.5021,
       -11.7255,
@@ -4595,6 +4763,7 @@
      "col": "BoxCollider",
      "goPid": -2255629516520769577,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       5.794,
@@ -4611,6 +4780,7 @@
      "col": "BoxCollider",
      "goPid": 8826858760596666327,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       0.794,
@@ -4627,6 +4797,7 @@
      "col": "MeshCollider",
      "goPid": 7943330771248265175,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.0258,
       19.6037,
@@ -4643,6 +4814,7 @@
      "col": "MeshCollider",
      "goPid": -6214801041832167465,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.3402,
       19.6037,
@@ -4659,6 +4831,7 @@
      "col": "MeshCollider",
      "goPid": 4823430662039844823,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.4063,
       10.916,
@@ -4675,6 +4848,7 @@
      "col": "BoxCollider",
      "goPid": 4557794019620075479,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.4838,
       10.842,
@@ -4691,6 +4865,7 @@
      "col": "BoxCollider",
      "goPid": 4557794019620075479,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.4838,
       10.842,
@@ -4707,6 +4882,7 @@
      "col": "BoxCollider",
      "goPid": 633357003846367191,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5079,
       6.6935,
@@ -4723,6 +4899,7 @@
      "col": "MeshCollider",
      "goPid": 3925689161398794199,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.4979,
       5.9435,
@@ -4739,6 +4916,7 @@
      "col": "MeshCollider",
      "goPid": 304513096116713431,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       15.794,
@@ -4755,6 +4933,7 @@
      "col": "BoxCollider",
      "goPid": -4909732411665238057,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.8,
       16.544,
@@ -4771,6 +4950,7 @@
      "col": "BoxCollider",
      "goPid": -1811389496136189993,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.5321,
       26.2947,
@@ -4787,6 +4967,7 @@
      "col": "BoxCollider",
      "goPid": -1811389496136189993,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.4263,
       25.9762,
@@ -4803,6 +4984,7 @@
      "col": "BoxCollider",
      "goPid": -1811389496136189993,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.8944,
       25.9762,
@@ -4819,6 +5001,7 @@
      "col": "MeshCollider",
      "goPid": 867407151217686487,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.1886,
       25.0413,
@@ -4835,6 +5018,7 @@
      "col": "MeshCollider",
      "goPid": -6370254183967442985,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.2401,
       25.0413,
@@ -4891,6 +5075,7 @@
        "col": "BoxCollider",
        "goPid": -9146065436103231529,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.4926,
         15.7356,
@@ -4908,6 +5093,7 @@
        "col": "BoxCollider",
        "goPid": 6003392807412938711,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.4985,
         11.6935,
@@ -4925,6 +5111,7 @@
        "col": "BoxCollider",
        "goPid": 2227226494101469143,
        "active": true,
+       "ownActive": true,
        "min": [
         -7.4985,
         11.6935,
@@ -5043,6 +5230,7 @@
        "col": "BoxCollider",
        "goPid": 2880204084171159511,
        "active": true,
+       "ownActive": true,
        "min": [
         2.4921,
         1.6935,
@@ -5059,6 +5247,7 @@
        "col": "BoxCollider",
        "goPid": -198058319892531241,
        "active": true,
+       "ownActive": true,
        "min": [
         2.4921,
         1.6935,
@@ -5155,6 +5344,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -4.2788,
@@ -5184,6 +5374,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.4063,
@@ -5216,6 +5407,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -7.504,
@@ -5249,6 +5441,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -6.0975,
@@ -5264,6 +5457,7 @@
      }
     }
    ],
+   "droppedWallGoPids": [],
    "collector": {
     "pos": [
      10.84,
@@ -5464,6 +5658,7 @@
      "col": "MeshCollider",
      "goPid": 4008444468212536716,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.3278,
       24.8113,
@@ -5480,6 +5675,7 @@
      "col": "MeshCollider",
      "goPid": -315794308731759220,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.2763,
       24.8113,
@@ -5496,6 +5692,7 @@
      "col": "MeshCollider",
      "goPid": -7536187529057725044,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5987,
       22.0804,
@@ -5512,6 +5709,7 @@
      "col": "BoxCollider",
      "goPid": 6717615108484699532,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.6979,
       22.0065,
@@ -5528,6 +5726,7 @@
      "col": "BoxCollider",
      "goPid": 6717615108484699532,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.2003,
       22.0065,
@@ -5544,6 +5743,7 @@
      "col": "MeshCollider",
      "goPid": 6787740005289039244,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7219,
       17.1079,
@@ -5560,6 +5760,7 @@
      "col": "BoxCollider",
      "goPid": 6291230262499743116,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.0219,
       17.8579,
@@ -5576,6 +5777,7 @@
      "col": "MeshCollider",
      "goPid": 1338257271178335628,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5774,
       -3.0146,
@@ -5592,6 +5794,7 @@
      "col": "BoxCollider",
      "goPid": 1516691659495904652,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.5774,
       7.8126,
@@ -5608,6 +5811,7 @@
      "col": "BoxCollider",
      "goPid": -1231986243513739892,
      "active": true,
+     "ownActive": true,
      "min": [
       -10.6734,
       7.8727,
@@ -5624,6 +5828,7 @@
      "col": "BoxCollider",
      "goPid": -4770445271166478964,
      "active": true,
+     "ownActive": true,
      "min": [
       -8.0414,
       7.3195,
@@ -5640,6 +5845,7 @@
      "col": "BoxCollider",
      "goPid": -8344082217175345780,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5723,
       3.73,
@@ -5656,6 +5862,7 @@
      "col": "BoxCollider",
      "goPid": -8091151816676141684,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5723,
       -7.93,
@@ -5672,6 +5879,7 @@
      "col": "BoxCollider",
      "goPid": 4446375250846094732,
      "active": true,
+     "ownActive": true,
      "min": [
       2.1277,
       7.0191,
@@ -5688,6 +5896,7 @@
      "col": "BoxCollider",
      "goPid": 489127200848549260,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5778,
       7.0191,
@@ -5704,6 +5913,7 @@
      "col": "BoxCollider",
      "goPid": 1283252991622780300,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5723,
       -9.2637,
@@ -5720,6 +5930,7 @@
      "col": "BoxCollider",
      "goPid": 7854211848981386636,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5723,
       -17.1775,
@@ -5736,6 +5947,7 @@
      "col": "BoxCollider",
      "goPid": 1815834997906806156,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7219,
       12.1079,
@@ -5752,6 +5964,7 @@
      "col": "BoxCollider",
      "goPid": -6400643424581118580,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5822,
       -9.2036,
@@ -5768,6 +5981,7 @@
      "col": "BoxCollider",
      "goPid": -9169500211614837364,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5723,
       11.6438,
@@ -5784,6 +5998,7 @@
      "col": "BoxCollider",
      "goPid": 3510675273107182988,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.8306,
       12.4,
@@ -5800,6 +6015,7 @@
      "col": "BoxCollider",
      "goPid": 3510675273107182988,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.8306,
       11.4044,
@@ -5816,6 +6032,7 @@
      "col": "BoxCollider",
      "goPid": 8714581931584132492,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7079,
       16.6024,
@@ -5832,6 +6049,7 @@
      "col": "BoxCollider",
      "goPid": 8714581931584132492,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7079,
       16.6024,
@@ -5848,6 +6066,7 @@
      "col": "MeshCollider",
      "goPid": 8037253522188408204,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.629,
       16.6763,
@@ -5864,6 +6083,7 @@
      "col": "BoxCollider",
      "goPid": -1374334768709626484,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5922,
       12.4539,
@@ -5880,6 +6100,7 @@
      "col": "MeshCollider",
      "goPid": 7697116448261215628,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5822,
       11.7039,
@@ -5896,6 +6117,7 @@
      "col": "BoxCollider",
      "goPid": 9196930902930101644,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.6721,
       26.1538,
@@ -5912,6 +6134,7 @@
      "col": "BoxCollider",
      "goPid": 9196930902930101644,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.5663,
       25.8354,
@@ -5928,6 +6151,7 @@
      "col": "BoxCollider",
      "goPid": 9196930902930101644,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.0344,
       25.8354,
@@ -5944,6 +6168,7 @@
      "col": "MeshCollider",
      "goPid": -239860103750937204,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5723,
       4.61,
@@ -5960,6 +6185,7 @@
      "col": "MeshCollider",
      "goPid": -8316444393279056500,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5723,
       5.36,
@@ -6016,6 +6242,7 @@
        "col": "MeshCollider",
        "goPid": 777687421574714764,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.5702,
         13.5805,
@@ -6033,6 +6260,7 @@
        "col": "BoxCollider",
        "goPid": -6966804460330871412,
        "active": true,
+       "ownActive": true,
        "min": [
         2.1277,
         9.48,
@@ -6049,6 +6277,7 @@
        "col": "MeshCollider",
        "goPid": 8694550637597758860,
        "active": false,
+       "ownActive": false,
        "min": [
         1.8738,
         13.5805,
@@ -6146,6 +6375,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -6.1852,
@@ -6175,6 +6405,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -7.5987,
@@ -6208,6 +6439,11 @@
       "startAtShownPosition": 1,
       "attractMultiplier": 30.0
      },
+     "attrPoint": [
+      -5.241,
+      12.72,
+      -5.37
+     ],
      "box": {
       "min": [
        -5.8878,
@@ -6237,6 +6473,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -7.629,
@@ -6269,6 +6506,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -7.5723,
@@ -6284,6 +6522,7 @@
      }
     }
    ],
+   "droppedWallGoPids": [],
    "collector": {
     "pos": [
      -5.13,
@@ -6491,6 +6730,7 @@
      "col": "BoxCollider",
      "goPid": -9172952959614527608,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.8021,
       20.0144,
@@ -6507,6 +6747,7 @@
      "col": "BoxCollider",
      "goPid": -9172952959614527608,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.6963,
       19.696,
@@ -6523,6 +6764,7 @@
      "col": "BoxCollider",
      "goPid": -9172952959614527608,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.1644,
       19.696,
@@ -6539,6 +6781,7 @@
      "col": "MeshCollider",
      "goPid": 5444823880046794632,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.7126,
       7.8996,
@@ -6555,6 +6798,7 @@
      "col": "BoxCollider",
      "goPid": 236152373586220936,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.7126,
       -15.6809,
@@ -6571,6 +6815,7 @@
      "col": "BoxCollider",
      "goPid": 6809182187181954952,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7126,
       0.8759,
@@ -6587,6 +6832,7 @@
      "col": "BoxCollider",
      "goPid": -3716527627868055672,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7126,
       -10.9406,
@@ -6603,6 +6849,7 @@
      "col": "BoxCollider",
      "goPid": 698549739674982280,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7126,
       0.8759,
@@ -6619,6 +6866,7 @@
      "col": "BoxCollider",
      "goPid": 720484894423570312,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7126,
       5.8759,
@@ -6635,6 +6883,7 @@
      "col": "BoxCollider",
      "goPid": -6736938966050023544,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.0126,
       11.6259,
@@ -6651,6 +6900,7 @@
      "col": "MeshCollider",
      "goPid": -707157163354171512,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7126,
       10.8759,
@@ -6667,6 +6917,7 @@
      "col": "MeshCollider",
      "goPid": 5268054922664073096,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5849,
       15.8484,
@@ -6683,6 +6934,7 @@
      "col": "BoxCollider",
      "goPid": 1712843728031307656,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.6846,
       15.7744,
@@ -6699,6 +6951,7 @@
      "col": "BoxCollider",
      "goPid": 1712843728031307656,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.163,
       15.7744,
@@ -6715,6 +6968,7 @@
      "col": "BoxCollider",
      "goPid": -2407831680545204344,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.1719,
       -2.1801,
@@ -6731,6 +6985,7 @@
      "col": "BoxCollider",
      "goPid": -5080821472915433592,
      "active": true,
+     "ownActive": true,
      "min": [
       -0.0455,
       -2.6733,
@@ -6747,6 +7002,7 @@
      "col": "BoxCollider",
      "goPid": 3787806750374811528,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.3664,
       -2.12,
@@ -6763,6 +7019,7 @@
      "col": "MeshCollider",
      "goPid": -2534015080194844792,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.9997,
       -12.4873,
@@ -6779,6 +7036,7 @@
      "col": "BoxCollider",
      "goPid": 3689589243758172040,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.7189,
       3.1867,
@@ -6795,6 +7053,7 @@
      "col": "BoxCollider",
      "goPid": 6625618523490670472,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.7126,
       -15.6816,
@@ -6811,6 +7070,7 @@
      "col": "BoxCollider",
      "goPid": -3040638929526728824,
      "active": true,
+     "ownActive": true,
      "min": [
       1.9874,
       3.1867,
@@ -6827,6 +7087,7 @@
      "col": "BoxCollider",
      "goPid": 2952731897378887560,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.6259,
       -19.1602,
@@ -6843,6 +7104,7 @@
      "col": "BoxCollider",
      "goPid": -5115837055525988472,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.6193,
       5.9309,
@@ -6859,6 +7121,7 @@
      "col": "MeshCollider",
      "goPid": 8299368025079404424,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7593,
       1.5704,
@@ -6875,6 +7138,7 @@
      "col": "BoxCollider",
      "goPid": -6461404916798269560,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.8382,
       1.4965,
@@ -6891,6 +7155,7 @@
      "col": "BoxCollider",
      "goPid": -6461404916798269560,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.8382,
       1.4965,
@@ -6907,6 +7172,7 @@
      "col": "MeshCollider",
      "goPid": 8861311276762191752,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7126,
       -3.4021,
@@ -6923,6 +7189,7 @@
      "col": "BoxCollider",
      "goPid": 6171247474865788808,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7226,
       -2.6521,
@@ -6939,6 +7206,7 @@
      "col": "MeshCollider",
      "goPid": -1640304689850034296,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.3284,
       18.6313,
@@ -6955,6 +7223,7 @@
      "col": "MeshCollider",
      "goPid": -2963505411467716728,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.5571,
       18.6313,
@@ -7011,6 +7280,7 @@
        "col": "MeshCollider",
        "goPid": -1638728073981995128,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.7226,
         6.6259,
@@ -7028,6 +7298,7 @@
        "col": "MeshCollider",
        "goPid": 1675863113880295304,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.7166,
         10.7264,
@@ -7045,6 +7316,7 @@
        "col": "MeshCollider",
        "goPid": -1679546909410732152,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.7166,
         10.7264,
@@ -7062,6 +7334,7 @@
        "col": "BoxCollider",
        "goPid": 7505184926137112456,
        "active": true,
+       "ownActive": true,
        "min": [
         -7.7226,
         6.6259,
@@ -7154,6 +7427,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -7.5849,
@@ -7180,6 +7454,7 @@
      "tier": null,
      "exit": null,
      "params": {},
+     "attrPoint": null,
      "box": {
       "min": [
        -2.6193,
@@ -7209,6 +7484,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -7.7593,
@@ -7242,6 +7518,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -6.2456,
@@ -7294,6 +7571,7 @@
       "coinChargeActivityDuration": 0.7,
       "minimumChargePlayDuration": 1.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.7898,
@@ -7309,6 +7587,7 @@
      }
     }
    ],
+   "droppedWallGoPids": [],
    "collector": {
     "pos": [
      0.63,
@@ -7516,6 +7795,7 @@
      "col": "BoxCollider",
      "goPid": 7182283819736928518,
      "active": true,
+     "ownActive": true,
      "min": [
       4.6079,
       26.4238,
@@ -7532,6 +7812,7 @@
      "col": "BoxCollider",
      "goPid": 7182283819736928518,
      "active": true,
+     "ownActive": true,
      "min": [
       5.7137,
       26.1054,
@@ -7548,6 +7829,7 @@
      "col": "BoxCollider",
      "goPid": 7182283819736928518,
      "active": true,
+     "ownActive": true,
      "min": [
       4.2456,
       26.1054,
@@ -7564,6 +7846,7 @@
      "col": "BoxCollider",
      "goPid": -1091364997879525114,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.5801,
       0.4047,
@@ -7580,6 +7863,7 @@
      "col": "BoxCollider",
      "goPid": -246380316630609658,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.62,
       18.924,
@@ -7596,6 +7880,7 @@
      "col": "MeshCollider",
      "goPid": -3814492985642348282,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7219,
       17.4979,
@@ -7612,6 +7897,7 @@
      "col": "MeshCollider",
      "goPid": -3154779108533300986,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.0219,
       18.2479,
@@ -7628,6 +7914,7 @@
      "col": "MeshCollider",
      "goPid": -5310880736520531706,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5987,
       22.4704,
@@ -7644,6 +7931,7 @@
      "col": "BoxCollider",
      "goPid": -6943104622613720826,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.6979,
       22.3965,
@@ -7660,6 +7948,7 @@
      "col": "BoxCollider",
      "goPid": -6943104622613720826,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.2003,
       22.3965,
@@ -7676,6 +7965,7 @@
      "col": "BoxCollider",
      "goPid": -1205704496677023482,
      "active": true,
+     "ownActive": true,
      "min": [
       6.91,
       10.6116,
@@ -7692,6 +7982,7 @@
      "col": "MeshCollider",
      "goPid": -3104547371850100474,
      "active": true,
+     "ownActive": true,
      "min": [
       2.21,
       9.8616,
@@ -7708,6 +7999,7 @@
      "col": "BoxCollider",
      "goPid": 7994701875028726022,
      "active": true,
+     "ownActive": true,
      "min": [
       2.21,
       -20.3196,
@@ -7724,6 +8016,7 @@
      "col": "BoxCollider",
      "goPid": 7201323085361942790,
      "active": true,
+     "ownActive": true,
      "min": [
       2.21,
       -35.869,
@@ -7740,6 +8033,7 @@
      "col": "BoxCollider",
      "goPid": 4535089608081707270,
      "active": true,
+     "ownActive": true,
      "min": [
       2.21,
       -10.3796,
@@ -7756,6 +8050,7 @@
      "col": "BoxCollider",
      "goPid": -4662318250055397114,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7907,
       -9.2036,
@@ -7772,6 +8067,7 @@
      "col": "BoxCollider",
      "goPid": 8706204284987019526,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.8487,
       -11.8162,
@@ -7788,6 +8084,7 @@
      "col": "BoxCollider",
      "goPid": -1538157375862173434,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7219,
       5.8305,
@@ -7804,6 +8101,7 @@
      "col": "MeshCollider",
      "goPid": -5980355942442757882,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.3278,
       25.0153,
@@ -7820,6 +8118,7 @@
      "col": "MeshCollider",
      "goPid": -3283782575077355258,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.2763,
       25.0153,
@@ -7836,6 +8135,7 @@
      "col": "BoxCollider",
      "goPid": -5001212952950501114,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.8587,
       6.4079,
@@ -7852,6 +8152,7 @@
      "col": "MeshCollider",
      "goPid": -6702017259101646586,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.8487,
       5.6579,
@@ -7868,6 +8169,7 @@
      "col": "MeshCollider",
      "goPid": 3799117347207024902,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.8954,
       10.6304,
@@ -7884,6 +8186,7 @@
      "col": "BoxCollider",
      "goPid": -5480523071597997818,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.9743,
       10.5565,
@@ -7900,6 +8203,7 @@
      "col": "BoxCollider",
      "goPid": -5480523071597997818,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.9743,
       10.5565,
@@ -7916,6 +8220,7 @@
      "col": "BoxCollider",
      "goPid": 3610747160327328006,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.4248,
       14.5365,
@@ -7932,6 +8237,7 @@
      "col": "MeshCollider",
      "goPid": -2244482680595377914,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.7636,
       13.978,
@@ -7948,6 +8254,7 @@
      "col": "MeshCollider",
      "goPid": -5266694562976853754,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.7636,
       13.978,
@@ -7964,6 +8271,7 @@
      "col": "BoxCollider",
      "goPid": -438419413135224570,
      "active": true,
+     "ownActive": true,
      "min": [
       6.2562,
       3.2326,
@@ -7980,6 +8288,7 @@
      "col": "BoxCollider",
      "goPid": -8955780695624281850,
      "active": true,
+     "ownActive": true,
      "min": [
       1.6974,
       2.7395,
@@ -7996,6 +8305,7 @@
      "col": "BoxCollider",
      "goPid": 4473276990933602566,
      "active": true,
+     "ownActive": true,
      "min": [
       -0.9906,
       3.2927,
@@ -8012,6 +8322,7 @@
      "col": "MeshCollider",
      "goPid": 7394207703304409350,
      "active": true,
+     "ownActive": true,
      "min": [
       2.1186,
       -7.6146,
@@ -8068,6 +8379,7 @@
        "col": "BoxCollider",
        "goPid": 2019906339052949766,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.8007,
         12.4539,
@@ -8085,6 +8397,7 @@
        "col": "MeshCollider",
        "goPid": 402819170030162182,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.7947,
         16.5543,
@@ -8102,6 +8415,7 @@
        "col": "BoxCollider",
        "goPid": 8170325300341412102,
        "active": true,
+       "ownActive": true,
        "min": [
         -7.8007,
         12.4539,
@@ -8118,6 +8432,7 @@
        "col": "MeshCollider",
        "goPid": 4468791744977342726,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.7947,
         16.5543,
@@ -8237,6 +8552,7 @@
        "col": "MeshCollider",
        "goPid": 1149570532486123782,
        "active": false,
+       "ownActive": false,
        "min": [
         2.2121,
         5.4384,
@@ -8254,6 +8570,7 @@
        "col": "MeshCollider",
        "goPid": -7072408201858739962,
        "active": false,
+       "ownActive": false,
        "min": [
         6.6561,
         5.4384,
@@ -8271,6 +8588,7 @@
        "col": "MeshCollider",
        "goPid": 4722831177813299462,
        "active": false,
+       "ownActive": false,
        "min": [
         2.2,
         1.3379,
@@ -8288,6 +8606,7 @@
        "col": "BoxCollider",
        "goPid": 7634665843380293894,
        "active": true,
+       "ownActive": true,
        "min": [
         6.91,
         1.3379,
@@ -8377,6 +8696,7 @@
      "tier": null,
      "exit": null,
      "params": {},
+     "attrPoint": null,
      "box": {
       "min": [
        -2.8786,
@@ -8406,6 +8726,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -7.5987,
@@ -8438,6 +8759,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        2.21,
@@ -8471,6 +8793,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -6.1852,
@@ -8500,6 +8823,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.8954,
@@ -8533,6 +8857,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.7789,
@@ -8548,6 +8873,7 @@
      }
     }
    ],
+   "droppedWallGoPids": [],
    "collector": {
     "pos": [
      4.6706,
@@ -8790,6 +9116,7 @@
      "col": "BoxCollider",
      "goPid": 6071969023335507092,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7126,
       10.7764,
@@ -8806,6 +9133,7 @@
      "col": "BoxCollider",
      "goPid": 6326253443515524244,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7126,
       -15.1307,
@@ -8822,6 +9150,7 @@
      "col": "BoxCollider",
      "goPid": 1454837121963566228,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.8275,
       -7.518,
@@ -8838,6 +9167,7 @@
      "col": "BoxCollider",
      "goPid": -623761619878042476,
      "active": true,
+     "ownActive": true,
      "min": [
       2.2874,
       -22.3466,
@@ -8854,6 +9184,7 @@
      "col": "BoxCollider",
      "goPid": 4418293344271508628,
      "active": true,
+     "ownActive": true,
      "min": [
       2.2891,
       -17.5647,
@@ -8870,6 +9201,7 @@
      "col": "BoxCollider",
      "goPid": -927927168752442220,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7126,
       5.7764,
@@ -8886,6 +9218,7 @@
      "col": "BoxCollider",
      "goPid": -4838537166884985708,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7126,
       5.7764,
@@ -8902,6 +9235,7 @@
      "col": "BoxCollider",
      "goPid": -28834344879414124,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.7126,
       -17.2092,
@@ -8918,6 +9252,7 @@
      "col": "MeshCollider",
      "goPid": 3477080015211111572,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.7971,
       13.3894,
@@ -8934,6 +9269,7 @@
      "col": "MeshCollider",
      "goPid": 75710199029867668,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.7971,
       13.4547,
@@ -8950,6 +9286,7 @@
      "col": "BoxCollider",
      "goPid": 75710199029867668,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.7971,
       13.4547,
@@ -8966,6 +9303,7 @@
      "col": "MeshCollider",
      "goPid": 5170521219789857940,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.7971,
       13.4547,
@@ -8982,6 +9320,7 @@
      "col": "MeshCollider",
      "goPid": -911189899914992492,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7593,
       20.5508,
@@ -8998,6 +9337,7 @@
      "col": "BoxCollider",
      "goPid": 4386511315817702548,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.8382,
       20.4768,
@@ -9014,6 +9354,7 @@
      "col": "BoxCollider",
      "goPid": 4386511315817702548,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.8382,
       20.4768,
@@ -9030,6 +9371,7 @@
      "col": "MeshCollider",
      "goPid": -74687274048904044,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7126,
       15.5783,
@@ -9046,6 +9388,7 @@
      "col": "BoxCollider",
      "goPid": 6671396403870344340,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7226,
       16.3283,
@@ -9062,6 +9405,7 @@
      "col": "BoxCollider",
      "goPid": 5990879413159765140,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.7226,
       4.4483,
@@ -9078,6 +9422,7 @@
      "col": "MeshCollider",
      "goPid": 5872698614150767764,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.7126,
       3.6983,
@@ -9094,6 +9439,7 @@
      "col": "BoxCollider",
      "goPid": 11616651461502100,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.8626,
       24.9738,
@@ -9110,6 +9456,7 @@
      "col": "BoxCollider",
      "goPid": 11616651461502100,
      "active": true,
+     "ownActive": true,
      "min": [
       -8.0207,
       24.6554,
@@ -9126,6 +9473,7 @@
      "col": "BoxCollider",
      "goPid": 11616651461502100,
      "active": true,
+     "ownActive": true,
      "min": [
       -8.0207,
       24.6554,
@@ -9142,6 +9490,7 @@
      "col": "MeshCollider",
      "goPid": 6133360845603054740,
      "active": true,
+     "ownActive": true,
      "min": [
       2.4107,
       3.6704,
@@ -9158,6 +9507,7 @@
      "col": "BoxCollider",
      "goPid": -2668378660814347116,
      "active": true,
+     "ownActive": true,
      "min": [
       2.3114,
       3.5965,
@@ -9174,6 +9524,7 @@
      "col": "BoxCollider",
      "goPid": -2668378660814347116,
      "active": true,
+     "ownActive": true,
      "min": [
       6.8091,
       3.5965,
@@ -9190,6 +9541,7 @@
      "col": "MeshCollider",
      "goPid": 772612878969775252,
      "active": true,
+     "ownActive": true,
      "min": [
       2.2874,
       -1.3021,
@@ -9206,6 +9558,7 @@
      "col": "MeshCollider",
      "goPid": 2106105164949070996,
      "active": true,
+     "ownActive": true,
      "min": [
       6.9874,
       -0.5521,
@@ -9222,6 +9575,7 @@
      "col": "BoxCollider",
      "goPid": 2106105164949070996,
      "active": true,
+     "ownActive": true,
      "min": [
       6.9874,
       -0.5521,
@@ -9238,6 +9592,7 @@
      "col": "MeshCollider",
      "goPid": -5228925557647825772,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7506,
       23.7343,
@@ -9254,6 +9609,7 @@
      "col": "MeshCollider",
      "goPid": 2472088831091385492,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7506,
       23.7343,
@@ -9270,6 +9626,7 @@
      "col": "BoxCollider",
      "goPid": -4975017642700790636,
      "active": true,
+     "ownActive": true,
      "min": [
       6.4376,
       -0.0801,
@@ -9286,6 +9643,7 @@
      "col": "BoxCollider",
      "goPid": 690594000293045396,
      "active": true,
+     "ownActive": true,
      "min": [
       1.9736,
       -0.5733,
@@ -9302,6 +9660,7 @@
      "col": "BoxCollider",
      "goPid": -4951096722854665068,
      "active": true,
+     "ownActive": true,
      "min": [
       -0.6584,
       -0.02,
@@ -9318,6 +9677,7 @@
      "col": "MeshCollider",
      "goPid": -4014813048608480108,
      "active": true,
+     "ownActive": true,
      "min": [
       2.3037,
       -10.3873,
@@ -9334,6 +9694,7 @@
      "col": "BoxCollider",
      "goPid": -3244890300100598636,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.7126,
       10.8025,
@@ -9350,6 +9711,7 @@
      "col": "BoxCollider",
      "goPid": -7667646445770791788,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.706,
       15.8025,
@@ -9406,6 +9768,7 @@
        "col": "MeshCollider",
        "goPid": -4664577003744090988,
        "active": true,
+       "ownActive": true,
        "min": [
         6.9874,
         4.8666,
@@ -9422,6 +9785,7 @@
        "col": "MeshCollider",
        "goPid": -1990240534784924524,
        "active": false,
+       "ownActive": false,
        "min": [
         6.7336,
         8.9671,
@@ -9439,6 +9803,7 @@
        "col": "BoxCollider",
        "goPid": 685523093788796052,
        "active": false,
+       "ownActive": false,
        "min": [
         2.2774,
         4.8666,
@@ -9456,6 +9821,7 @@
        "col": "MeshCollider",
        "goPid": 2828351260714116244,
        "active": false,
+       "ownActive": false,
        "min": [
         2.2896,
         8.9671,
@@ -9575,6 +9941,7 @@
        "col": "MeshCollider",
        "goPid": 1146111431721067668,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.7226,
         11.5264,
@@ -9592,6 +9959,7 @@
        "col": "MeshCollider",
        "goPid": -4335898956729113452,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.7166,
         15.6268,
@@ -9609,6 +9977,7 @@
        "col": "BoxCollider",
        "goPid": 8685917972314760340,
        "active": true,
+       "ownActive": true,
        "min": [
         -7.7226,
         11.5264,
@@ -9625,6 +9994,7 @@
        "col": "MeshCollider",
        "goPid": -4674790547914972012,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.7166,
         15.6268,
@@ -9718,6 +10088,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -7.7593,
@@ -9750,6 +10121,7 @@
       "innerRenderer": null,
       "emissionFlashDuration": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.6352,
@@ -9782,6 +10154,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -3.2219,
@@ -9834,6 +10207,7 @@
       "coinChargeActivityDuration": 0.7,
       "minimumChargePlayDuration": 1.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.5108,
@@ -9863,6 +10237,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        2.4107,
@@ -9896,6 +10271,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -7.1667,
@@ -9922,6 +10298,7 @@
      "tier": null,
      "exit": null,
      "params": {},
+     "attrPoint": null,
      "box": {
       "min": [
        -2.706,
@@ -9937,6 +10314,7 @@
      }
     }
    ],
+   "droppedWallGoPids": [],
    "collector": {
     "pos": [
      4.885,
@@ -10200,6 +10578,7 @@
      "col": "BoxCollider",
      "goPid": 7399366079564969461,
      "active": true,
+     "ownActive": true,
      "min": [
       -8.0026,
       32.4038,
@@ -10216,6 +10595,7 @@
      "col": "BoxCollider",
      "goPid": 7399366079564969461,
      "active": true,
+     "ownActive": true,
      "min": [
       -8.1607,
       32.0854,
@@ -10232,6 +10612,7 @@
      "col": "BoxCollider",
      "goPid": 7399366079564969461,
      "active": true,
+     "ownActive": true,
      "min": [
       -8.1607,
       32.0854,
@@ -10248,6 +10629,7 @@
      "col": "MeshCollider",
      "goPid": 7920184213064742389,
      "active": true,
+     "ownActive": true,
      "min": [
       7.3348,
       0.5549,
@@ -10264,6 +10646,7 @@
      "col": "BoxCollider",
      "goPid": -1332068740479355403,
      "active": true,
+     "ownActive": true,
      "min": [
       7.33,
       -24.6864,
@@ -10280,6 +10663,7 @@
      "col": "BoxCollider",
      "goPid": 842126602315527669,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.65,
       -26.6781,
@@ -10296,6 +10680,7 @@
      "col": "BoxCollider",
      "goPid": -2904015443169217035,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.6107,
       -26.3761,
@@ -10312,6 +10697,7 @@
      "col": "BoxCollider",
      "goPid": 2793215581357766133,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.65,
       -26.6781,
@@ -10328,6 +10714,7 @@
      "col": "BoxCollider",
      "goPid": 4599758120378660341,
      "active": true,
+     "ownActive": true,
      "min": [
       2.21,
       -35.869,
@@ -10344,6 +10731,7 @@
      "col": "BoxCollider",
      "goPid": 511559268345869813,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.6107,
       -9.2036,
@@ -10360,6 +10748,7 @@
      "col": "BoxCollider",
      "goPid": -2882226772838025739,
      "active": true,
+     "ownActive": true,
      "min": [
       7.3348,
       -19.6864,
@@ -10376,6 +10765,7 @@
      "col": "BoxCollider",
      "goPid": -9148582070065072651,
      "active": true,
+     "ownActive": true,
      "min": [
       2.42,
       -16.7033,
@@ -10392,6 +10782,7 @@
      "col": "BoxCollider",
      "goPid": -8713692813456935435,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.65,
       -14.1272,
@@ -10408,6 +10799,7 @@
      "col": "BoxCollider",
      "goPid": -1815890559764367883,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5907,
       -0.1091,
@@ -10424,6 +10816,7 @@
      "col": "BoxCollider",
      "goPid": 2973384980052342261,
      "active": true,
+     "ownActive": true,
      "min": [
       7.33,
       -24.6864,
@@ -10440,6 +10833,7 @@
      "col": "BoxCollider",
      "goPid": 5639506566119978485,
      "active": true,
+     "ownActive": true,
      "min": [
       7.3348,
       -31.9996,
@@ -10456,6 +10850,7 @@
      "col": "BoxCollider",
      "goPid": -2985914654468377099,
      "active": true,
+     "ownActive": true,
      "min": [
       2.39,
       -17.0537,
@@ -10472,6 +10867,7 @@
      "col": "BoxCollider",
      "goPid": 1526641222457980405,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.6107,
       -10.9316,
@@ -10488,6 +10884,7 @@
      "col": "BoxCollider",
      "goPid": 1680204819063666165,
      "active": true,
+     "ownActive": true,
      "min": [
       2.0893,
       7.9367,
@@ -10504,6 +10901,7 @@
      "col": "BoxCollider",
      "goPid": 4661327084848838133,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.617,
       7.9367,
@@ -10520,6 +10918,7 @@
      "col": "BoxCollider",
      "goPid": -927344689625664011,
      "active": true,
+     "ownActive": false,
      "min": [
       -7.5879,
       28.7381,
@@ -10536,6 +10935,7 @@
      "col": "BoxCollider",
      "goPid": -3023360851369036299,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5734,
       28.556,
@@ -10552,6 +10952,7 @@
      "col": "BoxCollider",
      "goPid": 6333558414749627893,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.9934,
       28.5995,
@@ -10568,6 +10969,7 @@
      "col": "BoxCollider",
      "goPid": -2675323498878241291,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.3144,
       28.495,
@@ -10584,6 +10986,7 @@
      "col": "BoxCollider",
      "goPid": 2056456797680727541,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.274,
       28.495,
@@ -10600,6 +11003,7 @@
      "col": "BoxCollider",
      "goPid": -3998320650232826379,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.2818,
       28.565,
@@ -10616,6 +11020,7 @@
      "col": "BoxCollider",
      "goPid": -1170181002399681035,
      "active": true,
+     "ownActive": true,
      "min": [
       -9.6001,
       1.8347,
@@ -10632,6 +11037,7 @@
      "col": "BoxCollider",
      "goPid": 6795663549733631477,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.64,
       20.354,
@@ -10648,6 +11054,7 @@
      "col": "MeshCollider",
      "goPid": 5750488747135956469,
      "active": true,
+     "ownActive": true,
      "min": [
       2.5432,
       8.5104,
@@ -10664,6 +11071,7 @@
      "col": "BoxCollider",
      "goPid": 6961354692031444469,
      "active": true,
+     "ownActive": true,
      "min": [
       2.444,
       8.4365,
@@ -10680,6 +11088,7 @@
      "col": "BoxCollider",
      "goPid": 6961354692031444469,
      "active": true,
+     "ownActive": true,
      "min": [
       6.9416,
       8.4365,
@@ -10696,6 +11105,7 @@
      "col": "BoxCollider",
      "goPid": -9047928452733962763,
      "active": true,
+     "ownActive": true,
      "min": [
       7.12,
       4.2879,
@@ -10712,6 +11122,7 @@
      "col": "MeshCollider",
      "goPid": -2911231810613840395,
      "active": true,
+     "ownActive": true,
      "min": [
       2.42,
       3.5379,
@@ -10728,6 +11139,7 @@
      "col": "MeshCollider",
      "goPid": 6839452165030901237,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7806,
       31.4113,
@@ -10744,6 +11156,7 @@
      "col": "MeshCollider",
      "goPid": 5226802614024893941,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7806,
       31.4113,
@@ -10760,6 +11173,7 @@
      "col": "BoxCollider",
      "goPid": -4571194294306638347,
      "active": true,
+     "ownActive": true,
      "min": [
       -0.9313,
       13.9665,
@@ -10776,6 +11190,7 @@
      "col": "BoxCollider",
      "goPid": -4571194294306638347,
      "active": true,
+     "ownActive": true,
      "min": [
       -1.8325,
       12.957,
@@ -10792,6 +11207,7 @@
      "col": "BoxCollider",
      "goPid": -3862080809946352139,
      "active": true,
+     "ownActive": true,
      "min": [
       -14.4409,
       12.4539,
@@ -10808,6 +11224,7 @@
      "col": "BoxCollider",
      "goPid": -3862080809946352139,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.0682,
       12.4539,
@@ -10824,6 +11241,7 @@
      "col": "MeshCollider",
      "goPid": -7104290234445302283,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.6107,
       11.7039,
@@ -10840,6 +11258,7 @@
      "col": "BoxCollider",
      "goPid": -4648173473211976203,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5178,
       23.914,
@@ -10856,6 +11275,7 @@
      "col": "BoxCollider",
      "goPid": -3098510319214168587,
      "active": true,
+     "ownActive": true,
      "min": [
       -9.4779,
       5.3947,
@@ -10872,6 +11292,7 @@
      "col": "BoxCollider",
      "goPid": -7532835300739156491,
      "active": true,
+     "ownActive": true,
      "min": [
       12.1966,
       -9.6473,
@@ -10888,6 +11309,7 @@
      "col": "BoxCollider",
      "goPid": 2377462005608248821,
      "active": true,
+     "ownActive": true,
      "min": [
       6.8267,
       -10.1404,
@@ -10904,6 +11326,7 @@
      "col": "BoxCollider",
      "goPid": -7844077118707370507,
      "active": true,
+     "ownActive": true,
      "min": [
       4.1388,
       -9.5871,
@@ -10920,6 +11343,7 @@
      "col": "MeshCollider",
      "goPid": -8950015625785674251,
      "active": true,
+     "ownActive": true,
      "min": [
       7.2479,
       -19.5344,
@@ -10936,6 +11360,7 @@
      "col": "MeshCollider",
      "goPid": 6116116635001320949,
      "active": true,
+     "ownActive": true,
      "min": [
       7.33,
       -4.4453,
@@ -10952,6 +11377,7 @@
      "col": "MeshCollider",
      "goPid": 6457092847763813877,
      "active": true,
+     "ownActive": true,
      "min": [
       12.03,
       -4.3131,
@@ -10968,6 +11394,7 @@
      "col": "MeshCollider",
      "goPid": -5905398619953662475,
      "active": true,
+     "ownActive": true,
      "min": [
       7.33,
       -4.3131,
@@ -10984,6 +11411,7 @@
      "col": "MeshCollider",
      "goPid": -5188324107529783819,
      "active": true,
+     "ownActive": true,
      "min": [
       2.3764,
       12.292,
@@ -11000,6 +11428,7 @@
      "col": "MeshCollider",
      "goPid": -7141494960818194955,
      "active": true,
+     "ownActive": true,
      "min": [
       2.3764,
       12.292,
@@ -11016,6 +11445,7 @@
      "col": "BoxCollider",
      "goPid": 4550611630004270581,
      "active": true,
+     "ownActive": true,
      "min": [
       1.7152,
       12.8505,
@@ -11032,6 +11462,7 @@
      "col": "MeshCollider",
      "goPid": -440201316397386251,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5636,
       3.1875,
@@ -11048,6 +11479,7 @@
      "col": "MeshCollider",
      "goPid": 376059615164134901,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5636,
       3.2776,
@@ -11064,6 +11496,7 @@
      "col": "MeshCollider",
      "goPid": 7592214612187641333,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5636,
       3.2776,
@@ -11120,6 +11553,7 @@
        "col": "MeshCollider",
        "goPid": -5746288068824107531,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.5947,
         16.4084,
@@ -11137,6 +11571,7 @@
        "col": "MeshCollider",
        "goPid": 161838892644201973,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.5947,
         16.4084,
@@ -11154,6 +11589,7 @@
        "col": "BoxCollider",
        "goPid": 1658792808808019445,
        "active": true,
+       "ownActive": true,
        "min": [
         -2.6007,
         12.3079,
@@ -11170,6 +11606,7 @@
        "col": "BoxCollider",
        "goPid": -6608283976513980939,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.6007,
         12.3079,
@@ -11289,6 +11726,7 @@
        "col": "MeshCollider",
        "goPid": 3863428863925319157,
        "active": false,
+       "ownActive": false,
        "min": [
         7.337,
         -6.2416,
@@ -11306,6 +11744,7 @@
        "col": "BoxCollider",
        "goPid": 4922113795280696821,
        "active": true,
+       "ownActive": true,
        "min": [
         7.3248,
         -10.3421,
@@ -11322,6 +11761,7 @@
        "col": "BoxCollider",
        "goPid": 4922113795280696821,
        "active": true,
+       "ownActive": true,
        "min": [
         7.3248,
         -10.3421,
@@ -11338,6 +11778,7 @@
        "col": "BoxCollider",
        "goPid": -3629519473084566027,
        "active": true,
+       "ownActive": true,
        "min": [
         12.0348,
         -10.3421,
@@ -11354,6 +11795,7 @@
        "col": "MeshCollider",
        "goPid": -8940470666622110219,
        "active": false,
+       "ownActive": false,
        "min": [
         11.781,
         -6.2416,
@@ -11455,6 +11897,7 @@
       "gripStrength": 200.0,
       "gripMinHeight": 0.03
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -7.5879,
@@ -11467,6 +11910,30 @@
        4.8442
       ],
       "trigger": false
+     },
+     "path": [
+      [
+       -7.762,
+       28.99,
+       4.525
+      ],
+      [
+       -7.861,
+       28.99,
+       -5.685
+      ]
+     ],
+     "head": {
+      "off": [
+       1.7276,
+       -0.1378,
+       -0.023
+      ],
+      "half": [
+       1.9587,
+       0.2527,
+       1.728
+      ]
      }
     },
     {
@@ -11481,6 +11948,7 @@
      "tier": null,
      "exit": null,
      "params": {},
+     "attrPoint": null,
      "box": {
       "min": [
        -7.8986,
@@ -11510,6 +11978,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        2.5432,
@@ -11562,6 +12031,7 @@
       "coinChargeActivityDuration": 0.7,
       "minimumChargePlayDuration": 1.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.5382,
@@ -11595,6 +12065,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -7.1967,
@@ -11628,6 +12099,11 @@
       "startAtShownPosition": 0,
       "attractMultiplier": 30.0
      },
+     "attrPoint": [
+      -0.08,
+      14.3,
+      -1.628
+     ],
      "box": {
       "min": [
        -2.9178,
@@ -11660,6 +12136,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -8.12,
@@ -11686,6 +12163,7 @@
      "tier": null,
      "exit": null,
      "params": {},
+     "attrPoint": null,
      "box": {
       "min": [
        -7.7765,
@@ -11719,6 +12197,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        2.3611,
@@ -11734,6 +12213,7 @@
      }
     }
    ],
+   "droppedWallGoPids": [],
    "collector": {
     "pos": [
      9.8,
@@ -12089,6 +12569,7 @@
      "col": "BoxCollider",
      "goPid": 7424855589687968893,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.51,
       -10.18,
@@ -12105,6 +12586,7 @@
      "col": "BoxCollider",
      "goPid": -1490659018415356803,
      "active": true,
+     "ownActive": false,
      "min": [
       -2.51,
       -10.18,
@@ -12121,6 +12603,7 @@
      "col": "BoxCollider",
      "goPid": 6926097586012931197,
      "active": true,
+     "ownActive": false,
      "min": [
       -2.504,
       -6.1379,
@@ -12137,6 +12620,7 @@
      "col": "MeshCollider",
      "goPid": -435119060189657987,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       -10.93,
@@ -12153,6 +12637,7 @@
      "col": "BoxCollider",
      "goPid": 205297475650700413,
      "active": true,
+     "ownActive": false,
      "min": [
       -2.5041,
       -6.1379,
@@ -12169,6 +12654,7 @@
      "col": "MeshCollider",
      "goPid": -1274496379920399235,
      "active": true,
+     "ownActive": true,
      "min": [
       -1.1678,
       20.6313,
@@ -12185,6 +12671,7 @@
      "col": "MeshCollider",
      "goPid": -6935025262473984899,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.1163,
       20.6313,
@@ -12201,6 +12688,7 @@
      "col": "MeshCollider",
      "goPid": 5626828122281985149,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.51,
       4.4441,
@@ -12217,6 +12705,7 @@
      "col": "MeshCollider",
      "goPid": -1332952631082236803,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.51,
       4.5161,
@@ -12233,6 +12722,7 @@
      "col": "MeshCollider",
      "goPid": 5165700696267146365,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.81,
       4.5161,
@@ -12249,6 +12739,7 @@
      "col": "BoxCollider",
      "goPid": -6628483788226313091,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       0.8579,
@@ -12265,6 +12756,7 @@
      "col": "BoxCollider",
      "goPid": 4557017342562321533,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.51,
       -7.0267,
@@ -12281,6 +12773,7 @@
      "col": "BoxCollider",
      "goPid": 590151131167573117,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       -30.8864,
@@ -12297,6 +12790,7 @@
      "col": "BoxCollider",
      "goPid": -6090093520418585475,
      "active": true,
+     "ownActive": false,
      "min": [
       -3.0539,
       10.65,
@@ -12313,6 +12807,7 @@
      "col": "MeshCollider",
      "goPid": -7499170568598207363,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       5.8579,
@@ -12329,6 +12824,7 @@
      "col": "BoxCollider",
      "goPid": 7700322938723026045,
      "active": true,
+     "ownActive": false,
      "min": [
       -7.5,
       6.6079,
@@ -12345,6 +12841,7 @@
      "col": "BoxCollider",
      "goPid": 6411681524532823165,
      "active": true,
+     "ownActive": false,
      "min": [
       -7.4979,
       10.65,
@@ -12361,6 +12858,7 @@
      "col": "BoxCollider",
      "goPid": -2971867241058417539,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.8,
       6.6079,
@@ -12377,6 +12875,7 @@
      "col": "BoxCollider",
      "goPid": 6414718226263229565,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.4403,
       21.6969,
@@ -12393,6 +12892,7 @@
      "col": "BoxCollider",
      "goPid": 6414718226263229565,
      "active": true,
+     "ownActive": true,
      "min": [
       -1.4925,
       21.3997,
@@ -12409,6 +12909,7 @@
      "col": "BoxCollider",
      "goPid": 6414718226263229565,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.7509,
       21.3997,
@@ -12425,6 +12926,7 @@
      "col": "BoxCollider",
      "goPid": 7839111365272585341,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.51,
       -25.9582,
@@ -12441,6 +12943,7 @@
      "col": "BoxCollider",
      "goPid": -7915548516677270403,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.509,
       -21.3692,
@@ -12457,6 +12960,7 @@
      "col": "BoxCollider",
      "goPid": -3737496227333880707,
      "active": true,
+     "ownActive": true,
      "min": [
       5.4179,
       -9.686,
@@ -12473,6 +12977,7 @@
      "col": "BoxCollider",
      "goPid": 8747351526090589309,
      "active": true,
+     "ownActive": true,
      "min": [
       0.8438,
       -9.9336,
@@ -12489,6 +12994,7 @@
      "col": "BoxCollider",
      "goPid": 7350604097334264957,
      "active": true,
+     "ownActive": true,
      "min": [
       0.8438,
       -9.6638,
@@ -12505,6 +13011,7 @@
      "col": "MeshCollider",
      "goPid": 984266560249316477,
      "active": true,
+     "ownActive": true,
      "min": [
       2.2105,
       -19.6855,
@@ -12521,6 +13028,7 @@
      "col": "BoxCollider",
      "goPid": -5301875146632149891,
      "active": false,
+     "ownActive": false,
      "min": [
       -2.519,
       -6.5521,
@@ -12538,6 +13046,7 @@
      "col": "BoxCollider",
      "goPid": 4994111464147502205,
      "active": true,
+     "ownActive": true,
      "min": [
       2.191,
       -6.5521,
@@ -12554,6 +13063,7 @@
      "col": "MeshCollider",
      "goPid": -3940302813730847619,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.509,
       -7.3021,
@@ -12570,6 +13080,7 @@
      "col": "BoxCollider",
      "goPid": -8923628078511766403,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.2504,
       17.145,
@@ -12586,6 +13097,7 @@
      "col": "BoxCollider",
      "goPid": -7407934034796100483,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.509,
       -24.6835,
@@ -12642,6 +13154,7 @@
        "col": "BoxCollider",
        "goPid": -7496098198492298115,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.5069,
         2.867,
@@ -12659,6 +13172,7 @@
        "col": "BoxCollider",
        "goPid": -3785657023533366147,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.519,
         -0.8021,
@@ -12676,6 +13190,7 @@
        "col": "MeshCollider",
        "goPid": 4809292902125323389,
        "active": true,
+       "ownActive": true,
        "min": [
         2.191,
         -0.8021,
@@ -12692,6 +13207,7 @@
        "col": "MeshCollider",
        "goPid": 6161020361766257789,
        "active": false,
+       "ownActive": false,
        "min": [
         1.9371,
         3.2984,
@@ -12811,6 +13327,7 @@
        "col": "BoxCollider",
        "goPid": -6338090714532952963,
        "active": true,
+       "ownActive": true,
        "min": [
         -7.52,
         -5.2518,
@@ -12827,6 +13344,7 @@
        "col": "MeshCollider",
        "goPid": -5265421606640106371,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.52,
         -5.2518,
@@ -12844,6 +13362,7 @@
        "col": "BoxCollider",
        "goPid": 8465321675516920957,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.512,
         -1.5827,
@@ -12861,6 +13380,7 @@
        "col": "MeshCollider",
        "goPid": -6953095281978325891,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.5141,
         -1.1513,
@@ -12980,6 +13500,7 @@
        "col": "BoxCollider",
        "goPid": -6953378338699099011,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.503,
         -1.0379,
@@ -12997,6 +13518,7 @@
        "col": "BoxCollider",
        "goPid": -6184316838381239171,
        "active": false,
+       "ownActive": true,
        "min": [
         -2.509,
         -5.08,
@@ -13014,6 +13536,7 @@
        "col": "BoxCollider",
        "goPid": -3643644239396158339,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.509,
         -5.08,
@@ -13031,6 +13554,7 @@
        "col": "MeshCollider",
        "goPid": 6641566190556267645,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.503,
         -0.9795,
@@ -13138,6 +13662,7 @@
        -4.946
       ]
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.4473,
@@ -13171,6 +13696,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -3.0252,
@@ -13214,6 +13740,7 @@
        6.505
       ]
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -7.7886,
@@ -13246,6 +13773,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.509,
@@ -13261,6 +13789,7 @@
      }
     }
    ],
+   "droppedWallGoPids": [],
    "collector": {
     "pos": [
      5.8402,
@@ -13475,6 +14004,7 @@
      "col": "MeshCollider",
      "goPid": 7949237286065722306,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.2506,
       22.8973,
@@ -13491,6 +14021,7 @@
      "col": "MeshCollider",
      "goPid": -8299441889178889278,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.2506,
       22.8973,
@@ -13507,6 +14038,7 @@
      "col": "BoxCollider",
      "goPid": 2289642913985909698,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.28,
       -20.9076,
@@ -13523,6 +14055,7 @@
      "col": "MeshCollider",
      "goPid": -4473795058409745470,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.2523,
       10.7003,
@@ -13539,6 +14072,7 @@
      "col": "BoxCollider",
      "goPid": 1107666904728982466,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.28,
       -28.7165,
@@ -13555,6 +14089,7 @@
      "col": "MeshCollider",
      "goPid": 6160360817831957442,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.28,
       -2.0121,
@@ -13571,6 +14106,7 @@
      "col": "BoxCollider",
      "goPid": -1495774909171248190,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.28,
       -26.6576,
@@ -13587,6 +14123,7 @@
      "col": "BoxCollider",
      "goPid": 6194047607335932866,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.2523,
       -13.4338,
@@ -13603,6 +14140,7 @@
      "col": "BoxCollider",
      "goPid": 2125612881576973250,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.3785,
       -28.9751,
@@ -13619,6 +14157,7 @@
      "col": "MeshCollider",
      "goPid": 8480989555588518850,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.152,
       7.9604,
@@ -13635,6 +14174,7 @@
      "col": "BoxCollider",
      "goPid": 7045132924623049666,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.2515,
       7.8865,
@@ -13651,6 +14191,7 @@
      "col": "BoxCollider",
      "goPid": 7045132924623049666,
      "active": true,
+     "ownActive": true,
      "min": [
       2.2604,
       7.8865,
@@ -13667,6 +14208,7 @@
      "col": "MeshCollider",
      "goPid": 8759562397780071362,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.28,
       2.9879,
@@ -13683,6 +14225,7 @@
      "col": "BoxCollider",
      "goPid": -2963836413724273726,
      "active": true,
+     "ownActive": true,
      "min": [
       2.42,
       3.7379,
@@ -13699,6 +14242,7 @@
      "col": "BoxCollider",
      "goPid": -966521384357342270,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.3284,
       24.0069,
@@ -13715,6 +14259,7 @@
      "col": "BoxCollider",
      "goPid": -966521384357342270,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.4865,
       23.7097,
@@ -13731,6 +14276,7 @@
      "col": "BoxCollider",
      "goPid": -966521384357342270,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.4865,
       23.7097,
@@ -13747,6 +14293,7 @@
      "col": "BoxCollider",
      "goPid": -8184723738814065726,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.2523,
       -10.5116,
@@ -13763,6 +14310,7 @@
      "col": "BoxCollider",
      "goPid": 6959061156666790850,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.2587,
       8.3567,
@@ -13779,6 +14327,7 @@
      "col": "BoxCollider",
      "goPid": 4956339166777955266,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5523,
       8.3567,
@@ -13795,6 +14344,7 @@
      "col": "BoxCollider",
      "goPid": 8601732313407738818,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.4409,
       20.85,
@@ -13811,6 +14361,7 @@
      "col": "BoxCollider",
      "goPid": -346361799725886526,
      "active": true,
+     "ownActive": false,
      "min": [
       -7.4459,
       19.7614,
@@ -13827,6 +14378,7 @@
      "col": "MeshCollider",
      "goPid": -1652147754964692030,
      "active": true,
+     "ownActive": true,
      "min": [
       3.8003,
       -24.2683,
@@ -13843,6 +14395,7 @@
      "col": "BoxCollider",
      "goPid": -2785929010911259710,
      "active": true,
+     "ownActive": true,
      "min": [
       2.0432,
       -6.8949,
@@ -13859,6 +14412,7 @@
      "col": "BoxCollider",
      "goPid": 563353031121359810,
      "active": true,
+     "ownActive": true,
      "min": [
       3.7454,
       -6.6574,
@@ -13875,6 +14429,7 @@
      "col": "BoxCollider",
      "goPid": 3425252666116133826,
      "active": true,
+     "ownActive": true,
      "min": [
       7.0246,
       -6.6499,
@@ -13891,6 +14446,7 @@
      "col": "MeshCollider",
      "goPid": -3914476280962493502,
      "active": true,
+     "ownActive": true,
      "min": [
       2.3128,
       -7.5883,
@@ -13907,6 +14463,7 @@
      "col": "MeshCollider",
      "goPid": 2844055581546632130,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.28,
       -7.0121,
@@ -13923,6 +14480,7 @@
      "col": "BoxCollider",
      "goPid": -34851577328905278,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.2278,
       -6.3621,
@@ -13979,6 +14537,7 @@
        "col": "BoxCollider",
        "goPid": -1654348474165242942,
        "active": true,
+       "ownActive": true,
        "min": [
         2.42,
         -1.2621,
@@ -13995,6 +14554,7 @@
        "col": "BoxCollider",
        "goPid": 3832079714110067650,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.2779,
         2.78,
@@ -14012,6 +14572,7 @@
        "col": "MeshCollider",
        "goPid": -2831231320656194622,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.29,
         -1.2621,
@@ -14029,6 +14590,7 @@
        "col": "BoxCollider",
        "goPid": -6678058869519559742,
        "active": false,
+       "ownActive": false,
        "min": [
         2.1661,
         2.78,
@@ -14145,6 +14707,7 @@
       "coinChargeActivityDuration": 0.7,
       "minimumChargePlayDuration": 1.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -11.1522,
@@ -14178,6 +14741,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -6.6667,
@@ -14207,6 +14771,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.152,
@@ -14233,6 +14798,7 @@
      "tier": null,
      "exit": null,
      "params": {},
+     "attrPoint": null,
      "box": {
       "min": [
        -7.4409,
@@ -14265,6 +14831,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.7893,
@@ -14280,6 +14847,7 @@
      }
     }
    ],
+   "droppedWallGoPids": [],
    "collector": {
     "pos": [
      6.47,
@@ -14487,6 +15055,7 @@
      "col": "BoxCollider",
      "goPid": 8135615888770082201,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5064,
       3.0367,
@@ -14503,6 +15072,7 @@
      "col": "BoxCollider",
      "goPid": 4392065807098914201,
      "active": true,
+     "ownActive": true,
      "min": [
       2.2,
       3.0367,
@@ -14519,6 +15089,7 @@
      "col": "BoxCollider",
      "goPid": -8011284569465018983,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       -15.8316,
@@ -14535,6 +15106,7 @@
      "col": "BoxCollider",
      "goPid": 8784742513549911449,
      "active": true,
+     "ownActive": false,
      "min": [
       -3.0539,
       12.31,
@@ -14551,6 +15123,7 @@
      "col": "BoxCollider",
      "goPid": -6412316593044970087,
      "active": true,
+     "ownActive": false,
      "min": [
       -7.4979,
       12.31,
@@ -14567,6 +15140,7 @@
      "col": "BoxCollider",
      "goPid": -1027817541492791911,
      "active": true,
+     "ownActive": false,
      "min": [
       -7.5,
       8.2679,
@@ -14583,6 +15157,7 @@
      "col": "MeshCollider",
      "goPid": 4094119563923891609,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       7.5179,
@@ -14599,6 +15174,7 @@
      "col": "BoxCollider",
      "goPid": -2341936720044153447,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.8,
       8.2679,
@@ -14615,6 +15191,7 @@
      "col": "BoxCollider",
      "goPid": -4708836600978594407,
      "active": true,
+     "ownActive": true,
      "min": [
       2.4936,
       -8.8333,
@@ -14631,6 +15208,7 @@
      "col": "BoxCollider",
      "goPid": 7858290092470379929,
      "active": true,
+     "ownActive": true,
      "min": [
       2.5,
       -27.7016,
@@ -14647,6 +15225,7 @@
      "col": "BoxCollider",
      "goPid": -1856436216889858663,
      "active": true,
+     "ownActive": true,
      "min": [
       7.2,
       -8.8333,
@@ -14663,6 +15242,7 @@
      "col": "MeshCollider",
      "goPid": -1906972052240783975,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.1178,
       23.6413,
@@ -14679,6 +15259,7 @@
      "col": "MeshCollider",
      "goPid": -2437082683506416231,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.0663,
       23.6413,
@@ -14695,6 +15276,7 @@
      "col": "BoxCollider",
      "goPid": 4844572723755492761,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       0.6853,
@@ -14711,6 +15293,7 @@
      "col": "BoxCollider",
      "goPid": 6572205523977971097,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       -17.1276,
@@ -14727,6 +15310,7 @@
      "col": "BoxCollider",
      "goPid": -6318435968002611815,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5093,
       -14.3272,
@@ -14743,6 +15327,7 @@
      "col": "BoxCollider",
      "goPid": -2959628773161097831,
      "active": true,
+     "ownActive": true,
      "min": [
       2.4893,
       -17.6303,
@@ -14759,6 +15344,7 @@
      "col": "MeshCollider",
      "goPid": 3675995689874433433,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       6.2204,
@@ -14775,6 +15361,7 @@
      "col": "BoxCollider",
      "goPid": -5989527775340845671,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5093,
       -14.3272,
@@ -14791,6 +15378,7 @@
      "col": "BoxCollider",
      "goPid": 7186600664987608473,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       -11.7578,
@@ -14807,6 +15395,7 @@
      "col": "BoxCollider",
      "goPid": 7287922588884805017,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       -15.2791,
@@ -14823,6 +15412,7 @@
      "col": "BoxCollider",
      "goPid": 7970547696741131673,
      "active": true,
+     "ownActive": true,
      "min": [
       2.45,
       -14.0701,
@@ -14839,6 +15429,7 @@
      "col": "BoxCollider",
      "goPid": 7970687554204673433,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       5.6853,
@@ -14855,6 +15446,7 @@
      "col": "BoxCollider",
      "goPid": 5683900606422263193,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       5.6853,
@@ -14871,6 +15463,7 @@
      "col": "BoxCollider",
      "goPid": -8978566346464090727,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       10.6853,
@@ -14887,6 +15480,7 @@
      "col": "BoxCollider",
      "goPid": -1980031395468532327,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       -16.0827,
@@ -14903,6 +15497,7 @@
      "col": "BoxCollider",
      "goPid": -8486256794257709671,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5,
       -22.5187,
@@ -14919,6 +15514,7 @@
      "col": "MeshCollider",
      "goPid": 1742964861307397529,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       4.2479,
@@ -14935,6 +15531,7 @@
      "col": "BoxCollider",
      "goPid": 2053920938779026841,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.51,
       4.9979,
@@ -14951,6 +15548,7 @@
      "col": "BoxCollider",
      "goPid": -3982069057144347239,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.3523,
       24.7509,
@@ -14967,6 +15565,7 @@
      "col": "BoxCollider",
      "goPid": -3982069057144347239,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.4045,
       24.4537,
@@ -14983,6 +15582,7 @@
      "col": "BoxCollider",
      "goPid": -3982069057144347239,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.6628,
       24.4537,
@@ -14999,6 +15599,7 @@
      "col": "BoxCollider",
      "goPid": -7597819428522351207,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.8,
       16.4353,
@@ -15015,6 +15616,7 @@
      "col": "MeshCollider",
      "goPid": -6769115783895702119,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5,
       15.6853,
@@ -15031,6 +15633,7 @@
      "col": "BoxCollider",
      "goPid": -3490905016017214055,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.395,
       20.5838,
@@ -15047,6 +15650,7 @@
      "col": "BoxCollider",
      "goPid": -3490905016017214055,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.9757,
       20.5838,
@@ -15063,6 +15667,7 @@
      "col": "MeshCollider",
      "goPid": 7514825131529610649,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.2975,
       20.6578,
@@ -15079,6 +15684,7 @@
      "col": "MeshCollider",
      "goPid": -4746096660534581863,
      "active": true,
+     "ownActive": true,
      "min": [
       7.2349,
       -10.7876,
@@ -15095,6 +15701,7 @@
      "col": "MeshCollider",
      "goPid": -6216399390473247335,
      "active": true,
+     "ownActive": true,
      "min": [
       7.2349,
       -20.1737,
@@ -15111,6 +15718,7 @@
      "col": "BoxCollider",
      "goPid": -2747652282791221863,
      "active": true,
+     "ownActive": true,
      "min": [
       5.478,
       0.4651,
@@ -15127,6 +15735,7 @@
      "col": "BoxCollider",
      "goPid": 968822897660077465,
      "active": true,
+     "ownActive": true,
      "min": [
       10.4593,
       0.7101,
@@ -15143,6 +15752,7 @@
      "col": "BoxCollider",
      "goPid": -6554177161525385831,
      "active": true,
+     "ownActive": true,
      "min": [
       7.1801,
       0.7026,
@@ -15159,6 +15769,7 @@
      "col": "MeshCollider",
      "goPid": -5528079324306070119,
      "active": true,
+     "ownActive": true,
      "min": [
       2.5987,
       12.6704,
@@ -15175,6 +15786,7 @@
      "col": "BoxCollider",
      "goPid": -4153754363697355367,
      "active": true,
+     "ownActive": true,
      "min": [
       2.4991,
       12.5965,
@@ -15191,6 +15803,7 @@
      "col": "BoxCollider",
      "goPid": -4153754363697355367,
      "active": true,
+     "ownActive": true,
      "min": [
       7.0111,
       12.5965,
@@ -15207,6 +15820,7 @@
      "col": "BoxCollider",
      "goPid": 1769233295861032345,
      "active": false,
+     "ownActive": false,
      "min": [
       2.4428,
       12.49,
@@ -15224,6 +15838,7 @@
      "col": "MeshCollider",
      "goPid": 5051896374677874073,
      "active": true,
+     "ownActive": true,
      "min": [
       2.4407,
       7.6979,
@@ -15240,6 +15855,7 @@
      "col": "BoxCollider",
      "goPid": -3442205749890308711,
      "active": true,
+     "ownActive": true,
      "min": [
       7.1407,
       8.4479,
@@ -15256,6 +15872,7 @@
      "col": "MeshCollider",
      "goPid": 5750803441496696217,
      "active": true,
+     "ownActive": true,
      "min": [
       2.4893,
       0.3479,
@@ -15272,6 +15889,7 @@
      "col": "MeshCollider",
      "goPid": 2690769801921504665,
      "active": true,
+     "ownActive": true,
      "min": [
       2.4793,
       1.0979,
@@ -15288,6 +15906,7 @@
      "col": "BoxCollider",
      "goPid": 8243970382797350297,
      "active": true,
+     "ownActive": true,
      "min": [
       -0.7097,
       8.5003,
@@ -15304,6 +15923,7 @@
      "col": "BoxCollider",
      "goPid": 8243970382797350297,
      "active": true,
+     "ownActive": true,
      "min": [
       -1.5945,
       7.5048,
@@ -15360,6 +15980,7 @@
        "col": "BoxCollider",
        "goPid": 1413588265804965273,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.5193,
         13.0179,
@@ -15377,6 +15998,7 @@
        "col": "BoxCollider",
        "goPid": 1759869383364322713,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.5072,
         17.06,
@@ -15394,6 +16016,7 @@
        "col": "BoxCollider",
        "goPid": 3931203136285582745,
        "active": false,
+       "ownActive": false,
        "min": [
         -3.0632,
         17.06,
@@ -15411,6 +16034,7 @@
        "col": "BoxCollider",
        "goPid": -3783690111897688679,
        "active": true,
+       "ownActive": true,
        "min": [
         -2.8093,
         13.0179,
@@ -15529,6 +16153,7 @@
        "col": "MeshCollider",
        "goPid": 8744292716111799705,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.51,
         0.2879,
@@ -15648,6 +16273,7 @@
        "col": "MeshCollider",
        "goPid": 3035509410217797017,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.5007,
         11.4979,
@@ -15665,6 +16291,7 @@
        "col": "BoxCollider",
        "goPid": 580519167452456345,
        "active": true,
+       "ownActive": true,
        "min": [
         -2.5007,
         11.4979,
@@ -15771,6 +16398,7 @@
        -4.624
       ]
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -7.5404,
@@ -15804,6 +16432,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -5.9752,
@@ -15836,6 +16465,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -8.0093,
@@ -15888,6 +16518,7 @@
       "coinChargeActivityDuration": 0.7,
       "minimumChargePlayDuration": 1.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        2.3012,
@@ -15917,6 +16548,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -7.2975,
@@ -15946,6 +16578,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        2.5987,
@@ -15978,6 +16611,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        1.98,
@@ -16011,6 +16645,11 @@
       "startAtShownPosition": 0,
       "attractMultiplier": 30.0
      },
+     "attrPoint": [
+      0.137,
+      8.82,
+      -5.238
+     ],
      "box": {
       "min": [
        -2.7005,
@@ -16026,6 +16665,7 @@
      }
     }
    ],
+   "droppedWallGoPids": [],
    "collector": {
     "pos": [
      9.9047,
@@ -16324,6 +16964,7 @@
      "col": "BoxCollider",
      "goPid": -4656581137623148351,
      "active": true,
+     "ownActive": true,
      "min": [
       -0.199,
       20.8565,
@@ -16340,6 +16981,7 @@
      "col": "BoxCollider",
      "goPid": -4656581137623148351,
      "active": true,
+     "ownActive": true,
      "min": [
       0.3994,
       19.847,
@@ -16356,6 +16998,7 @@
      "col": "BoxCollider",
      "goPid": 536638246781262017,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.7103,
       24.0069,
@@ -16372,6 +17015,7 @@
      "col": "BoxCollider",
      "goPid": 536638246781262017,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.7625,
       23.7097,
@@ -16388,6 +17032,7 @@
      "col": "BoxCollider",
      "goPid": 536638246781262017,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.0209,
       23.7097,
@@ -16404,6 +17049,7 @@
      "col": "BoxCollider",
      "goPid": -1638193613386803007,
      "active": true,
+     "ownActive": true,
      "min": [
       2.774,
       -25.4087,
@@ -16420,6 +17066,7 @@
      "col": "BoxCollider",
      "goPid": -689916330825738047,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.226,
       -27.0517,
@@ -16436,6 +17083,7 @@
      "col": "MeshCollider",
      "goPid": 4232570656936302785,
      "active": true,
+     "ownActive": true,
      "min": [
       7.8493,
       -6.4052,
@@ -16452,6 +17100,7 @@
      "col": "BoxCollider",
      "goPid": 4232570656936302785,
      "active": true,
+     "ownActive": true,
      "min": [
       7.8493,
       -6.4052,
@@ -16468,6 +17117,7 @@
      "col": "BoxCollider",
      "goPid": 8623846550628473025,
      "active": true,
+     "ownActive": true,
      "min": [
       7.8493,
       -35.7051,
@@ -16484,6 +17134,7 @@
      "col": "MeshCollider",
      "goPid": 4868671473242872001,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.226,
       0.3602,
@@ -16500,6 +17151,7 @@
      "col": "BoxCollider",
      "goPid": 4089359898282956993,
      "active": true,
+     "ownActive": true,
      "min": [
       7.8493,
       -26.1562,
@@ -16516,6 +17168,7 @@
      "col": "BoxCollider",
      "goPid": -1458044902493120319,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.2844,
       -14.8576,
@@ -16532,6 +17185,7 @@
      "col": "MeshCollider",
      "goPid": -3513022904910145343,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.2263,
       4.9979,
@@ -16548,6 +17202,7 @@
      "col": "BoxCollider",
      "goPid": 8164121947238176961,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.226,
       -18.3568,
@@ -16564,6 +17219,7 @@
      "col": "BoxCollider",
      "goPid": -8316831453771130687,
      "active": true,
+     "ownActive": true,
      "min": [
       7.8493,
       -35.0954,
@@ -16580,6 +17236,7 @@
      "col": "BoxCollider",
      "goPid": 2827505731433535681,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.226,
       -26.3449,
@@ -16596,6 +17253,7 @@
      "col": "BoxCollider",
      "goPid": -3341634915851495231,
      "active": true,
+     "ownActive": true,
      "min": [
       2.82,
       -28.2152,
@@ -16612,6 +17270,7 @@
      "col": "BoxCollider",
      "goPid": 3925787313766013121,
      "active": true,
+     "ownActive": true,
      "min": [
       2.73,
       -23.9276,
@@ -16628,6 +17287,7 @@
      "col": "BoxCollider",
      "goPid": 7578584192305666241,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.284,
       -19.3092,
@@ -16644,6 +17304,7 @@
      "col": "MeshCollider",
      "goPid": -6130799220649748287,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.284,
       2.7475,
@@ -16660,6 +17321,7 @@
      "col": "MeshCollider",
      "goPid": -6733205612584757055,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.284,
       2.8376,
@@ -16676,6 +17338,7 @@
      "col": "MeshCollider",
      "goPid": -2539984315101996863,
      "active": true,
+     "ownActive": true,
      "min": [
       2.416,
       2.8376,
@@ -16692,6 +17355,7 @@
      "col": "BoxCollider",
      "goPid": -2539984315101996863,
      "active": true,
+     "ownActive": true,
      "min": [
       2.416,
       2.8376,
@@ -16708,6 +17372,7 @@
      "col": "MeshCollider",
      "goPid": -780176059995514687,
      "active": true,
+     "ownActive": true,
      "min": [
       7.823,
       -0.3563,
@@ -16724,6 +17389,7 @@
      "col": "MeshCollider",
      "goPid": 2970187752080611521,
      "active": true,
+     "ownActive": true,
      "min": [
       7.823,
       -0.3563,
@@ -16740,6 +17406,7 @@
      "col": "MeshCollider",
      "goPid": 5678284288476256449,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.4763,
       22.8973,
@@ -16756,6 +17423,7 @@
      "col": "MeshCollider",
      "goPid": -3812714628970112831,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.5278,
       22.8973,
@@ -16772,6 +17440,7 @@
      "col": "BoxCollider",
      "goPid": -4083129872900351807,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.9814,
       -3.1516,
@@ -16788,6 +17457,7 @@
      "col": "BoxCollider",
      "goPid": -1536446971513333567,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.9814,
       15.7167,
@@ -16804,6 +17474,7 @@
      "col": "BoxCollider",
      "goPid": 294389652908873921,
      "active": true,
+     "ownActive": false,
      "min": [
       2.764,
       -2.6021,
@@ -16820,6 +17491,7 @@
      "col": "MeshCollider",
      "goPid": 5153858412404152513,
      "active": true,
+     "ownActive": true,
      "min": [
       2.774,
       -3.3521,
@@ -16836,6 +17508,7 @@
      "col": "BoxCollider",
      "goPid": 7642253953425676481,
      "active": true,
+     "ownActive": true,
      "min": [
       2.764,
       -2.6021,
@@ -16852,6 +17525,7 @@
      "col": "BoxCollider",
      "goPid": 6677827110828579009,
      "active": true,
+     "ownActive": false,
      "min": [
       2.7699,
       1.44,
@@ -16868,6 +17542,7 @@
      "col": "BoxCollider",
      "goPid": 72060318604925121,
      "active": true,
+     "ownActive": false,
      "min": [
       2.7699,
       1.44,
@@ -16884,6 +17559,7 @@
      "col": "MeshCollider",
      "goPid": -5939836364561770303,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.226,
       -2.9174,
@@ -16900,6 +17576,7 @@
      "col": "MeshCollider",
      "goPid": 1167022550134888641,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.236,
       -2.1674,
@@ -16916,6 +17593,7 @@
      "col": "BoxCollider",
      "goPid": -1498187516117378879,
      "active": true,
+     "ownActive": true,
      "min": [
       4.8601,
       -12.7865,
@@ -16932,6 +17610,7 @@
      "col": "BoxCollider",
      "goPid": 6711075783716640961,
      "active": true,
+     "ownActive": true,
      "min": [
       12.5416,
       -13.024,
@@ -16948,6 +17627,7 @@
      "col": "BoxCollider",
      "goPid": 1133326583297611969,
      "active": true,
+     "ownActive": true,
      "min": [
       6.4125,
       -12.779,
@@ -16964,6 +17644,7 @@
      "col": "MeshCollider",
      "goPid": -6378904799830599487,
      "active": true,
+     "ownActive": true,
      "min": [
       7.7967,
       -24.2767,
@@ -16980,6 +17661,7 @@
      "col": "MeshCollider",
      "goPid": 8085157986090621121,
      "active": true,
+     "ownActive": true,
      "min": [
       7.7967,
       -33.6628,
@@ -16996,6 +17678,7 @@
      "col": "MeshCollider",
      "goPid": 2434297297065089217,
      "active": true,
+     "ownActive": true,
      "min": [
       2.73,
       0.7179,
@@ -17012,6 +17695,7 @@
      "col": "BoxCollider",
      "goPid": 3781608950143981761,
      "active": true,
+     "ownActive": true,
      "min": [
       7.43,
       1.4679,
@@ -17028,6 +17712,7 @@
      "col": "BoxCollider",
      "goPid": 1511596577318639809,
      "active": true,
+     "ownActive": true,
      "min": [
       7.8778,
       -8.8435,
@@ -17044,6 +17729,7 @@
      "col": "BoxCollider",
      "goPid": 1511596577318639809,
      "active": true,
+     "ownActive": true,
      "min": [
       12.3897,
       -8.8435,
@@ -17060,6 +17746,7 @@
      "col": "MeshCollider",
      "goPid": -4627366046201472831,
      "active": true,
+     "ownActive": true,
      "min": [
       7.9774,
       -8.7696,
@@ -17076,6 +17763,7 @@
      "col": "BoxCollider",
      "goPid": 3257227190567639233,
      "active": true,
+     "ownActive": true,
      "min": [
       12.5493,
       -12.9921,
@@ -17092,6 +17780,7 @@
      "col": "MeshCollider",
      "goPid": -425566013858375487,
      "active": true,
+     "ownActive": true,
      "min": [
       7.8493,
       -13.7421,
@@ -17148,6 +17837,7 @@
        "col": "BoxCollider",
        "goPid": -6804039853826565951,
        "active": true,
+       "ownActive": true,
        "min": [
         2.7893,
         -5.5021,
@@ -17266,6 +17956,7 @@
        "col": "BoxCollider",
        "goPid": -6206454824186865471,
        "active": false,
+       "ownActive": false,
        "min": [
         12.2955,
         -5.6578,
@@ -17283,6 +17974,7 @@
        "col": "BoxCollider",
        "goPid": 1148112299580987585,
        "active": false,
+       "ownActive": false,
        "min": [
         7.8393,
         -9.6999,
@@ -17300,6 +17992,7 @@
        "col": "BoxCollider",
        "goPid": 6468712342962903233,
        "active": true,
+       "ownActive": true,
        "min": [
         12.5493,
         -9.6999,
@@ -17316,6 +18009,7 @@
        "col": "BoxCollider",
        "goPid": 8685810974816540865,
        "active": false,
+       "ownActive": false,
        "min": [
         7.8515,
         -5.6578,
@@ -17435,6 +18129,7 @@
        "col": "BoxCollider",
        "goPid": -4107688263833544511,
        "active": false,
+       "ownActive": false,
        "min": [
         2.1617,
         14.58,
@@ -17448,27 +18143,11 @@
        "runtimeWall": true
       },
       {
-       "go": "SideWallCurve (1)",
-       "col": "BoxCollider",
-       "goPid": -5496433119082243903,
-       "active": false,
-       "min": [
-        -2.2823,
-        14.58,
-        1.6184
-       ],
-       "max": [
-        -1.7305,
-        24.7625,
-        6.6184
-       ],
-       "runtimeWall": true
-      },
-      {
        "go": "SingleCurve.002 (1)",
        "col": "BoxCollider",
        "goPid": -9385156662257471,
        "active": true,
+       "ownActive": true,
        "min": [
         2.4156,
         10.5379,
@@ -17479,23 +18158,6 @@
         20.3897,
         6.6244
        ]
-      },
-      {
-       "go": "SingleCurve.002 (2)",
-       "col": "BoxCollider",
-       "goPid": -1505337489466779455,
-       "active": false,
-       "min": [
-        -2.2944,
-        10.5379,
-        1.6244
-       ],
-       "max": [
-        -1.9944,
-        23.1616,
-        6.6244
-       ],
-       "runtimeWall": true
       }
      ],
      "visual": {
@@ -17582,6 +18244,11 @@
       "startAtShownPosition": 0,
       "attractMultiplier": 30.0
      },
+     "attrPoint": [
+      -0.068,
+      21.19,
+      4.11
+     ],
      "box": {
       "min": [
        -8.2643,
@@ -17615,6 +18282,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        7.9106,
@@ -17648,6 +18316,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -5.3852,
@@ -17691,6 +18360,7 @@
        -2.184
       ]
      },
+     "attrPoint": null,
      "box": {
       "min": [
        2.6746,
@@ -17723,6 +18393,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.7354,
@@ -17775,6 +18446,7 @@
       "coinChargeActivityDuration": 0.7,
       "minimumChargePlayDuration": 1.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -6.1322,
@@ -17807,6 +18479,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        2.73,
@@ -17836,6 +18509,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        7.9774,
@@ -17851,6 +18525,7 @@
      }
     }
    ],
+   "droppedWallGoPids": [],
    "collector": {
     "pos": [
      9.4098,
@@ -18149,6 +18824,7 @@
      "col": "BoxCollider",
      "goPid": -1654522345488386447,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.0023,
       2.3184,
@@ -18165,6 +18841,7 @@
      "col": "BoxCollider",
      "goPid": 4927276185005651569,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.0087,
       21.1867,
@@ -18181,6 +18858,7 @@
      "col": "MeshCollider",
      "goPid": 4830815637498623601,
      "active": true,
+     "ownActive": true,
      "min": [
       7.823,
       -0.3563,
@@ -18197,6 +18875,7 @@
      "col": "MeshCollider",
      "goPid": -8665767773042051471,
      "active": true,
+     "ownActive": true,
      "min": [
       7.823,
       -0.3563,
@@ -18213,6 +18892,7 @@
      "col": "BoxCollider",
      "goPid": 4912500334652290673,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.409,
       29.6928,
@@ -18229,6 +18909,7 @@
      "col": "BoxCollider",
      "goPid": -68263444818889103,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.0675,
       28.1195,
@@ -18245,6 +18926,7 @@
      "col": "BoxCollider",
      "goPid": 5285045792843232881,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.5536,
       29.5398,
@@ -18261,6 +18943,7 @@
      "col": "BoxCollider",
      "goPid": -8593659679938644367,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.3281,
       29.747,
@@ -18277,6 +18960,7 @@
      "col": "BoxCollider",
      "goPid": -8000316405216315791,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.3741,
       29.6191,
@@ -18293,6 +18977,7 @@
      "col": "BoxCollider",
      "goPid": -4188301244467775887,
      "active": true,
+     "ownActive": true,
      "min": [
       1.7461,
       29.6191,
@@ -18309,6 +18994,7 @@
      "col": "BoxCollider",
      "goPid": -5474326389601077647,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.1479,
       29.656,
@@ -18325,6 +19011,7 @@
      "col": "MeshCollider",
      "goPid": -2219805197678217615,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.1211,
       -15.4163,
@@ -18341,6 +19028,7 @@
      "col": "BoxCollider",
      "goPid": -9202169031009503631,
      "active": true,
+     "ownActive": true,
      "min": [
       2.6239,
       2.3451,
@@ -18357,6 +19045,7 @@
      "col": "BoxCollider",
      "goPid": -7779637674456582543,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.5052,
       2.5901,
@@ -18373,6 +19062,7 @@
      "col": "BoxCollider",
      "goPid": 3140766757885638257,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.0576,
       2.5826,
@@ -18389,6 +19079,7 @@
      "col": "MeshCollider",
      "goPid": 8255755150868477553,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.1211,
       -6.0302,
@@ -18405,6 +19096,7 @@
      "col": "MeshCollider",
      "goPid": -6490509455430650255,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.9506,
       32.2373,
@@ -18421,6 +19113,7 @@
      "col": "MeshCollider",
      "goPid": -5123611537919510927,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.9506,
       32.2373,
@@ -18437,6 +19130,7 @@
      "col": "BoxCollider",
      "goPid": 3917014132145714801,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.3053,
       16.2379,
@@ -18453,6 +19147,7 @@
      "col": "BoxCollider",
      "goPid": 3956214748183852657,
      "active": true,
+     "ownActive": false,
      "min": [
       -7.0031,
       20.28,
@@ -18469,6 +19164,7 @@
      "col": "BoxCollider",
      "goPid": -1654682708590397839,
      "active": true,
+     "ownActive": false,
      "min": [
       -2.5591,
       20.28,
@@ -18485,6 +19181,7 @@
      "col": "BoxCollider",
      "goPid": 4899860561148638833,
      "active": true,
+     "ownActive": false,
      "min": [
       -7.0053,
       16.2379,
@@ -18501,6 +19198,7 @@
      "col": "MeshCollider",
      "goPid": 1492961572808226417,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.0053,
       15.4879,
@@ -18517,6 +19215,7 @@
      "col": "MeshCollider",
      "goPid": -6986952940874697103,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.08,
       15.8574,
@@ -18533,6 +19232,7 @@
      "col": "MeshCollider",
      "goPid": -7701285236845054351,
      "active": true,
+     "ownActive": true,
      "min": [
       2.62,
       15.9545,
@@ -18549,6 +19249,7 @@
      "col": "BoxCollider",
      "goPid": -7701285236845054351,
      "active": true,
+     "ownActive": true,
      "min": [
       2.62,
       15.9545,
@@ -18565,6 +19266,7 @@
      "col": "MeshCollider",
      "goPid": 7755750053447530097,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.08,
       15.9545,
@@ -18581,6 +19283,7 @@
      "col": "BoxCollider",
      "goPid": 3151295656125658737,
      "active": true,
+     "ownActive": true,
      "min": [
       5.9235,
       11.2356,
@@ -18597,6 +19300,7 @@
      "col": "BoxCollider",
      "goPid": -8163938229811546511,
      "active": true,
+     "ownActive": true,
      "min": [
       5.93,
       16.2356,
@@ -18613,6 +19317,7 @@
      "col": "BoxCollider",
      "goPid": -3016536650904373647,
      "active": true,
+     "ownActive": true,
      "min": [
       -8.2202,
       -48.763,
@@ -18629,6 +19334,7 @@
      "col": "BoxCollider",
      "goPid": 4879499713196324465,
      "active": true,
+     "ownActive": true,
      "min": [
       -8.2203,
       -45.113,
@@ -18645,6 +19351,7 @@
      "col": "BoxCollider",
      "goPid": 1132772004541036145,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.2545,
       -56.8766,
@@ -18661,6 +19368,7 @@
      "col": "BoxCollider",
      "goPid": -9024313102666959247,
      "active": true,
+     "ownActive": true,
      "min": [
       3.045,
       -72.9972,
@@ -18677,6 +19385,7 @@
      "col": "BoxCollider",
      "goPid": -1025906091961420175,
      "active": true,
+     "ownActive": true,
      "min": [
       3.0532,
       -53.7812,
@@ -18693,6 +19402,7 @@
      "col": "BoxCollider",
      "goPid": 4350542179740284529,
      "active": true,
+     "ownActive": true,
      "min": [
       -8.2457,
       -52.433,
@@ -18709,6 +19419,7 @@
      "col": "BoxCollider",
      "goPid": -7913530077837265295,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.2545,
       -56.953,
@@ -18725,6 +19436,7 @@
      "col": "BoxCollider",
      "goPid": -2657707242385574287,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.08,
       3.9838,
@@ -18741,6 +19453,7 @@
      "col": "MeshCollider",
      "goPid": -1108579233869269391,
      "active": true,
+     "ownActive": true,
      "min": [
       3.0553,
       6.8201,
@@ -18757,6 +19470,7 @@
      "col": "BoxCollider",
      "goPid": -1108579233869269391,
      "active": true,
+     "ownActive": true,
      "min": [
       3.0553,
       6.8201,
@@ -18773,6 +19487,7 @@
      "col": "BoxCollider",
      "goPid": 2978558051915396721,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.0407,
       8.9179,
@@ -18785,26 +19500,11 @@
      ]
     },
     {
-     "go": "SingleCurve.002 (1)",
-     "col": "BoxCollider",
-     "goPid": 1124132667641820785,
-     "active": true,
-     "min": [
-      -7.0407,
-      8.9179,
-      -8.58
-     ],
-     "max": [
-      -2.0407,
-      26.7636,
-      -8.28
-     ]
-    },
-    {
      "go": "SingleCurve.002",
      "col": "MeshCollider",
      "goPid": -3822103111083755919,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.0307,
       8.1679,
@@ -18821,6 +19521,7 @@
      "col": "BoxCollider",
      "goPid": -8081469787076823439,
      "active": true,
+     "ownActive": false,
      "min": [
       -7.0347,
       12.96,
@@ -18833,26 +19534,11 @@
      ]
     },
     {
-     "go": "SideWallCurve",
-     "col": "BoxCollider",
-     "goPid": 5840097622525277809,
-     "active": true,
-     "min": [
-      -7.0347,
-      12.96,
-      -8.8339
-     ],
-     "max": [
-      -2.0347,
-      17.96,
-      -8.2821
-     ]
-    },
-    {
      "go": "SimpleCube.006 (13)",
      "col": "BoxCollider",
      "goPid": 5562121094112474737,
      "active": true,
+     "ownActive": true,
      "min": [
       3.0386,
       -6.0233,
@@ -18869,6 +19555,7 @@
      "col": "BoxCollider",
      "goPid": 4510259933914527345,
      "active": true,
+     "ownActive": true,
      "min": [
       7.745,
       -6.0233,
@@ -18885,6 +19572,7 @@
      "col": "BoxCollider",
      "goPid": -3904285075840764303,
      "active": true,
+     "ownActive": true,
      "min": [
       3.045,
       -24.8916,
@@ -18901,6 +19589,7 @@
      "col": "MeshCollider",
      "goPid": -6136804980806519183,
      "active": true,
+     "ownActive": true,
      "min": [
       2.66,
       4.3979,
@@ -18917,6 +19606,7 @@
      "col": "MeshCollider",
      "goPid": -3027299057783081359,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.04,
       3.6479,
@@ -18933,6 +19623,7 @@
      "col": "MeshCollider",
      "goPid": 4862184801221670513,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.0395,
       6.1021,
@@ -18949,6 +19640,7 @@
      "col": "BoxCollider",
      "goPid": -50862819675146639,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.0495,
       6.8521,
@@ -18965,6 +19657,7 @@
      "col": "MeshCollider",
      "goPid": 6970184053737846385,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.0879,
       11.0746,
@@ -18981,6 +19674,7 @@
      "col": "BoxCollider",
      "goPid": -110215165919299983,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.1654,
       11.0007,
@@ -18997,6 +19691,7 @@
      "col": "BoxCollider",
      "goPid": -110215165919299983,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.1654,
       11.0007,
@@ -19013,6 +19708,7 @@
      "col": "BoxCollider",
      "goPid": 8925168260534302321,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.0111,
       16.7365,
@@ -19029,6 +19725,7 @@
      "col": "BoxCollider",
      "goPid": 8925168260534302321,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.4822,
       16.7365,
@@ -19045,6 +19742,7 @@
      "col": "MeshCollider",
      "goPid": 1962034824504276593,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.9111,
       16.8104,
@@ -19061,6 +19759,7 @@
      "col": "BoxCollider",
      "goPid": -4363666286626146703,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.3053,
       12.5879,
@@ -19077,6 +19776,7 @@
      "col": "MeshCollider",
      "goPid": 1606353444704810609,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.0053,
       11.8379,
@@ -19093,6 +19793,7 @@
      "col": "BoxCollider",
      "goPid": -7128837929255897487,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.0026,
       33.3469,
@@ -19109,6 +19810,7 @@
      "col": "BoxCollider",
      "goPid": -7128837929255897487,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.1607,
       33.0497,
@@ -19125,6 +19827,7 @@
      "col": "BoxCollider",
      "goPid": -7128837929255897487,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.1607,
       33.0497,
@@ -19181,6 +19884,7 @@
        "col": "BoxCollider",
        "goPid": 7325565076789065329,
        "active": false,
+       "ownActive": false,
        "min": [
         7.4911,
         4.52,
@@ -19198,6 +19902,7 @@
        "col": "BoxCollider",
        "goPid": -3481497103110048143,
        "active": true,
+       "ownActive": true,
        "min": [
         7.745,
         0.4779,
@@ -19294,6 +19999,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        7.9106,
@@ -19336,6 +20042,11 @@
       "triggerCollider": null,
       "emissionRenderer": null
      },
+     "attrPoint": [
+      -4.137,
+      28.449,
+      4.789
+     ],
      "box": {
       "min": [
        -4.409,
@@ -19348,6 +20059,30 @@
        4.9536
       ],
       "trigger": false
+     },
+     "path": [
+      [
+       -4.162,
+       28.38,
+       6.534
+      ],
+      [
+       0.948,
+       28.38,
+       6.578
+      ]
+     ],
+     "head": {
+      "off": [
+       -0.0351,
+       -1.3789,
+       -1.4882
+      ],
+      "half": [
+       2.4068,
+       1.4006,
+       2.1819
+      ]
      }
     },
     {
@@ -19369,6 +20104,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -6.3667,
@@ -19412,6 +20148,7 @@
        0.213
       ]
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -7.1973,
@@ -19444,6 +20181,7 @@
       "innerRenderer": null,
       "emissionFlashDuration": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        0.8776,
@@ -19470,6 +20208,7 @@
      "tier": null,
      "exit": null,
      "params": {},
+     "attrPoint": null,
      "box": {
       "min": [
        5.93,
@@ -19513,6 +20252,7 @@
        -10.782
       ]
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -6.9688,
@@ -19545,6 +20285,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -3.4268,
@@ -19574,6 +20315,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.0879,
@@ -19626,6 +20368,7 @@
       "coinChargeActivityDuration": 0.7,
       "minimumChargePlayDuration": 1.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        3.0178,
@@ -19655,6 +20398,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -6.9111,
@@ -19669,6 +20413,10 @@
       "trigger": false
      }
     }
+   ],
+   "droppedWallGoPids": [
+    1124132667641820785,
+    5840097622525277809
    ],
    "collector": {
     "pos": [
@@ -20003,6 +20751,7 @@
      "col": "BoxCollider",
      "goPid": -5417149410809385678,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7907,
       8.1654,
@@ -20019,6 +20768,7 @@
      "col": "BoxCollider",
      "goPid": -8852018885403382478,
      "active": true,
+     "ownActive": true,
      "min": [
       2.1513,
       -9.3014,
@@ -20035,6 +20785,7 @@
      "col": "BoxCollider",
      "goPid": -3841064882347938510,
      "active": true,
+     "ownActive": true,
      "min": [
       7.1513,
       -26.068,
@@ -20051,6 +20802,7 @@
      "col": "BoxCollider",
      "goPid": -2365936064639832782,
      "active": true,
+     "ownActive": true,
      "min": [
       2.1513,
       -29.1106,
@@ -20067,6 +20819,7 @@
      "col": "BoxCollider",
      "goPid": -3780451073268290254,
      "active": true,
+     "ownActive": true,
      "min": [
       2.1513,
       -14.6429,
@@ -20083,6 +20836,7 @@
      "col": "BoxCollider",
      "goPid": 8831168288246164786,
      "active": true,
+     "ownActive": true,
      "min": [
       2.21,
       -35.869,
@@ -20099,6 +20853,7 @@
      "col": "BoxCollider",
      "goPid": 902386036893773106,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7907,
       -9.2029,
@@ -20115,6 +20870,7 @@
      "col": "BoxCollider",
      "goPid": -4478134086813913806,
      "active": true,
+     "ownActive": true,
      "min": [
       7.21,
       -22.5106,
@@ -20131,6 +20887,7 @@
      "col": "BoxCollider",
      "goPid": -8426203325975728846,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7907,
       -22.6576,
@@ -20147,6 +20904,7 @@
      "col": "BoxCollider",
      "goPid": 4037643749308329266,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.8487,
       -5.4508,
@@ -20163,6 +20921,7 @@
      "col": "BoxCollider",
      "goPid": -8127231006140568270,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.8487,
       -18.5645,
@@ -20179,6 +20938,7 @@
      "col": "MeshCollider",
      "goPid": -1076880335914111694,
      "active": true,
+     "ownActive": true,
      "min": [
       7.6894,
       0.662,
@@ -20195,6 +20955,7 @@
      "col": "MeshCollider",
      "goPid": 1494404530174979378,
      "active": true,
+     "ownActive": true,
      "min": [
       11.0739,
       0.662,
@@ -20211,6 +20972,7 @@
      "col": "BoxCollider",
      "goPid": -9178198286241469134,
      "active": true,
+     "ownActive": true,
      "min": [
       10.9303,
       1.2205,
@@ -20227,6 +20989,7 @@
      "col": "MeshCollider",
      "goPid": 4848964501559340338,
      "active": true,
+     "ownActive": true,
      "min": [
       7.1513,
       -5.8268,
@@ -20243,6 +21006,7 @@
      "col": "BoxCollider",
      "goPid": -2778859595957310158,
      "active": true,
+     "ownActive": true,
      "min": [
       2.1513,
       5.43,
@@ -20259,6 +21023,7 @@
      "col": "BoxCollider",
      "goPid": 2699534705010502962,
      "active": true,
+     "ownActive": true,
      "min": [
       1.8513,
       9.8621,
@@ -20275,6 +21040,7 @@
      "col": "BoxCollider",
      "goPid": -6170868577453052622,
      "active": true,
+     "ownActive": true,
      "min": [
       6.8513,
       9.8621,
@@ -20291,6 +21057,7 @@
      "col": "BoxCollider",
      "goPid": -8287860465868116686,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.8407,
       3.8179,
@@ -20307,6 +21074,7 @@
      "col": "BoxCollider",
      "goPid": -8287860465868116686,
      "active": true,
+     "ownActive": true,
      "min": [
       0.7118,
       3.8179,
@@ -20323,6 +21091,7 @@
      "col": "MeshCollider",
      "goPid": -2534206967352431310,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.8307,
       -9.6778,
@@ -20339,6 +21108,7 @@
      "col": "BoxCollider",
      "goPid": -1567928694061437646,
      "active": true,
+     "ownActive": true,
      "min": [
       1.127,
       -5.9673,
@@ -20355,6 +21125,7 @@
      "col": "BoxCollider",
      "goPid": 3551647956054469938,
      "active": true,
+     "ownActive": true,
      "min": [
       11.8817,
       -6.5423,
@@ -20371,6 +21142,7 @@
      "col": "MeshCollider",
      "goPid": 4399996345258831154,
      "active": true,
+     "ownActive": true,
      "min": [
       6.7619,
       -16.8746,
@@ -20387,6 +21159,7 @@
      "col": "BoxCollider",
      "goPid": 4407022105407548722,
      "active": true,
+     "ownActive": true,
      "min": [
       -1.2976,
       26.4238,
@@ -20403,6 +21176,7 @@
      "col": "BoxCollider",
      "goPid": 4407022105407548722,
      "active": true,
+     "ownActive": true,
      "min": [
       -0.1931,
       26.1054,
@@ -20419,6 +21193,7 @@
      "col": "BoxCollider",
      "goPid": 4407022105407548722,
      "active": true,
+     "ownActive": true,
      "min": [
       -1.6611,
       26.1054,
@@ -20435,6 +21210,7 @@
      "col": "MeshCollider",
      "goPid": 2061221205243948338,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.3278,
       24.4713,
@@ -20451,6 +21227,7 @@
      "col": "MeshCollider",
      "goPid": -1152661124786787022,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.2763,
       24.4713,
@@ -20467,6 +21244,7 @@
      "col": "BoxCollider",
      "goPid": 7980128781658713394,
      "active": true,
+     "ownActive": true,
      "min": [
       2.0257,
       -3.9709,
@@ -20483,6 +21261,7 @@
      "col": "BoxCollider",
      "goPid": 7980128781658713394,
      "active": true,
+     "ownActive": true,
      "min": [
       2.0257,
       -3.9709,
@@ -20499,6 +21278,7 @@
      "col": "MeshCollider",
      "goPid": 5132644772027395378,
      "active": true,
+     "ownActive": true,
      "min": [
       2.1046,
       -3.8969,
@@ -20515,6 +21295,7 @@
      "col": "BoxCollider",
      "goPid": -6861740129082774222,
      "active": true,
+     "ownActive": true,
      "min": [
       2.1413,
       -8.1194,
@@ -20531,6 +21312,7 @@
      "col": "MeshCollider",
      "goPid": 8243990892965883186,
      "active": true,
+     "ownActive": true,
      "min": [
       2.1513,
       -8.8694,
@@ -20547,6 +21329,7 @@
      "col": "BoxCollider",
      "goPid": 3523487384726695218,
      "active": true,
+     "ownActive": true,
      "min": [
       2.0257,
       9.7965,
@@ -20563,6 +21346,7 @@
      "col": "BoxCollider",
      "goPid": 3523487384726695218,
      "active": true,
+     "ownActive": true,
      "min": [
       2.0257,
       9.7965,
@@ -20579,6 +21363,7 @@
      "col": "MeshCollider",
      "goPid": 7014894105672117554,
      "active": true,
+     "ownActive": true,
      "min": [
       2.1046,
       9.8704,
@@ -20595,6 +21380,7 @@
      "col": "BoxCollider",
      "goPid": 303920200322805042,
      "active": true,
+     "ownActive": true,
      "min": [
       11.91,
       -1.5194,
@@ -20611,6 +21397,7 @@
      "col": "MeshCollider",
      "goPid": 6153421719843663154,
      "active": true,
+     "ownActive": true,
      "min": [
       7.21,
       -2.2694,
@@ -20627,6 +21414,7 @@
      "col": "BoxCollider",
      "goPid": -5317592117338280654,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.9743,
       15.0091,
@@ -20643,6 +21431,7 @@
      "col": "BoxCollider",
      "goPid": -5317592117338280654,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.9743,
       15.0091,
@@ -20659,6 +21448,7 @@
      "col": "MeshCollider",
      "goPid": -8499108865696043726,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.8954,
       15.0831,
@@ -20675,6 +21465,7 @@
      "col": "MeshCollider",
      "goPid": 712371395406622002,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.8487,
       10.1106,
@@ -20691,6 +21482,7 @@
      "col": "BoxCollider",
      "goPid": -7913138949710648014,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.8587,
       10.8606,
@@ -20707,6 +21499,7 @@
      "col": "MeshCollider",
      "goPid": 4668169806178053426,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.8374,
       9.8187,
@@ -20723,6 +21516,7 @@
      "col": "BoxCollider",
      "goPid": -8320457899310224078,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.9163,
       9.7447,
@@ -20739,6 +21533,7 @@
      "col": "BoxCollider",
      "goPid": -8320457899310224078,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.9163,
       9.7447,
@@ -20755,6 +21550,7 @@
      "col": "BoxCollider",
      "goPid": 980278266665069874,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.8007,
       5.5962,
@@ -20771,6 +21567,7 @@
      "col": "MeshCollider",
      "goPid": 6338111690392628530,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7907,
       4.8462,
@@ -20827,6 +21624,7 @@
        "col": "MeshCollider",
        "goPid": 3388976555240222002,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.7947,
         18.0184,
@@ -20844,6 +21642,7 @@
        "col": "BoxCollider",
        "goPid": -3283306380158472910,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.8007,
         13.9179,
@@ -20861,6 +21660,7 @@
        "col": "BoxCollider",
        "goPid": 1658598900785704242,
        "active": false,
+       "ownActive": true,
        "min": [
         -7.8007,
         13.9179,
@@ -20878,6 +21678,7 @@
        "col": "MeshCollider",
        "goPid": -7081930548423594702,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.7947,
         18.0184,
@@ -20997,6 +21798,7 @@
        "col": "MeshCollider",
        "goPid": 7096978703757569330,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.8527,
         1.5129,
@@ -21014,6 +21816,7 @@
        "col": "MeshCollider",
        "goPid": -238264096307188430,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.8527,
         1.5129,
@@ -21031,6 +21834,7 @@
        "col": "BoxCollider",
        "goPid": -3073453994808545998,
        "active": true,
+       "ownActive": true,
        "min": [
         -2.8587,
         -2.5875,
@@ -21149,6 +21953,7 @@
        "col": "MeshCollider",
        "goPid": 6213770912257764658,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.8007,
         8.1679,
@@ -21166,6 +21971,7 @@
        "col": "MeshCollider",
        "goPid": -7628248303110361806,
        "active": false,
+       "ownActive": false,
        "min": [
         -3.3445,
         12.2684,
@@ -21183,6 +21989,7 @@
        "col": "MeshCollider",
        "goPid": 6407924682783943986,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.7885,
         12.2684,
@@ -21200,6 +22007,7 @@
        "col": "BoxCollider",
        "goPid": -7566042109260632782,
        "active": true,
+       "ownActive": true,
        "min": [
         -3.0907,
         8.1679,
@@ -21318,6 +22126,7 @@
        "col": "MeshCollider",
        "goPid": -5956911817679082190,
        "active": true,
+       "ownActive": true,
        "min": [
         2.1413,
         1.1679,
@@ -21334,6 +22143,7 @@
        "col": "MeshCollider",
        "goPid": 1105179572484468018,
        "active": false,
+       "ownActive": false,
        "min": [
         2.1473,
         5.2684,
@@ -21351,6 +22161,7 @@
        "col": "MeshCollider",
        "goPid": -2371152063278781134,
        "active": false,
+       "ownActive": false,
        "min": [
         2.1473,
         5.2684,
@@ -21470,6 +22281,7 @@
        "col": "MeshCollider",
        "goPid": 4720186285340585266,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.7885,
         19.6591,
@@ -21487,6 +22299,7 @@
        "col": "BoxCollider",
        "goPid": 3248317921116187954,
        "active": true,
+       "ownActive": true,
        "min": [
         -3.0907,
         15.5586,
@@ -21503,6 +22316,7 @@
        "col": "MeshCollider",
        "goPid": -1649830986117255886,
        "active": false,
+       "ownActive": false,
        "min": [
         -3.3445,
         19.6591,
@@ -21520,6 +22334,7 @@
        "col": "MeshCollider",
        "goPid": -3506799579827180238,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.8007,
         15.5586,
@@ -21617,6 +22432,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        7.8476,
@@ -21652,6 +22468,7 @@
       "extendDuration": 0.15,
       "retractDuration": 0.1
      },
+     "attrPoint": null,
      "box": null
     },
     {
@@ -21672,6 +22489,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -3.34,
@@ -21705,6 +22523,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -6.1852,
@@ -21734,6 +22553,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        2.1046,
@@ -21786,6 +22606,7 @@
       "coinChargeActivityDuration": 0.7,
       "minimumChargePlayDuration": 1.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        2.1483,
@@ -21815,6 +22636,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        2.1046,
@@ -21847,6 +22669,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        7.21,
@@ -21876,6 +22699,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.8954,
@@ -21905,6 +22729,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -7.8374,
@@ -21920,6 +22745,7 @@
      }
     }
    ],
+   "droppedWallGoPids": [],
    "collector": {
     "pos": [
      9.24,
@@ -22288,6 +23114,7 @@
      "col": "MeshCollider",
      "goPid": 2079632272874859204,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7219,
       17.1079,
@@ -22304,6 +23131,7 @@
      "col": "BoxCollider",
      "goPid": 6118123289928460996,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.0219,
       17.8579,
@@ -22320,6 +23148,7 @@
      "col": "MeshCollider",
      "goPid": -200027521127093564,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5987,
       22.0804,
@@ -22336,6 +23165,7 @@
      "col": "BoxCollider",
      "goPid": 3895079622343977668,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.6979,
       22.0065,
@@ -22352,6 +23182,7 @@
      "col": "BoxCollider",
      "goPid": 3895079622343977668,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.2003,
       22.0065,
@@ -22368,6 +23199,7 @@
      "col": "BoxCollider",
      "goPid": -3263796895014065468,
      "active": true,
+     "ownActive": true,
      "min": [
       2.3114,
       5.6749,
@@ -22384,6 +23216,7 @@
      "col": "BoxCollider",
      "goPid": -3263796895014065468,
      "active": true,
+     "ownActive": true,
      "min": [
       6.8091,
       5.6749,
@@ -22400,6 +23233,7 @@
      "col": "MeshCollider",
      "goPid": -1391526262598145340,
      "active": true,
+     "ownActive": true,
      "min": [
       2.4107,
       5.7488,
@@ -22416,6 +23250,7 @@
      "col": "BoxCollider",
      "goPid": 4092652660606036676,
      "active": false,
+     "ownActive": false,
      "min": [
       2.2874,
       1.5264,
@@ -22433,13 +23268,14 @@
      "col": "BoxCollider",
      "goPid": 6757496894432471748,
      "active": true,
+     "ownActive": true,
      "min": [
-      4.2479,
+      -5.2676,
       26.4238,
       6.3936
      ],
      "max": [
-      5.2676,
+      -4.2479,
       27.2502,
       7.3026
      ]
@@ -22449,13 +23285,14 @@
      "col": "BoxCollider",
      "goPid": 6757496894432471748,
      "active": true,
+     "ownActive": true,
      "min": [
-      5.3537,
+      -5.6144,
       26.1054,
       6.1379
      ],
      "max": [
-      5.6144,
+      -5.3537,
       27.6957,
       7.4607
      ]
@@ -22465,13 +23302,14 @@
      "col": "BoxCollider",
      "goPid": 6757496894432471748,
      "active": true,
+     "ownActive": true,
      "min": [
-      3.8856,
+      -4.1681,
       26.1054,
       6.1379
      ],
      "max": [
-      4.1681,
+      -3.8856,
       27.6957,
       7.4607
      ]
@@ -22481,6 +23319,7 @@
      "col": "BoxCollider",
      "goPid": -2713648019037951292,
      "active": true,
+     "ownActive": true,
      "min": [
       -1.9916,
       7.3203,
@@ -22497,6 +23336,7 @@
      "col": "BoxCollider",
      "goPid": -2713648019037951292,
      "active": true,
+     "ownActive": true,
      "min": [
       -1.9916,
       6.3248,
@@ -22513,6 +23353,7 @@
      "col": "BoxCollider",
      "goPid": 8918699651313232580,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.7866,
       -6.1305,
@@ -22529,6 +23370,7 @@
      "col": "BoxCollider",
      "goPid": -6438477723607897404,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.3419,
       -5.5773,
@@ -22545,6 +23387,7 @@
      "col": "BoxCollider",
      "goPid": 2562928941578840772,
      "active": true,
+     "ownActive": true,
      "min": [
       1.8874,
       -5.7374,
@@ -22561,6 +23404,7 @@
      "col": "MeshCollider",
      "goPid": -2354044052266816828,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.6165,
       -16.4846,
@@ -22577,6 +23421,7 @@
      "col": "BoxCollider",
      "goPid": 1483265224301275844,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7219,
       7.18,
@@ -22593,6 +23438,7 @@
      "col": "BoxCollider",
      "goPid": -7259805936030324028,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7157,
       11.166,
@@ -22609,6 +23455,7 @@
      "col": "BoxCollider",
      "goPid": -8104099157052429628,
      "active": true,
+     "ownActive": true,
      "min": [
       -3.0219,
       11.166,
@@ -22625,6 +23472,7 @@
      "col": "MeshCollider",
      "goPid": -7881269731655357756,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.57,
       -6.5923,
@@ -22641,6 +23489,7 @@
      "col": "BoxCollider",
      "goPid": 7763267042283547332,
      "active": true,
+     "ownActive": true,
      "min": [
       2.13,
       -6.8138,
@@ -22657,6 +23506,7 @@
      "col": "BoxCollider",
      "goPid": 5404956239071144644,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.59,
       -6.8138,
@@ -22673,6 +23523,7 @@
      "col": "BoxCollider",
      "goPid": -5522594329160127804,
      "active": true,
+     "ownActive": true,
      "min": [
       0.532,
       -22.5726,
@@ -22689,6 +23540,7 @@
      "col": "BoxCollider",
      "goPid": -5081634885529441596,
      "active": true,
+     "ownActive": true,
      "min": [
       2.4921,
       15.524,
@@ -22705,6 +23557,7 @@
      "col": "BoxCollider",
      "goPid": 9145287379996895940,
      "active": true,
+     "ownActive": true,
      "min": [
       0.532,
       10.5936,
@@ -22721,6 +23574,7 @@
      "col": "BoxCollider",
      "goPid": -7596330397731132732,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5822,
       -9.2036,
@@ -22737,6 +23591,7 @@
      "col": "BoxCollider",
      "goPid": -8359971039524951356,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7219,
       12.1079,
@@ -22753,6 +23608,7 @@
      "col": "BoxCollider",
      "goPid": -4705909293558928700,
      "active": true,
+     "ownActive": true,
      "min": [
       2.4277,
       -15.3796,
@@ -22769,6 +23625,7 @@
      "col": "BoxCollider",
      "goPid": -5148708660715656508,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.57,
       -19.4286,
@@ -22785,6 +23642,7 @@
      "col": "BoxCollider",
      "goPid": -5987127629378950460,
      "active": true,
+     "ownActive": true,
      "min": [
       2.4413,
       1.8667,
@@ -22801,6 +23659,7 @@
      "col": "BoxCollider",
      "goPid": -6941437307373229372,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5723,
       -1.5621,
@@ -22817,6 +23676,7 @@
      "col": "BoxCollider",
      "goPid": 6411986829914401476,
      "active": true,
+     "ownActive": true,
      "min": [
       2.4277,
       -35.8701,
@@ -22833,6 +23693,7 @@
      "col": "BoxCollider",
      "goPid": -2125421739848176956,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.551,
       -27.5737,
@@ -22849,6 +23710,7 @@
      "col": "BoxCollider",
      "goPid": 5751181999330159300,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5723,
       3.4379,
@@ -22865,6 +23727,7 @@
      "col": "BoxCollider",
      "goPid": 1167687727036885700,
      "active": true,
+     "ownActive": true,
      "min": [
       7.1477,
       1.8667,
@@ -22881,6 +23744,7 @@
      "col": "BoxCollider",
      "goPid": 4380492676459457220,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.7219,
       -13.7275,
@@ -22897,6 +23761,7 @@
      "col": "BoxCollider",
      "goPid": -3272312825023173948,
      "active": true,
+     "ownActive": true,
      "min": [
       2.4477,
       -17.0016,
@@ -22913,6 +23778,7 @@
      "col": "BoxCollider",
      "goPid": 3919090415122311876,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.57,
       18.884,
@@ -22929,6 +23795,7 @@
      "col": "BoxCollider",
      "goPid": 707940310661786308,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.5301,
       -19.2126,
@@ -22945,6 +23812,7 @@
      "col": "BoxCollider",
      "goPid": -3908028478354822460,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.5301,
       13.9536,
@@ -22961,6 +23829,7 @@
      "col": "MeshCollider",
      "goPid": 4902766338286611140,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.2763,
       25.0153,
@@ -22977,6 +23846,7 @@
      "col": "MeshCollider",
      "goPid": 5942467419124656836,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.3278,
       25.0153,
@@ -22993,6 +23863,7 @@
      "col": "BoxCollider",
      "goPid": -5627754915532444988,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5823,
       9.1879,
@@ -23009,6 +23880,7 @@
      "col": "MeshCollider",
      "goPid": 9077296494151789252,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5723,
       8.4379,
@@ -23025,6 +23897,7 @@
      "col": "MeshCollider",
      "goPid": 4973824508267326148,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.6191,
       13.4104,
@@ -23041,6 +23914,7 @@
      "col": "BoxCollider",
      "goPid": 5584631588495682244,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.698,
       13.3365,
@@ -23057,6 +23931,7 @@
      "col": "BoxCollider",
      "goPid": 5584631588495682244,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.698,
       13.3365,
@@ -23073,6 +23948,7 @@
      "col": "MeshCollider",
      "goPid": -3652948038832624956,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5723,
       -0.9421,
@@ -23129,6 +24005,7 @@
        "col": "MeshCollider",
        "goPid": 406008585172085444,
        "active": false,
+       "ownActive": false,
        "min": [
         -3.2758,
         16.9584,
@@ -23146,6 +24023,7 @@
        "col": "MeshCollider",
        "goPid": -8762056780115154236,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.7319,
         12.8579,
@@ -23163,6 +24041,7 @@
        "col": "MeshCollider",
        "goPid": 3832669916468865732,
        "active": false,
+       "ownActive": false,
        "min": [
         -7.7198,
         16.9584,
@@ -23180,6 +24059,7 @@
        "col": "BoxCollider",
        "goPid": 7741716010756336324,
        "active": true,
+       "ownActive": true,
        "min": [
         -3.0219,
         12.8579,
@@ -23298,6 +24178,7 @@
        "col": "BoxCollider",
        "goPid": 8717695420410030788,
        "active": true,
+       "ownActive": true,
        "min": [
         7.13,
         5.7279,
@@ -23314,6 +24195,7 @@
        "col": "MeshCollider",
        "goPid": 8535281426155891396,
        "active": false,
+       "ownActive": false,
        "min": [
         2.42,
         5.7279,
@@ -23331,6 +24213,7 @@
        "col": "MeshCollider",
        "goPid": -4151133472761386300,
        "active": false,
+       "ownActive": false,
        "min": [
         2.4321,
         9.8284,
@@ -23348,6 +24231,7 @@
        "col": "MeshCollider",
        "goPid": -297307343639549244,
        "active": false,
+       "ownActive": false,
        "min": [
         6.8761,
         9.8284,
@@ -23441,6 +24325,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -7.5987,
@@ -23470,6 +24355,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        2.4107,
@@ -23503,6 +24389,11 @@
       "startAtShownPosition": 0,
       "attractMultiplier": 30.0
      },
+     "attrPoint": [
+      -0.402,
+      7.64,
+      -5.523
+     ],
      "box": {
       "min": [
        -1.0488,
@@ -23529,6 +24420,7 @@
      "tier": null,
      "exit": null,
      "params": {},
+     "attrPoint": null,
      "box": {
       "min": [
        2.4921,
@@ -23555,6 +24447,7 @@
      "tier": null,
      "exit": null,
      "params": {},
+     "attrPoint": null,
      "box": {
       "min": [
        -2.57,
@@ -23588,6 +24481,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -6.1852,
@@ -23617,6 +24511,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.6191,
@@ -23669,6 +24564,7 @@
       "coinChargeActivityDuration": 0.7,
       "minimumChargePlayDuration": 1.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -8.1521,
@@ -23701,6 +24597,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.5723,
@@ -23716,6 +24613,7 @@
      }
     }
    ],
+   "droppedWallGoPids": [],
    "collector": {
     "pos": [
      0.04,
@@ -23738,12 +24636,12 @@
    },
    "spawn": {
     "pos": [
-     4.75,
+     -4.75,
      26.62,
      6.62
     ],
     "point": [
-     4.75,
+     -4.75,
      26.845,
      6.62
     ],
@@ -24021,6 +24919,7 @@
      "col": "BoxCollider",
      "goPid": -4476533942015172512,
      "active": true,
+     "ownActive": true,
      "min": [
       -9.4209,
       12.3079,
@@ -24037,6 +24936,7 @@
      "col": "BoxCollider",
      "goPid": -4476533942015172512,
      "active": true,
+     "ownActive": true,
      "min": [
       0.9518,
       12.3079,
@@ -24053,6 +24953,7 @@
      "col": "MeshCollider",
      "goPid": -3670653516210446240,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5907,
       11.5579,
@@ -24069,6 +24970,7 @@
      "col": "BoxCollider",
      "goPid": 147044159275786336,
      "active": true,
+     "ownActive": true,
      "min": [
       -0.9213,
       6.8563,
@@ -24085,6 +24987,7 @@
      "col": "BoxCollider",
      "goPid": 147044159275786336,
      "active": true,
+     "ownActive": true,
      "min": [
       -1.8225,
       5.8087,
@@ -24101,6 +25004,7 @@
      "col": "BoxCollider",
      "goPid": 6607270053730902112,
      "active": true,
+     "ownActive": true,
      "min": [
       7.0548,
       -2.4427,
@@ -24117,6 +25021,7 @@
      "col": "MeshCollider",
      "goPid": -1600850463211528096,
      "active": true,
+     "ownActive": true,
      "min": [
       2.3548,
       -3.1927,
@@ -24133,6 +25038,7 @@
      "col": "BoxCollider",
      "goPid": -3752026530693783456,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5822,
       -18.0516,
@@ -24149,6 +25055,7 @@
      "col": "BoxCollider",
      "goPid": -1310472710607151008,
      "active": true,
+     "ownActive": true,
      "min": [
       2.1178,
       0.8167,
@@ -24165,6 +25072,7 @@
      "col": "MeshCollider",
      "goPid": 5474359119992971360,
      "active": true,
+     "ownActive": true,
      "min": [
       7.33,
       -4.4447,
@@ -24181,6 +25089,7 @@
      "col": "MeshCollider",
      "goPid": 85721316632420448,
      "active": true,
+     "ownActive": true,
      "min": [
       7.33,
       -4.3085,
@@ -24197,6 +25106,7 @@
      "col": "MeshCollider",
      "goPid": -7320307515334664096,
      "active": true,
+     "ownActive": true,
      "min": [
       12.03,
       -4.3085,
@@ -24213,6 +25123,7 @@
      "col": "BoxCollider",
      "goPid": 371202824479563872,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5307,
       12.4539,
@@ -24229,6 +25140,7 @@
      "col": "BoxCollider",
      "goPid": 8495624766554300512,
      "active": true,
+     "ownActive": false,
      "min": [
       -7.5307,
       12.4539,
@@ -24245,6 +25157,7 @@
      "col": "MeshCollider",
      "goPid": 2728062608250101856,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5207,
       11.7039,
@@ -24261,6 +25174,7 @@
      "col": "BoxCollider",
      "goPid": 8508449637738340448,
      "active": true,
+     "ownActive": false,
      "min": [
       -7.5247,
       16.4959,
@@ -24277,6 +25191,7 @@
      "col": "BoxCollider",
      "goPid": 475667996197970016,
      "active": true,
+     "ownActive": false,
      "min": [
       -7.5247,
       16.4959,
@@ -24293,6 +25208,7 @@
      "col": "BoxCollider",
      "goPid": -7824629226099908512,
      "active": true,
+     "ownActive": true,
      "min": [
       -9.4779,
       1.8847,
@@ -24309,6 +25225,7 @@
      "col": "BoxCollider",
      "goPid": 8864191930869932128,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5178,
       20.404,
@@ -24325,6 +25242,7 @@
      "col": "BoxCollider",
      "goPid": -6384824837632237472,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.8024,
       29.3691,
@@ -24341,6 +25259,7 @@
      "col": "BoxCollider",
      "goPid": -2670691511884062624,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.8625,
       29.3691,
@@ -24357,6 +25276,7 @@
      "col": "BoxCollider",
      "goPid": 4502485355129462880,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.8032,
       29.2898,
@@ -24373,6 +25293,7 @@
      "col": "BoxCollider",
      "goPid": 7548398905250406496,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.2666,
       29.497,
@@ -24389,6 +25310,7 @@
      "col": "BoxCollider",
      "goPid": 5886067950839128160,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.3398,
       29.4428,
@@ -24405,6 +25327,7 @@
      "col": "BoxCollider",
      "goPid": -6246191593423576992,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.0869,
       27.7756,
@@ -24421,6 +25344,7 @@
      "col": "BoxCollider",
      "goPid": 1552114224790560864,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.8763,
       29.406,
@@ -24437,6 +25361,7 @@
      "col": "MeshCollider",
      "goPid": -8815565227573321632,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5207,
       6.4839,
@@ -24453,6 +25378,7 @@
      "col": "BoxCollider",
      "goPid": -7732315614585102240,
      "active": true,
+     "ownActive": false,
      "min": [
       6.8261,
       -0.8937,
@@ -24469,6 +25395,7 @@
      "col": "MeshCollider",
      "goPid": -8302024686532173728,
      "active": true,
+     "ownActive": true,
      "min": [
       2.38,
       -5.6858,
@@ -24485,6 +25412,7 @@
      "col": "BoxCollider",
      "goPid": 985546834940059744,
      "active": true,
+     "ownActive": false,
      "min": [
       2.3821,
       -0.8937,
@@ -24501,6 +25429,7 @@
      "col": "BoxCollider",
      "goPid": 338193422323015776,
      "active": true,
+     "ownActive": false,
      "min": [
       2.38,
       -4.9358,
@@ -24517,6 +25446,7 @@
      "col": "BoxCollider",
      "goPid": -6033005643661778848,
      "active": true,
+     "ownActive": true,
      "min": [
       7.08,
       -4.9358,
@@ -24533,6 +25463,7 @@
      "col": "BoxCollider",
      "goPid": -2185793181490028448,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.9007,
       20.5667,
@@ -24549,6 +25480,7 @@
      "col": "BoxCollider",
      "goPid": -890256518067068832,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.6007,
       1.6984,
@@ -24565,6 +25497,7 @@
      "col": "BoxCollider",
      "goPid": -873118280741887904,
      "active": true,
+     "ownActive": true,
      "min": [
       2.3548,
       -18.5011,
@@ -24581,6 +25514,7 @@
      "col": "BoxCollider",
      "goPid": 6846266294708265056,
      "active": true,
+     "ownActive": true,
      "min": [
       2.1178,
       -20.9942,
@@ -24597,6 +25531,7 @@
      "col": "BoxCollider",
      "goPid": 1625434635658256480,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5207,
       -26.6781,
@@ -24613,6 +25548,7 @@
      "col": "BoxCollider",
      "goPid": 4149669325006823520,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5407,
       -14.1272,
@@ -24629,6 +25565,7 @@
      "col": "BoxCollider",
      "goPid": 3584994036311449696,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5207,
       -9.2036,
@@ -24645,6 +25582,7 @@
      "col": "BoxCollider",
      "goPid": -3832326625093099424,
      "active": true,
+     "ownActive": true,
      "min": [
       7.3348,
       -19.6864,
@@ -24661,6 +25599,7 @@
      "col": "BoxCollider",
      "goPid": -7376778301923925920,
      "active": true,
+     "ownActive": true,
      "min": [
       2.21,
       -35.869,
@@ -24677,6 +25616,7 @@
      "col": "BoxCollider",
      "goPid": 3880132956119359584,
      "active": true,
+     "ownActive": true,
      "min": [
       7.33,
       -24.6864,
@@ -24693,6 +25633,7 @@
      "col": "BoxCollider",
      "goPid": -8814235369205735328,
      "active": true,
+     "ownActive": true,
      "min": [
       7.3348,
       -31.9996,
@@ -24709,6 +25650,7 @@
      "col": "BoxCollider",
      "goPid": 6777461095514497120,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.491,
       -26.2987,
@@ -24725,6 +25667,7 @@
      "col": "BoxCollider",
      "goPid": -7507618926933254048,
      "active": true,
+     "ownActive": true,
      "min": [
       -7.5207,
       -8.8242,
@@ -24741,6 +25684,7 @@
      "col": "BoxCollider",
      "goPid": -7085651068930236320,
      "active": true,
+     "ownActive": true,
      "min": [
       7.33,
       -24.6864,
@@ -24757,6 +25701,7 @@
      "col": "BoxCollider",
      "goPid": -5065203703274151840,
      "active": true,
+     "ownActive": true,
      "min": [
       2.42,
       -16.7033,
@@ -24773,6 +25718,7 @@
      "col": "BoxCollider",
      "goPid": 4468112036671447136,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5907,
       -0.1091,
@@ -24789,6 +25735,7 @@
      "col": "BoxCollider",
      "goPid": 1115174746030268512,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.65,
       -26.6781,
@@ -24805,6 +25752,7 @@
      "col": "MeshCollider",
      "goPid": -4016774108560891808,
      "active": true,
+     "ownActive": true,
      "min": [
       6.9745,
       -17.7244,
@@ -24821,6 +25769,7 @@
      "col": "BoxCollider",
      "goPid": -958591795689430944,
      "active": true,
+     "ownActive": true,
      "min": [
       6.8267,
       -9.1424,
@@ -24837,6 +25786,7 @@
      "col": "BoxCollider",
      "goPid": 8289545230688837728,
      "active": true,
+     "ownActive": true,
      "min": [
       11.8411,
       -8.3693,
@@ -24853,6 +25803,7 @@
      "col": "MeshCollider",
      "goPid": 8704931650313248864,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.2678,
       31.4113,
@@ -24869,6 +25820,7 @@
      "col": "MeshCollider",
      "goPid": -3668355403707064224,
      "active": true,
+     "ownActive": true,
      "min": [
       -6.2163,
       31.4113,
@@ -24885,6 +25837,7 @@
      "col": "MeshCollider",
      "goPid": 6732852437784256608,
      "active": true,
+     "ownActive": true,
      "min": [
       7.3348,
       0.5549,
@@ -24897,42 +25850,11 @@
      ]
     },
     {
-     "go": "SideWallCurve (1)",
-     "col": "BoxCollider",
-     "goPid": -4818868238202380192,
-     "active": true,
-     "min": [
-      7.337,
-      5.3469,
-      2.0805
-     ],
-     "max": [
-      7.8887,
-      10.3469,
-      7.0805
-     ]
-    },
-    {
-     "go": "SingleCurve.002 (2)",
-     "col": "BoxCollider",
-     "goPid": 4270442917796831328,
-     "active": true,
-     "min": [
-      7.3348,
-      1.3049,
-      2.0865
-     ],
-     "max": [
-      7.6348,
-      13.0333,
-      7.0865
-     ]
-    },
-    {
      "go": "SingleCurve.002 (1)",
      "col": "BoxCollider",
      "goPid": -7698555819357446048,
      "active": true,
+     "ownActive": true,
      "min": [
       12.0348,
       1.3049,
@@ -24949,6 +25871,7 @@
      "col": "BoxCollider",
      "goPid": 5250303141536260192,
      "active": true,
+     "ownActive": false,
      "min": [
       11.781,
       5.3469,
@@ -24965,6 +25888,7 @@
      "col": "MeshCollider",
      "goPid": -9052689599902195616,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5212,
       -8.8242,
@@ -24981,6 +25905,7 @@
      "col": "BoxCollider",
      "goPid": -7957833939984785312,
      "active": true,
+     "ownActive": true,
      "min": [
       -16.0276,
       -8.0742,
@@ -24997,6 +25922,7 @@
      "col": "BoxCollider",
      "goPid": -7957833939984785312,
      "active": true,
+     "ownActive": true,
      "min": [
       4.4838,
       -8.0742,
@@ -25013,6 +25939,7 @@
      "col": "BoxCollider",
      "goPid": -6378966209084792736,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5599,
       12.7881,
@@ -25029,6 +25956,7 @@
      "col": "BoxCollider",
      "goPid": 6453220333371646048,
      "active": true,
+     "ownActive": true,
      "min": [
       0.1377,
       12.2338,
@@ -25045,6 +25973,7 @@
      "col": "BoxCollider",
      "goPid": 4345141030846521440,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.3123,
       12.2338,
@@ -25061,6 +25990,7 @@
      "col": "BoxCollider",
      "goPid": -7956970747102502816,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.5729,
       12.7423,
@@ -25077,6 +26007,7 @@
      "col": "BoxCollider",
      "goPid": -4657308252184480,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.6201,
       12.3046,
@@ -25093,6 +26024,7 @@
      "col": "BoxCollider",
      "goPid": 1256137284505428064,
      "active": true,
+     "ownActive": true,
      "min": [
       -2.3377,
       12.2338,
@@ -25109,6 +26041,7 @@
      "col": "MeshCollider",
      "goPid": -2011009746753888160,
      "active": true,
+     "ownActive": true,
      "min": [
       2.42,
       3.5379,
@@ -25125,6 +26058,7 @@
      "col": "BoxCollider",
      "goPid": -9040844707616595872,
      "active": true,
+     "ownActive": true,
      "min": [
       2.41,
       4.2879,
@@ -25141,6 +26075,7 @@
      "col": "MeshCollider",
      "goPid": 4274575961943302240,
      "active": true,
+     "ownActive": true,
      "min": [
       2.3733,
       8.5104,
@@ -25157,6 +26092,7 @@
      "col": "BoxCollider",
      "goPid": 3593671730217672800,
      "active": true,
+     "ownActive": true,
      "min": [
       2.2944,
       8.4365,
@@ -25173,6 +26109,7 @@
      "col": "BoxCollider",
      "goPid": 3593671730217672800,
      "active": true,
+     "ownActive": true,
      "min": [
       2.2944,
       8.4365,
@@ -25189,6 +26126,7 @@
      "col": "BoxCollider",
      "goPid": -6645518597708193696,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.5821,
       32.4038,
@@ -25205,6 +26143,7 @@
      "col": "BoxCollider",
      "goPid": -6645518597708193696,
      "active": true,
+     "ownActive": true,
      "min": [
       -4.4763,
       32.0854,
@@ -25221,6 +26160,7 @@
      "col": "BoxCollider",
      "goPid": -6645518597708193696,
      "active": true,
+     "ownActive": true,
      "min": [
       -5.9444,
       32.0854,
@@ -25277,6 +26217,7 @@
        "col": "MeshCollider",
        "goPid": -8576451125377114016,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.5447,
         8.1977,
@@ -25294,6 +26235,7 @@
        "col": "BoxCollider",
        "goPid": 2743768338302230624,
        "active": true,
+       "ownActive": true,
        "min": [
         -2.5507,
         4.0973,
@@ -25310,6 +26252,7 @@
        "col": "MeshCollider",
        "goPid": -2966085398117031840,
        "active": false,
+       "ownActive": false,
        "min": [
         -2.5447,
         8.1977,
@@ -25429,6 +26372,7 @@
        "col": "MeshCollider",
        "goPid": -462215837729693600,
        "active": false,
+       "ownActive": false,
        "min": [
         7.337,
         -6.2416,
@@ -25446,6 +26390,7 @@
        "col": "MeshCollider",
        "goPid": -2712321696884596640,
        "active": false,
+       "ownActive": false,
        "min": [
         11.781,
         -6.2416,
@@ -25463,6 +26408,7 @@
        "col": "BoxCollider",
        "goPid": -1824678223388680096,
        "active": true,
+       "ownActive": true,
        "min": [
         12.0348,
         -10.3421,
@@ -25479,6 +26425,7 @@
        "col": "BoxCollider",
        "goPid": -4965711043012009888,
        "active": true,
+       "ownActive": true,
        "min": [
         7.3248,
         -10.3421,
@@ -25574,6 +26521,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -3.1,
@@ -25607,6 +26555,11 @@
       "startAtShownPosition": 0,
       "attractMultiplier": 30.0
      },
+     "attrPoint": [
+      -0.07,
+      7.15,
+      -12.172
+     ],
      "box": {
       "min": [
        -2.9078,
@@ -25639,6 +26592,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        2.3543,
@@ -25682,6 +26636,7 @@
        -5.442
       ]
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -7.4588,
@@ -25708,6 +26663,7 @@
      "tier": null,
      "exit": null,
      "params": {},
+     "attrPoint": null,
      "box": {
       "min": [
        -7.7765,
@@ -25750,6 +26706,11 @@
       "triggerCollider": null,
       "emissionRenderer": null
      },
+     "attrPoint": [
+      -5.173,
+      28.105,
+      -5.236
+     ],
      "box": {
       "min": [
        -7.8032,
@@ -25762,6 +26723,30 @@
        -4.8082
       ],
       "trigger": false
+     },
+     "path": [
+      [
+       -7.63,
+       28.13,
+       4.969
+      ],
+      [
+       -7.628,
+       28.13,
+       -5.202
+      ]
+     ],
+     "head": {
+      "off": [
+       2.1966,
+       -1.824,
+       -0.0883
+      ],
+      "half": [
+       2.4068,
+       1.7517,
+       2.1819
+      ]
      }
     },
     {
@@ -25793,6 +26778,7 @@
        -7.088
       ]
      },
+     "attrPoint": null,
      "box": {
       "min": [
        2.1985,
@@ -25825,6 +26811,7 @@
       "innerRenderer": null,
       "emissionFlashDuration": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        2.4402,
@@ -25858,6 +26845,7 @@
       "spawnScaleDuration": 0.35,
       "emissionPulseDuration": 0.4
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -6.1252,
@@ -25901,6 +26889,7 @@
        5.581
       ]
      },
+     "attrPoint": null,
      "box": {
       "min": [
        7.3952,
@@ -25933,6 +26922,7 @@
       "maxRollTilt": 0.5,
       "maxDiscAspect": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -3.03,
@@ -25970,6 +26960,7 @@
       "gripStrength": 200.0,
       "gripMinHeight": 0.03
      },
+     "attrPoint": null,
      "box": {
       "min": [
        -2.5599,
@@ -25982,6 +26973,30 @@
        -0.1244
       ],
       "trigger": false
+     },
+     "path": [
+      [
+       -2.569,
+       13.04,
+       -5.685
+      ],
+      [
+       -2.568,
+       13.04,
+       -0.444
+      ]
+     ],
+     "head": {
+      "off": [
+       1.6067,
+       0.0173,
+       -0.0273
+      ],
+      "half": [
+       1.5113,
+       0.315,
+       1.5279
+      ]
      }
     },
     {
@@ -25999,6 +27014,7 @@
       "direction": 2,
       "speed": 2.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        2.3733,
@@ -26031,6 +27047,7 @@
       "innerRenderer": null,
       "emissionFlashDuration": 0.5
      },
+     "attrPoint": null,
      "box": {
       "min": [
        2.5076,
@@ -26083,6 +27100,7 @@
       "coinChargeActivityDuration": 0.7,
       "minimumChargePlayDuration": 1.0
      },
+     "attrPoint": null,
      "box": {
       "min": [
        2.3918,
@@ -26097,6 +27115,10 @@
       "trigger": true
      }
     }
+   ],
+   "droppedWallGoPids": [
+    -4818868238202380192,
+    4270442917796831328
    ],
    "collector": {
     "pos": [

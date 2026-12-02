@@ -1,0 +1,105 @@
+{
+ "tool": "tools/r26-progression.cjs",
+ "capSimSeconds": 420,
+ "maxCoins": 220,
+ "tapHz": 2,
+ "noUpgrades": false,
+ "campaign": true,
+ "seeds": 1,
+ "stallRules": {
+  "noCollectSec": 240,
+  "capSec": 120
+ },
+ "runs": [
+  {
+   "seed": 2654435769,
+   "stages": [
+    {
+     "stage": 1,
+     "goal": 300,
+     "goalSource": "store-evidenced",
+     "classification": "completed",
+     "completed": true,
+     "simSeconds": 49.1,
+     "dropAttempts": 98,
+     "drops": 39,
+     "noChargeRefusals": 59,
+     "capRefusals": 0,
+     "collected": 37,
+     "lost": 0,
+     "maxOnBoard": 8,
+     "timeAtCap": 0,
+     "stall": null,
+     "progress": 300,
+     "progressPct": 100
+    },
+    {
+     "stage": 2,
+     "goal": 370,
+     "goalSource": "interpolated-estimate",
+     "classification": "completed",
+     "completed": true,
+     "simSeconds": 109.3,
+     "dropAttempts": 218,
+     "drops": 54,
+     "noChargeRefusals": 164,
+     "capRefusals": 0,
+     "collected": 50,
+     "lost": 2,
+     "maxOnBoard": 3,
+     "timeAtCap": 0,
+     "stall": null,
+     "progress": 370,
+     "progressPct": 100
+    },
+    {
+     "stage": 3,
+     "goal": 460,
+     "goalSource": "interpolated-estimate",
+     "classification": "timeout-progressing",
+     "completed": false,
+     "simSeconds": 420,
+     "dropAttempts": 840,
+     "drops": 210,
+     "noChargeRefusals": 630,
+     "capRefusals": 0,
+     "collected": 7,
+     "lost": 9,
+     "maxOnBoard": 194,
+     "timeAtCap": 0,
+     "stall": "stage-cap",
+     "progress": 34,
+     "progressPct": 7.4,
+     "cash": 20.6,
+     "gems": 10,
+     "upgrades": {
+      "0:p0": 5,
+      "0:p1": 4,
+      "1:0": 7,
+      "1:p0": 6,
+      "1:p1": 6,
+      "2:0": 6,
+      "2:p0": 5,
+      "2:p1": 5
+     }
+    }
+   ],
+   "haltedAt": 3,
+   "summary": {
+    "byClass": {
+     "completed": [
+      1,
+      2
+     ],
+     "timeout-progressing": [
+      3
+     ]
+    },
+    "completed": [
+     1,
+     2
+    ]
+   }
+  }
+ ]
+}

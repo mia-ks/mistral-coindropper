@@ -180,6 +180,9 @@ function collectUpgEntries() {
   const out = [];
   if (!game.world) return out;
   for (const m of game.world.machines) {
+    // Round 26: only registry-upgradable machine types get a button (APK: no
+    // controllers on gates / dollar gates / spikes / lasers)
+    if (CONFIG.upgradableTypes && !CONFIG.upgradableTypes[m.type]) continue;
     out.push({
       key: String(m.id), id: m.id, kind: 'm', label: (CONFIG.machineTypes[m.type] || {}).label || m.type,
       x: m.x, y: m.y, z: m.z, box: m.box,

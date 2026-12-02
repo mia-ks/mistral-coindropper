@@ -46,7 +46,8 @@ const CONFIG = {
   offlineCapSeconds: 8 * 3600,
   offlineEfficiency: 0.5,
   machineCostBase: 2,
-  machineCostMult: 1.6,
+  // APK InteractorUpgradeController doc: cost "doubled once per tier already bought"
+  machineCostMult: 2.0,
   machineMaxLevel: 10,
   machineEffectPerLevel: 0.2,
   pusherEffectPerLevel: 0.25, // pusher upgrade shortens backHoldDuration by this fraction per level
@@ -57,23 +58,36 @@ const CONFIG = {
   // bundle), so each type scales its PRIMARY effect parameter - the one the original
   // tunes for that machine - rather than a generic list. Pusher upgrades scale push
   // speed (faster coin transfer off the tier).
+  // Round 26: the APK's InteractorUpgradeControllerRegistry targets exactly these
+  // interaction types (115 controllers: Portal 10, Pusher 39, TeslaCoil 9,
+  // ConveyorBelt 27, Fan 20, Magnet 6, MovingMagnet 2, MovingPlatform 2).
+  // Gates / DollarGate / Spike / Laser are NOT upgradable in the original.
+  upgradableTypes: { ConveyorBelt: 1, Fan: 1, Magnet: 1, MovingMagnet: 1, TeslaCoil: 1, Portal: 1, MovingPlatform: 1 },
   machineUpgradeParams: {
     // Round 25 A/B (tools/r25-progression.cjs): scaling pusher SPEED is harmful -
     // Stage 10 with speed-upgrades lost 148 coins vs 9 without (fast plate flings
     // coins off the open edges). The beneficial pusher upgrade is a SHORTER back
-    // hold (more push cycles per minute, same plate velocity) -> see pusherHoldPerLevel.
+    // hold (more push cycles per minute, same plate velocity) -> applyPusherLevel.
     Pusher: ['__hold__'],
     ConveyorBelt: ['speed'],
     Fan: ['speed'],
-    TeslaCoil: ['maxHopDistance', 'shockwaveMultiplier'],
-    Magnet: ['attractMultiplier'], // note: 'r' only sizes the zone at creation; not scaled
-    MovingMagnet: ['attractMultiplier'],
-    Portal: ['pullDuration'],
-    MultiplyingGate: ['multiplier'],
-    DollarGate: ['cashAmount'],
-    MovingPlatform: ['travelDuration'],
-    Laser: ['maxLength'],
-    Spike: [],
+    // Round 26: upgrade targets verified against the APK field docs (global-metadata):
+    // TeslaCoil: "Shockwave strength ... Runtime upgrades replace this with the current
+    //   Machine_TeslaCoil metadata value" -> shockwaveMultiplier.
+    // Portal: "Seconds the portal pair remains visible and active. Runtime upgrades
+    //   replace this with the current Machine_Portal metadata benefit" -> duration.
+    // MovingPlatform: "Seconds the platform stays at the start point ... Driven by the
+    //   Machine_MovingPlatform upgrade track" -> stayDuration (shorter = more trips).
+    // Magnet: "Magnetic acceleration ... no longer driven by upgrades" -> NOT
+    //   attractMultiplier; the magnet track instead shortens the hidden phase.
+    // ConveyorBelt/Fan: "How fast the belt carries coins / Airflow acceleration ...
+    //   Change at runtime via the Speed property (e.g. from an upgrade)" -> speed.
+    TeslaCoil: ['shockwaveMultiplier'],
+    Magnet: ['~hiddenDuration'], // attractMultiplier is explicitly NOT upgrade-driven
+    MovingMagnet: ['~stayDuration'],
+    Portal: ['duration'],
+    // '~' prefix = divide (longer stay/travel would SLOW the mover - detrimental)
+    MovingPlatform: ['~stayDuration'],
   },
   // Per-machine-type defaults; every per-instance value extracted from the prefab
   // overrides these (see buildLevels). Lengths are in Unity units and get xS below.
@@ -113,7 +127,8 @@ function buildLevels() {
       const def = CONFIG.machineTypes[m.type] || { label: m.type };
       const params = { ...def, ...(m.params || {}) };
       for (const k of LENGTH_PARAMS) if (typeof params[k] === 'number') params[k] *= S;
-      return { id: i, type: m.type, go: m.go, pos: m.pos, yaw: m.yaw || 0, tierName: m.tier, params, box: m.box, exit: m.exit || null, visual: m.visual || null };
+      return { id: i, type: m.type, go: m.go, pos: m.pos, yaw: m.yaw || 0, tierName: m.tier, params, box: m.box, exit: m.exit || null, visual: m.visual || null, path: m.path || null, // round 26: mover path points
+        attrPoint: m.attrPoint || null, head: m.head || null }; // round 26: magnet attractionPoint child + mover head (plate/trigger box) offset from the path point
     });
     levels.push({
       index: idx,
