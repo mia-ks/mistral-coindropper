@@ -49,6 +49,32 @@ const CONFIG = {
   machineCostMult: 1.6,
   machineMaxLevel: 10,
   machineEffectPerLevel: 0.2,
+  pusherEffectPerLevel: 0.25, // pusher upgrade shortens backHoldDuration by this fraction per level
+  // Round 25: per-type upgrade effects. The original's InteractorUpgradeController
+  // targets include PusherInteraction (39 upgradable pushers - the Stage 1 reference
+  // shows upgrade indicators beside BOTH pushers), so pushers are upgradable too.
+  // Exact per-level magnitudes live in the UpgradeStats SO (not extractable from the
+  // bundle), so each type scales its PRIMARY effect parameter - the one the original
+  // tunes for that machine - rather than a generic list. Pusher upgrades scale push
+  // speed (faster coin transfer off the tier).
+  machineUpgradeParams: {
+    // Round 25 A/B (tools/r25-progression.cjs): scaling pusher SPEED is harmful -
+    // Stage 10 with speed-upgrades lost 148 coins vs 9 without (fast plate flings
+    // coins off the open edges). The beneficial pusher upgrade is a SHORTER back
+    // hold (more push cycles per minute, same plate velocity) -> see pusherHoldPerLevel.
+    Pusher: ['__hold__'],
+    ConveyorBelt: ['speed'],
+    Fan: ['speed'],
+    TeslaCoil: ['maxHopDistance', 'shockwaveMultiplier'],
+    Magnet: ['attractMultiplier'], // note: 'r' only sizes the zone at creation; not scaled
+    MovingMagnet: ['attractMultiplier'],
+    Portal: ['pullDuration'],
+    MultiplyingGate: ['multiplier'],
+    DollarGate: ['cashAmount'],
+    MovingPlatform: ['travelDuration'],
+    Laser: ['maxLength'],
+    Spike: [],
+  },
   // Per-machine-type defaults; every per-instance value extracted from the prefab
   // overrides these (see buildLevels). Lengths are in Unity units and get xS below.
   machineTypes: {
@@ -156,4 +182,4 @@ for (const lv of LEVELS) {
   lv.bgBottom = t.map((v) => Math.round(v * 0.42));
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { CONFIG, LEVELS };
+if (typeof module !== 'undefined' && module.exports) module.exports = { CONFIG, LEVELS, STAGE_GOALS, STAGE_GOALS_EVIDENCED, STAGE_GOALS_ESTIMATED };

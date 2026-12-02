@@ -519,8 +519,9 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
     }
     // Collection FX pool: THREE.Points bursts (3D) + DOM labels handled in create()
     const fxBursts = [];
+    const trails = []; // Round 25: pooled falling-coin motion trails (visual only)
 
-    return { scene, instanceGroups, dozerAnims, spinnerAnims, coinGroup, portalFx, fanFx, fxBursts };
+    return { scene, instanceGroups, dozerAnims, spinnerAnims, coinGroup, portalFx, fanFx, fxBursts, trails };
   }
 
   function applyCamera(camera, level, aspect, world) {
@@ -813,7 +814,53 @@ function makeRenderer(CONFIG, LEVELS, THREE) {
       for (const [id, mesh] of coinMeshes) {
         if (!seen.has(id)) { built.coinGroup.remove(mesh); coinMeshes.delete(id); }
       }
+      updateTrails(dt);
       renderer.render(built.scene, camera);
+    }
+
+    // Round 25: falling-coin trails - a short fading streak behind fast-falling
+    // coins (the original shows motion streaks on dropped coins). Pooled lines,
+    // capped, purely visual; no physics effect.
+    const TRAIL_MAX = 28, TRAIL_LEN = 0.16;
+    function updateTrails(dt) {
+      if (!built || !world) return;
+      const pool = built.trails;
+      const active = new Set();
+      for (const c of world.coins) {
+        const vy = c.body.velocity.y;
+        if (c.falling && vy < -7) {
+          let tr = pool.find((t) => t.coinId === c.id);
+          if (!tr) {
+            if (pool.length >= TRAIL_MAX) continue;
+            const g = new THREE.BufferGeometry();
+            g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+            const line = new THREE.Line(g, new THREE.LineBasicMaterial({
+              color: 0xffe9a0, transparent: true, opacity: 0.55,
+              blending: THREE.AdditiveBlending, depthWrite: false,
+            }));
+            built.scene.add(line);
+            tr = { line, coinId: c.id, life: 0.35 };
+            pool.push(tr);
+          }
+          active.add(tr);
+          const p = tr.line.geometry.attributes.position;
+          p.setXYZ(0, c.x, c.y, c.z);
+          p.setXYZ(1, c.x - c.body.velocity.x * TRAIL_LEN, c.y - vy * TRAIL_LEN, c.z - c.body.velocity.z * TRAIL_LEN);
+          p.needsUpdate = true;
+          tr.life = 0.35;
+        }
+      }
+      for (let i = pool.length - 1; i >= 0; i--) {
+        const tr = pool[i];
+        if (!active.has(tr)) {
+          tr.life -= dt;
+          if (tr.life <= 0) {
+            built.scene.remove(tr.line);
+            tr.line.geometry.dispose(); tr.line.material.dispose();
+            pool.splice(i, 1);
+          } else tr.line.material.opacity = 0.55 * (tr.life / 0.35);
+        }
+      }
     }
 
     return { render, resize, setLevel, coinMesh, applyCamera, spawnCollectFx, whenTexturesReady: () => Promise.all(pendingTex), info: () => renderer.info.memory, get camera() { return camera; }, get built() { return built; }, get world() { return world; } };

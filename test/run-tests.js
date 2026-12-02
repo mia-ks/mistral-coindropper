@@ -1168,6 +1168,91 @@ test('save/load round-trips coin positions/velocities and machine timers exactly
   assert.deepStrictEqual(a.pushers, b.pushers, 'pusher phases identical');
 });
 
+// ---------- Round 25: real localStorage persistence (mid-stage progress survives) ----------
+test('localStorage save->load preserves mid-stage progress, upgrades, charges, coins (incl. angular velocity) and machine phases', () => {
+  // fake localStorage for Node
+  const store = {};
+  globalThis.localStorage = {
+    getItem: (k) => (k in store ? store[k] : null),
+    setItem: (k, v) => { store[k] = String(v); },
+    removeItem: (k) => { delete store[k]; },
+  };
+  try {
+    const g = makeGame(CONFIG, LEVELS, engine);
+    g.loadLevel(11); // Level 12: 3 tiers + machines
+    // mid-stage state: nonzero progress, partial charges, an upgrade on machine 0 and pusher 0
+    g.state.progress = 123.4; g.state.completed = false;
+    g.state.charges = 7; g.state.refillTimer = 0.9;
+    g.state.cash = 500; g.state.bank = 33; g.state.incomeRate = 0; g.state.lastSave = Date.now();
+    assert.ok(g.upgradeMachine(0), 'machine upgrade purchase');
+    assert.ok(g.upgradePusher(0), 'pusher upgrade purchase');
+    for (let i = 0; i < 120; i++) { if (i % 12 === 0 && g.state.charges > 0) g.drop(); g.tick(1 / 60); }
+    // give one coin a nonzero angular velocity so the angvel round-trip is exercised
+    const c0 = g.world.coins[0];
+    c0.body.angularVelocity.set(1.5, -2.5, 0.75);
+    // pin the mid-stage values we assert on (ticks/drops may have changed them)
+    g.state.progress = 123.4; g.state.charges = 7; g.state.refillTimer = 0.9;
+    g.save();
+    assert.ok(Object.keys(store).length > 0, 'save wrote to localStorage');
+
+    const g2 = makeGame(CONFIG, LEVELS, engine);
+    assert.ok(g2.load(), 'load() succeeded from localStorage');
+    assert.strictEqual(g2.state.levelIndex, 11, 'stage restored');
+    assert.ok(near(g2.state.progress, 123.4, 1e-9), 'mid-stage progress survives reload (was reset to 0 pre-round-25): ' + g2.state.progress);
+    assert.strictEqual(g2.state.charges, 7, 'partially depleted charges survive');
+    assert.strictEqual(g2.state.refillTimer, 0.9, 'refill timer survives');
+    assert.deepStrictEqual(g2.state.upgrades, g.state.upgrades, 'upgrades (machine + pusher keys) survive');
+    assert.strictEqual(g2.world.machines.find((m) => m.id === 0).level, 2, 'machine upgrade reapplied to behaviour');
+    assert.ok(near(g2.world.tiers[0].pusher.hold, g.world.tiers[0].pusher.hold, 1e-9), 'pusher upgrade reapplied (hold shortened): ' + g2.world.tiers[0].pusher.hold);
+    const a = engine.serialize(g.world), b = engine.serialize(g2.world);
+    assert.deepStrictEqual(a.coins, b.coins, 'coins identical incl. angular velocity (avx/avy/avz) and portalT/holdT');
+    assert.ok(a.coins.some((c) => c.avx !== 0 || c.avy !== 0), 'test exercised nonzero angvel');
+    assert.deepStrictEqual(a.machines, b.machines, 'machine timers incl. tesla pulse survive');
+    assert.deepStrictEqual(a.pushers, b.pushers, 'pusher phase + velocity survive');
+  } finally {
+    delete globalThis.localStorage;
+  }
+});
+
+test('pusher upgrades are per-stage keyed, shorten back-hold, and do NOT scale speed', () => {
+  // Round 25 A/B evidence: scaling pusher speed flings coins off open edges
+  // (Stage 10: 148 lost with speed-upgrades vs 9 without) - so the upgrade
+  // shortens the back hold (more push cycles) and leaves speed/travel untouched.
+  const g = makeGame(CONFIG, LEVELS, engine);
+  g.loadLevel(0);
+  const p = g.world.tiers[0].pusher;
+  const baseSpeed = p.speed, baseHold = p.hold, travel = p.travel;
+  g.state.cash = 100;
+  assert.ok(g.upgradePusher(0));
+  assert.strictEqual(g.state.upgrades['0:p0'], 1, 'per-stage pusher key');
+  assert.ok(near(p.speed, baseSpeed, 1e-9), 'speed NOT scaled (measured harmful)');
+  assert.ok(near(p.travel, travel, 1e-9), 'travel untouched');
+  assert.ok(near(p.hold, baseHold / (1 + CONFIG.pusherEffectPerLevel), 1e-9), 'back-hold shortened by pusherEffectPerLevel');
+  g.loadLevel(1); // stage switch: no leak
+  const p1 = g.world.tiers.find((t) => t.pusher);
+  if (p1) assert.ok(near(p1.pusher.hold, p1.pusher.baseHold, 1e-9), 'fresh stage pusher at base hold');
+  g.loadLevel(0); // return: restored
+  assert.ok(near(g.world.tiers[0].pusher.hold, baseHold / (1 + CONFIG.pusherEffectPerLevel), 1e-9), 'pusher upgrade restored on same stage');
+});
+
+test('machine upgrades scale the per-type primary params only (tesla hop, gate multiplier)', () => {
+  const g = makeGame(CONFIG, LEVELS, engine);
+  g.loadLevel(13); // Level 14: has TeslaCoil (id 0) and MultiplyingGate (id 1)
+  g.state.cash = 1000;
+  const tesla = g.world.machines.find((m) => m.type === 'TeslaCoil');
+  const gate = g.world.machines.find((m) => m.type === 'MultiplyingGate');
+  const hop0 = tesla.params.maxHopDistance, speed0 = tesla.params.speed;
+  const mult0 = gate.params.multiplier;
+  assert.ok(g.upgradeMachine(tesla.id));
+  assert.ok(g.upgradeMachine(gate.id));
+  const f = 1 + CONFIG.machineEffectPerLevel;
+  assert.ok(near(tesla.params.maxHopDistance, hop0 * f, 1e-9), 'tesla maxHopDistance scaled');
+  assert.ok(near(tesla.params.speed, speed0, 1e-9), 'tesla speed NOT scaled (per-type params)');
+  assert.ok(near(gate.params.multiplier, mult0 * f, 1e-9), 'gate multiplier scaled');
+  // layout object never mutated
+  assert.ok(near(LEVELS[13].machines.find((m) => m.type === 'TeslaCoil').params.maxHopDistance, hop0, 1e-9), 'shared layout params unmutated');
+});
+
 test('offline earnings are exactly 0 when income rate is 0', () => {
   const g = makeGame(CONFIG, LEVELS, engine);
   g.loadLevel(0);

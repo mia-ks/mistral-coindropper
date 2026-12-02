@@ -287,17 +287,17 @@ async function makeEngine(CONFIG) {
     const zone = m.box
       ? { minX: m.box.min[0] - pad, maxX: m.box.max[0] + pad, minZ: m.box.min[2] - pad, maxZ: m.box.max[2] + pad }
       : { minX: m.pos[0] - (p.r || 25), maxX: m.pos[0] + (p.r || 25), minZ: m.pos[2] - (p.r || 25), maxZ: m.pos[2] + (p.r || 25) };
-    // Round 24: upgrade level must change actual behaviour - scale the machine's
-    // effect params by (1 + machineEffectPerLevel*(level-1)). Clone params so the
-    // shared level layout is never mutated.
+    // Round 24/25: upgrade level must change actual behaviour - scale the machine's
+    // PRIMARY per-type effect params (CONFIG.machineUpgradeParams) by
+    // (1 + machineEffectPerLevel*(level-1)). Clone params so the shared level layout
+    // is never mutated.
     const level = p.level || 1;
     let params = p;
     if (level > 1) {
       params = { ...p };
       const f = 1 + (level - 1) * (CONFIG.machineEffectPerLevel || 0.2);
-      for (const k of ['speed', 'maxHopDistance', 'maxLength', 'emitterSpacing', 'cashAmount', 'attractionDuration', 'range']) {
-        if (typeof params[k] === 'number') params[k] *= f;
-      }
+      const keys = (CONFIG.machineUpgradeParams && CONFIG.machineUpgradeParams[m.type]) || ['speed'];
+      for (const k of keys) if (typeof params[k] === 'number') params[k] *= f;
     }
     return {
       id: m.id, type: m.type, go: m.go, x: m.pos[0], y: m.pos[1], z: m.pos[2],
@@ -566,6 +566,7 @@ async function makeEngine(CONFIG) {
     body.position.set(data.x, data.y, data.z);
     body.velocity.set(data.vx || 0, data.vy || 0, data.vz || 0);
     if (data.q) body.quaternion.set(data.q[0], data.q[1], data.q[2], data.q[3]);
+    if (data.avx != null || data.avy != null || data.avz != null) body.angularVelocity.set(data.avx || 0, data.avy || 0, data.avz || 0); // Round 25: restore spin
     const c = {
       id: data.id, type: data.type, x: data.x, y: data.y, z: data.z,
       vx: data.vx || 0, vy: data.vy || 0, vz: data.vz || 0, r: W.coinR, h: W.coinH,
@@ -1123,12 +1124,16 @@ async function makeEngine(CONFIG) {
       nextCoinId: world.nextCoinId,
       coins: world.coins.map((c) => ({
         id: c.id, type: c.type, x: c.x, y: c.y, z: c.z, vx: c.vx, vy: c.vy, vz: c.vz, q: c.q,
+        // Round 25: angular velocity survives save/load too (coins keep spinning)
+        avx: c.body.angularVelocity.x, avy: c.body.angularVelocity.y, avz: c.body.angularVelocity.z,
         mult: c.mult, falling: c.falling, tier: c.tier, surface: c.surface != null ? c.surface : null, gates: [...c.gates], portalT: c.portalT, holdT: c.holdT,
         rx: c.rx, rz: c.rz,
       })),
-      pushers: world.tiers.map((t) => (t.pusher ? { t: t.pusher.t, pos: t.pusher.pos } : null)),
+      pushers: world.tiers.map((t) => (t.pusher ? { t: t.pusher.t, pos: t.pusher.pos, vel: t.pusher.vel } : null)),
       spinners: world.spinners.map((s) => ({ t: s.t })),
-      machines: world.machines.map((m) => ({ id: m.id, t: m.t, platT: m.platT, platK: m.platK, lastK: m.lastK, on: m.on })),
+      // Round 25: pending interaction state - tesla pulse timer, moving-platform and
+      // moving-magnet phase caches - survives reload
+      machines: world.machines.map((m) => ({ id: m.id, t: m.t, pulse: m.pulse, on: m.on, platT: m.platT, platK: m.platK, lastK: m.lastK, platPos: m.platPos, magPos: m.magPos, magX: m.magX, magZ: m.magZ })),
     };
   }
 
@@ -1141,7 +1146,7 @@ async function makeEngine(CONFIG) {
     for (const cd of data.coins || []) addCoinRaw(world, cd);
     (data.pushers || []).forEach((pd, i) => {
       const t = world.tiers[i];
-      if (t && t.pusher && pd) { t.pusher.t = pd.t; t.pusher.pos = pd.pos; syncPusherBodies(t); }
+      if (t && t.pusher && pd) { t.pusher.t = pd.t; t.pusher.pos = pd.pos; if (pd.vel != null) t.pusher.vel = pd.vel; syncPusherBodies(t); }
     });
     (data.spinners || []).forEach((sd, i) => {
       const sp = world.spinners[i];
@@ -1154,7 +1159,13 @@ async function makeEngine(CONFIG) {
     });
     (data.machines || []).forEach((md) => {
       const m = world.machines.find((x) => x.id === md.id);
-      if (m) { m.t = md.t || 0; m.platT = md.platT || 0; m.platK = md.platK; m.lastK = md.lastK; m.on = md.on !== false; }
+      if (m) {
+        m.t = md.t || 0; m.pulse = md.pulse || 0; m.on = md.on !== false;
+        m.platT = md.platT || 0; m.platK = md.platK; m.lastK = md.lastK;
+        if (md.platPos != null) m.platPos = md.platPos;
+        if (md.magPos != null) m.magPos = md.magPos;
+        if (md.magX != null) { m.magX = md.magX; m.magZ = md.magZ; }
+      }
     });
   }
 

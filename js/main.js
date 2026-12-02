@@ -170,10 +170,33 @@ function refreshHud() {
   else combo.classList.remove('show');
 }
 
-// Round 24: upgrade buttons are created ONCE per machine and updated in place —
-// the 150 ms HUD tick must never destroy/recreate them (mobile tap reliability,
-// no DOM churn). Keyed per stage via game.upgradeKey so labels match behaviour.
-const upgButtons = new Map(); // machineId (String) -> button element
+// Round 24/25: upgrade buttons are created ONCE per upgradable target (machines AND
+// pushers - the original's registry includes PusherInteraction) and updated in place —
+// the 150 ms HUD tick must never destroy/recreate them (mobile tap reliability).
+// Keyed per stage via game.upgradeKey so labels match behaviour.
+const upgButtons = new Map(); // entryKey (String) -> button element
+let upgEntries = []; // [{ key, label, id, kind, x, y, z, box }]
+function collectUpgEntries() {
+  const out = [];
+  if (!game.world) return out;
+  for (const m of game.world.machines) {
+    out.push({
+      key: String(m.id), id: m.id, kind: 'm', label: (CONFIG.machineTypes[m.type] || {}).label || m.type,
+      x: m.x, y: m.y, z: m.z, box: m.box,
+    });
+  }
+  // Round 25: pusher (tier dozer) upgrade entries - anchored at the pusher plate
+  game.world.tiers.forEach((t, i) => {
+    if (!t.pusher) return;
+    const p = t.pusher;
+    out.push({
+      key: 'p' + i, id: 'p' + i, kind: 'p', tierIdx: i, label: 'Pusher',
+      x: p.pcx, y: p.y, z: p.pcz,
+      box: { min: [p.boxRest.minX, p.boxRest.minY, p.boxRest.minZ], max: [p.boxRest.maxX, p.boxRest.maxY, p.boxRest.maxZ] },
+    });
+  });
+  return out;
+}
 function refreshUpgrades() {
   const s = game.state;
   // global Coins/s button is wired FIRST, independent of machines (round-22 fix)
@@ -181,43 +204,44 @@ function refreshUpgrades() {
   const vcost = 3 + (s.globalUpgrades.value || 0) * 2;
   rb.disabled = s.gems < vcost;
   rb.onclick = () => { if (game.upgradeGlobal('value')) { audio.buy(); refreshUpgrades(); refreshHud(); } };
-  // persistent per-machine upgrade buttons (dollar cost, deducts cash)
+  // persistent per-target upgrade buttons (dollar cost, deducts cash)
   const box = document.getElementById('machine-upgs');
   if (!game.world) {
-    if (upgButtons.size) { box.innerHTML = ''; upgButtons.clear(); box.dataset.keys = ''; }
+    if (upgButtons.size) { box.innerHTML = ''; upgButtons.clear(); box.dataset.keys = ''; upgEntries = []; }
     return;
   }
-  const ms = game.world.machines;
-  const keySet = ms.map((m) => m.id + ':' + m.type).join(','); // ids alone can repeat across stages with different types
+  upgEntries = collectUpgEntries();
+  const keySet = upgEntries.map((e) => e.key + ':' + e.label).join(',');
   if (box.dataset.keys !== keySet) {
-    // machine set changed (stage switch): rebuild once, then reuse
+    // target set changed (stage switch): rebuild once, then reuse
     box.dataset.keys = keySet;
     box.innerHTML = '';
     upgButtons.clear();
-    for (const m of ms) {
-      const label = (CONFIG.machineTypes[m.type] || {}).label || m.type;
+    for (const e of upgEntries) {
       const b = document.createElement('button');
       b.className = 'upg-ind';
-      b.dataset.mid = String(m.id);
+      b.dataset.mid = e.key;
       const name = document.createElement('span');
       name.className = 'upg-name';
-      name.textContent = label;
+      name.textContent = e.label;
       const cost = document.createElement('span');
       cost.className = 'cost';
       const badge = document.createElement('span');
       badge.className = 'upg-badge';
       b.appendChild(name); b.appendChild(cost); b.appendChild(badge);
       b._costEl = cost; b._badgeEl = badge;
-      const id = m.id;
-      b.onclick = () => { if (game.upgradeMachine(id)) { audio.buy(); refreshUpgrades(); refreshHud(); } };
+      b.onclick = () => {
+        const ok = e.kind === 'p' ? game.upgradePusher(e.tierIdx) : game.upgradeMachine(e.id);
+        if (ok) { audio.buy(); refreshUpgrades(); refreshHud(); }
+      };
       box.appendChild(b);
-      upgButtons.set(String(id), b);
+      upgButtons.set(e.key, b);
     }
   }
-  for (const m of ms) {
-    const b = upgButtons.get(String(m.id));
+  for (const e of upgEntries) {
+    const b = upgButtons.get(e.key);
     if (!b) continue;
-    const lvl = s.upgrades[game.upgradeKey(m.id)] || 0;
+    const lvl = s.upgrades[game.upgradeKey(e.id)] || 0;
     const cost = Math.ceil(CONFIG.machineCostBase * Math.pow(CONFIG.machineCostMult, lvl));
     b._costEl.textContent = '$' + fmt(cost); // in-place update, no innerHTML churn
     b._badgeEl.textContent = lvl;
@@ -229,10 +253,10 @@ function refreshUpgrades() {
 function updateMachineIndicators() {
   if (!game.world || !view.built || !view.camera) return;
   const w = canvas.clientWidth || 1080, h = canvas.clientHeight || 1920;
-  for (const m of game.world.machines) {
-    const el = upgButtons.get(String(m.id));
+  for (const e of upgEntries) {
+    const el = upgButtons.get(e.key);
     if (!el) continue;
-    const b = m.box || { min: [m.x - 1, m.y - 1, m.z - 1], max: [m.x + 1, m.y + 2, m.z + 1] };
+    const b = e.box || { min: [e.x - 1, e.y - 1, e.z - 1], max: [e.x + 1, e.y + 2, e.z + 1] };
     const p = new THREE.Vector3((b.min[0] + b.max[0]) / 2, b.max[1] + 1.0, (b.min[2] + b.max[2]) / 2).project(view.camera);
     if (p.z > 1 || Math.abs(p.x) > 1.15 || p.y > 1.05 || p.y < -1.15) { el.style.display = 'none'; continue; }
     el.style.display = 'flex';

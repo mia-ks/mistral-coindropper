@@ -31,9 +31,7 @@ function makeGame(CONFIG, LEVELS, engine) {
     return state.levelIndex + ':' + machineId;
   }
 
-  // effect params that scale with machine upgrade level (mirrors engine.normalizeMachine)
-  const EFFECT_PARAMS = ['speed', 'maxHopDistance', 'maxLength', 'emitterSpacing', 'cashAmount', 'attractionDuration', 'range'];
-
+  // Round 25: per-type primary effect params (CONFIG.machineUpgradeParams) - see config.js
   function applyMachineLevel(m, lvl) {
     // Clones+scales the machine's effect params so the shared level layout is never
     // mutated; engine.normalizeMachine leaves params === layout params at level 1.
@@ -41,22 +39,41 @@ function makeGame(CONFIG, LEVELS, engine) {
     if (!m.baseParams) m.baseParams = m.params;
     if (lvl > 1) {
       const f = 1 + (lvl - 1) * (CONFIG.machineEffectPerLevel || 0.2);
+      const keys = (CONFIG.machineUpgradeParams && CONFIG.machineUpgradeParams[m.type]) || ['speed'];
       const params = { ...m.baseParams };
-      for (const k of EFFECT_PARAMS) if (typeof params[k] === 'number') params[k] *= f;
+      for (const k of keys) if (typeof params[k] === 'number') params[k] *= f;
       m.params = params;
     } else {
       m.params = m.baseParams;
     }
   }
 
-  function loadLevel(idx) {
+  // Round 25: pushers are upgradable in the original (39 PusherInteraction
+  // upgradableTargets; Stage 1 reference shows indicators beside both pushers).
+  // Effect: SHORTER back-hold (more push cycles per minute). Speed scaling was
+  // measured harmful (Stage 10 A/B: 148 losses with, 9 without - the fast plate
+  // flings coins off open edges), so speed is deliberately NOT scaled.
+  // engine.updatePusher reads p.hold live.
+  function applyPusherLevel(tierIdx, lvl) {
+    const t = world && world.tiers[tierIdx];
+    if (!t || !t.pusher) return;
+    const p = t.pusher;
+    p.level = lvl;
+    if (p.baseHold == null) p.baseHold = p.hold;
+    p.hold = p.baseHold / (1 + (lvl - 1) * (CONFIG.pusherEffectPerLevel || 0.25));
+  }
+
+  function loadLevel(idx, keepProgress) {
     state.levelIndex = ((idx % LEVELS.length) + LEVELS.length) % LEVELS.length;
     world = engine.createWorld(level());
-    // round 24: apply this stage's persisted upgrade levels to the fresh world, so
+    // round 24/25: apply this stage's persisted upgrade levels to the fresh world, so
     // displayed levels match actual machine behaviour
     for (const m of world.machines) applyMachineLevel(m, 1 + (state.upgrades[upgradeKey(m.id)] || 0));
-    state.progress = 0;
-    state.completed = false;
+    world.tiers.forEach((t, i) => { if (t.pusher) applyPusherLevel(i, 1 + (state.upgrades[upgradeKey('p' + i)] || 0)); });
+    if (!keepProgress) { // Round 25: keepProgress=true when restoring a save mid-stage
+      state.progress = 0;
+      state.completed = false;
+    }
     state.freezeLevel = false;
     return world;
   }
@@ -175,6 +192,20 @@ function makeGame(CONFIG, LEVELS, engine) {
     return true;
   }
 
+  function upgradePusher(tierIdx) {
+    // Round 25: pusher (tier dozer) upgrades - same cash cost curve, per-stage key
+    // 'p<tierIdx>'. Effect: faster push (applyPusherLevel scales p.speed live).
+    const key = upgradeKey('p' + tierIdx);
+    const lvl = state.upgrades[key] || 0;
+    if (lvl >= CONFIG.machineMaxLevel) return false;
+    const cost = Math.ceil(CONFIG.machineCostBase * Math.pow(CONFIG.machineCostMult, lvl));
+    if (state.cash < cost) return false;
+    state.cash -= cost;
+    state.upgrades[key] = lvl + 1;
+    if (world) applyPusherLevel(tierIdx, lvl + 2); // displayed level = stored count + 1
+    return true;
+  }
+
   function upgradeGlobal(key) {
     const lvl = state.globalUpgrades[key] || 0;
     const cost = 3 + lvl * 2;
@@ -210,7 +241,9 @@ function makeGame(CONFIG, LEVELS, engine) {
       const data = JSON.parse(raw);
       if (!data || data.v !== 3 || !data.state) return false;
       Object.assign(state, data.state);
-      loadLevel(state.levelIndex);
+      // Round 25 save/load fix: keepProgress preserves mid-stage progress/completed -
+      // previously loadLevel() reset them to 0/false, destroying accumulated progress
+      loadLevel(state.levelIndex, true);
       if (data.world) engine.restore(world, data.world); // coins restored raw: no respawn clamping
       // offline earnings: incomeRate * elapsed * efficiency, capped; 0 when incomeRate is 0
       const elapsed = Math.min(CONFIG.offlineCapSeconds, Math.max(0, (Date.now() - (state.lastSave || Date.now())) / 1000));
@@ -222,7 +255,7 @@ function makeGame(CONFIG, LEVELS, engine) {
   }
 
   return {
-    state, loadLevel, drop, tick, collect, upgradeMachine, upgradeGlobal, save, load, serialize,
+    state, loadLevel, drop, tick, collect, upgradeMachine, upgradePusher, upgradeGlobal, save, load, serialize,
     setFxSink(fn) { fxSink = fn; },
     get world() { return world; }, comboMult, upgradeKey,
   };
