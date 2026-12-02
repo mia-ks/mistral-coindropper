@@ -1,0 +1,48 @@
+{
+ "capSimSeconds": 2400,
+ "maxCoins": 220,
+ "noUpgrades": false,
+ "stages": [
+  {
+   "stage": 14,
+   "goal": 3600,
+   "goalSource": "store-evidenced",
+   "machines": 8,
+   "tiers": 3,
+   "completed": false,
+   "simSeconds": 597.6,
+   "drops": 244,
+   "capRefusals": 8690,
+   "collected": 11,
+   "lost": 13,
+   "onBoard": 220,
+   "progress": 59.6,
+   "cash": 1.6,
+   "gems": 0,
+   "upgrades": {
+    "13:0": 2,
+    "13:1": 2,
+    "13:2": 2,
+    "13:3": 2,
+    "13:4": 2,
+    "13:5": 2,
+    "13:6": 2,
+    "13:7": 2,
+    "13:p0": 2,
+    "13:p1": 1,
+    "13:p2": 1
+   },
+   "stall": "SOFTLOCK: coin cap 220 reached, drops refused, no collection for 120s",
+   "wallMs": 324981
+  }
+ ],
+ "summary": {
+  "completed": [],
+  "stalled": [
+   14
+  ],
+  "capBlocked": [
+   14
+  ]
+ }
+}

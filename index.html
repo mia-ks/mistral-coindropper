@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Coin Dozer — Clean Edition</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./js/vendor/three.module.js" } }</script>
+</head>
+<body>
+<div id="stage"><canvas id="gl"></canvas></div>
+<div id="fx"></div>
+<!-- Round 21 HUD: reconstructed from the original's store screenshots (re/refshots-hi).
+     Layout: top-left settings gear; top-center "Stage N" + progress bar with "x / goal";
+     top-right stacked currency pills (cash $, gems); bottom-left coin pill + charge pips;
+     bottom-center contextual machine-upgrade button (shown when a machine is tapped);
+     bottom-right green "Coins/s" income pill with level badge (upgrades coin value).
+     The original's green "+" buttons next to currencies open purchases - excluded here
+     (clean edition: no ads, no tracking, no IAP). -->
+<div id="hud">
+  <div id="gear-wrap">
+    <button id="gear-btn" title="settings">&#9881;</button>
+    <div id="settings" class="hidden">
+      <button id="snd-btn" class="set-btn">Sound: on</button>
+      <button id="reset-btn" class="set-btn">Reset progress</button>
+    </div>
+  </div>
+  <div id="level-wrap">
+    <div id="level-label">Stage 1</div>
+    <div id="progress"><div id="progress-fill"></div><span id="progress-text">0 / 100</span></div>
+  </div>
+  <div id="currencies">
+    <div class="pill cur"><span class="cur-ico cash-ico">$</span><span id="hud-cash">0</span></div>
+    <div class="pill cur"><span class="cur-ico gem-ico">&#9670;</span><span id="hud-gems">0</span></div>
+  </div>
+</div>
+<div id="combo"></div>
+<!-- Round 23: persistent per-machine upgrade indicators (the original shows one
+     button per machine simultaneously, anchored next to each machine; main.js
+     projects each machine's world anchor to screen every frame). Costs are in
+     dollars (cash), matching the extracted InteractorUpgradeButtonView's Dollar
+     Currency Icon. -->
+<div id="machine-upgs"></div>
+<div id="bottombar">
+  <div id="bb-left">
+    <div class="pill" id="bb-coins"><span class="cur-ico coin-ico">&#9679;</span> <span id="hud-bank">0</span></div>
+    <div id="charges"></div>
+  </div>
+  <button id="rate-btn"><span id="rate-label">Coins/s</span><span id="bb-rate">$0</span><span id="rate-badge">0</span></button>
+</div>
+<div id="footer">tap the machine to drop a coin &mdash; no ads, no tracking, no purchases</div>
+<script src="js/meshlib.js"></script>
+<script src="js/level_layouts.js"></script>
+<script>if (typeof window.module === "undefined") { window.module = { exports: {} }; window.exports = window.module.exports; } if (typeof window.require === "undefined") { window.require = function () { return {}; }; }</script>
+<script src="js/vendor/rapier.cjs"></script>
+<script>window.RAPIER = window.module.exports; delete window.module; delete window.exports;</script>
+<script src="js/config.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/audio.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+{
+ "tool": "tools/r26-progression.cjs",
+ "capSimSeconds": 900,
+ "maxCoins": 220,
+ "tapHz": 2,
+ "noUpgrades": false,
+ "campaign": false,
+ "seeds": 1,
+ "stallRules": {
+  "noCollectSec": 600,
+  "capSec": 300
+ },
+ "runs": [
+  {
+   "seed": 2654435769,
+   "stages": [
+    {
+     "stage": 6,
+     "goal": 830,
+     "goalSource": "interpolated-estimate",
+     "starting": {
+      "charges": 15,
+      "cash": 0,
+      "gems": 0,
+      "upgrades": {}
+     },
+     "classification": "completed",
+     "completed": true,
+     "simSeconds": 621.7,
+     "dropAttempts": 1243,
+     "drops": 295,
+     "noChargeRefusals": 680,
+     "capRefusals": 268,
+     "collected": 95,
+     "lost": 3,
+     "onBoard": 197,
+     "maxOnBoard": 220,
+     "timeAtCap": 141.83333333333835,
+     "progress": 838.4,
+     "progressPct": 101,
+     "cash": 506.4,
+     "gems": 5,
+     "upgrades": {
+      "5:1": 7,
+      "5:2": 6,
+      "5:p0": 6,
+      "5:p1": 6
+     },
+     "stall": null,
+     "wallMs": 463613
+    },
+    {
+     "stage": 9,
+     "goal": 1500,
+     "goalSource": "store-evidenced",
+     "starting": {
+      "charges": 15,
+      "cash": 0,
+      "gems": 0,
+      "upgrades": {}
+     },
+     "classification": "cap-softlock",
+     "completed": false,
+     "simSeconds": 409,
+     "dropAttempts": 818,
+     "drops": 219,
+     "noChargeRefusals": 599,
+     "capRefusals": 0,
+     "collected": 0,
+     "lost": 0,
+     "onBoard": 219,
+     "maxOnBoard": 219,
+     "timeAtCap": 0,
+     "progress": 0,
+     "progressPct": 0,
+     "cash": 0,
+     "gems": 0,
+     "upgrades": {
+      "5:1": 7,
+      "5:2": 6,
+      "5:p0": 6,
+      "5:p1": 6
+     },
+     "stall": "cap-softlock: coin cap 220 saturated, no collection for 300s",
+     "wallMs": 146140
+    }
+   ],
+   "summary": {
+    "byClass": {
+     "completed": [
+      6
+     ],
+     "cap-softlock": [
+      9
+     ]
+    },
+    "completed": [
+     6
+    ]
+   }
+  }
+ ]
+}

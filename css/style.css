@@ -1,0 +1,160 @@
+/* Round 21: HUD reconstructed from the original's store screenshots (re/refshots-hi).
+   Bold rounded sans, dark-purple pills, gold accents, green action buttons. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  background: linear-gradient(180deg, #8a63f0 0%, #5b3fc0 55%, #3c2586 100%);
+  color: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+#stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+#gl { display: block; height: 100vh; aspect-ratio: 9 / 16; max-width: 100vw; }
+@media (min-aspect-ratio: 9/16) { #gl { width: 100vw; height: auto; max-height: 100vh; } }
+
+#fx { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.fx-label {
+  position: absolute; transform: translate(-50%, -50%);
+  font-weight: 900; font-size: 34px; color: #6bff8a; /* original's green monetary indicator */
+  text-shadow: 0 2px 0 #0a5c22, 0 3px 8px rgba(0,0,0,.55);
+  animation: fx-rise 1.05s ease-out forwards;
+  white-space: nowrap;
+}
+@keyframes fx-rise {
+  0% { opacity: 0; margin-top: 0; transform: translate(-50%,-50%) scale(.6); }
+  12% { opacity: 1; transform: translate(-50%,-50%) scale(1.15); }
+  100% { opacity: 0; margin-top: -90px; transform: translate(-50%,-50%) scale(1); }
+}
+
+#hud {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: max(10px, env(safe-area-inset-top)) 12px 8px;
+  pointer-events: none;
+}
+#hud > * { pointer-events: auto; }
+#gear-btn {
+  width: 46px; height: 46px; border: none; border-radius: 10px; cursor: pointer;
+  background: linear-gradient(180deg, #7a4fd8, #5b2fb8);
+  color: #fff; font-size: 26px; font-weight: 900;
+  box-shadow: 0 3px 0 #3a1f80, 0 4px 10px rgba(0,0,0,.35);
+}
+#level-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding-top: 2px; }
+#level-label {
+  font-size: 21px; font-weight: 900; color: #fff; letter-spacing: .5px;
+  text-shadow: 0 2px 0 rgba(40,16,90,.9), 0 3px 6px rgba(0,0,0,.4);
+}
+#progress {
+  position: relative; width: 100%; max-width: 420px; height: 26px;
+  background: rgba(30, 14, 66, 0.92); border: 2px solid #1c0d40; border-radius: 999px;
+  overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,.5);
+}
+#progress-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(180deg, #ffe066 0%, #ffb62e 100%);
+  border-radius: 999px; transition: width .2s;
+  box-shadow: 0 0 8px rgba(255, 210, 74, .8);
+}
+#progress-text {
+  position: absolute; inset: 0; text-align: center;
+  font-size: 15px; font-weight: 900; line-height: 22px; color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 0 4px rgba(0,0,0,.6);
+}
+#currencies { display: flex; flex-direction: column; gap: 6px; }
+.pill {
+  background: linear-gradient(180deg, #3a2470, #241247);
+  border: 2px solid #170a33; border-radius: 999px;
+  padding: 5px 12px; font-weight: 900; font-size: 17px; white-space: nowrap;
+  box-shadow: 0 3px 0 #170a33, 0 4px 8px rgba(0,0,0,.3);
+  display: flex; align-items: center; gap: 7px;
+}
+.cur { min-width: 108px; justify-content: flex-start; color: #fff; }
+.cur-ico { display: inline-flex; align-items: center; justify-content: center; font-weight: 900; }
+.cash-ico { color: #ffd24a; font-size: 19px; text-shadow: 0 1px 0 #7a4a00; }
+.gem-ico { color: #4ad6ff; font-size: 17px; text-shadow: 0 1px 0 #0a4a66; }
+.coin-ico { color: #ffd24a; font-size: 15px; text-shadow: 0 1px 0 #7a4a00; }
+
+#combo {
+  position: fixed; top: 110px; right: 14px; z-index: 10;
+  font-size: 26px; font-weight: 900; color: #ffd24a;
+  text-shadow: 0 2px 0 #7a4a00, 0 3px 8px rgba(0,0,0,.6);
+  opacity: 0; transition: opacity .15s;
+}
+#combo.show { opacity: 1; }
+
+/* settings dropdown (gear button) */
+#gear-wrap { position: relative; }
+#settings {
+  position: absolute; top: 52px; left: 0; z-index: 20;
+  display: flex; flex-direction: column; gap: 6px;
+  background: linear-gradient(180deg, #3a2470, #241247);
+  border: 2px solid #170a33; border-radius: 12px; padding: 8px;
+  box-shadow: 0 6px 14px rgba(0,0,0,.4);
+}
+#settings.hidden { display: none; }
+.set-btn {
+  border: none; border-radius: 8px; cursor: pointer;
+  background: #4a2f8f; color: #fff; font-weight: 800; font-size: 14px;
+  padding: 8px 14px; white-space: nowrap;
+}
+.set-btn:hover { background: #5b3fb0; }
+
+/* persistent per-machine upgrade indicators, anchored next to each machine
+   (projected per frame), original style: green button + yellow level badge */
+#machine-upgs { position: fixed; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; }
+.upg-ind {
+  position: absolute; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 7px;
+  border: none; border-radius: 12px; cursor: pointer; pointer-events: auto;
+  background: linear-gradient(180deg, #4fe07a, #22a844);
+  color: #fff; font-weight: 900; font-size: 15px; padding: 7px 12px;
+  box-shadow: 0 3px 0 #146b2a, 0 5px 10px rgba(0,0,0,.35);
+  text-shadow: 0 1px 2px rgba(0,0,0,.4);
+  white-space: nowrap;
+}
+.upg-ind:disabled { filter: grayscale(.7) brightness(.75); cursor: default; }
+.upg-ind .cost { color: #fff3b0; }
+.upg-ind .upg-badge {
+  min-width: 26px; height: 26px; border-radius: 50%;
+  background: linear-gradient(180deg, #ffe066, #ffb62e); color: #4a2c00;
+  font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 0 #a86e00;
+}
+
+#bottombar {
+  position: fixed; bottom: max(10px, env(safe-area-inset-bottom)); left: 0; right: 0; z-index: 10;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 0 12px; pointer-events: none;
+}
+#bottombar > * { pointer-events: auto; }
+#bb-left { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+#bb-coins { font-size: 19px; }
+#charges { display: flex; gap: 3px; padding-left: 6px; }
+#charges .pip { width: 8px; height: 14px; border-radius: 3px; background: #ffd24a; box-shadow: 0 1px 0 #7a4a00; }
+#charges .pip.empty { background: rgba(30, 14, 66, 0.9); box-shadow: inset 0 1px 2px rgba(0,0,0,.6); }
+#rate-btn {
+  position: relative; border: none; border-radius: 16px; cursor: pointer;
+  background: linear-gradient(180deg, #4fe07a, #22a844);
+  color: #fff; font-weight: 900; padding: 10px 22px 12px;
+  box-shadow: 0 4px 0 #146b2a, 0 6px 12px rgba(0,0,0,.35);
+  display: flex; flex-direction: column; align-items: center; line-height: 1.05;
+  text-shadow: 0 1px 2px rgba(0,0,0,.4);
+}
+#rate-btn:disabled { filter: grayscale(.7) brightness(.75); cursor: default; }
+#rate-label { font-size: 11px; letter-spacing: 1px; opacity: .95; }
+#bb-rate { font-size: 22px; color: #fff; }
+#rate-badge {
+  position: absolute; top: -9px; right: -9px;
+  min-width: 30px; height: 30px; border-radius: 50%;
+  background: linear-gradient(180deg, #ffe066, #ffb62e); color: #4a2c00;
+  font-weight: 900; font-size: 16px; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 0 #a86e00, 0 3px 6px rgba(0,0,0,.35);
+}
+
+#footer {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 9;
+  text-align: center; font-size: 10px; color: rgba(255,255,255,.45);
+  padding: 2px; pointer-events: none;
+}
